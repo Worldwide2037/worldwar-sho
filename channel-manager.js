@@ -119,8 +119,14 @@
     function renderPostExtras(messageElement, channelName, messageId) {
         if(!messageElement||!messageId) return; const next=messageElement.nextElementSibling; if(next&&next.classList.contains('nex-channel-post-extras')) next.remove();
         const comments=getPostComments(channelName,messageId), wrap=document.createElement('div'); wrap.className='nex-channel-post-extras';
-        const button=document.createElement('button'); button.type='button'; button.className='nex-channel-comments-button';
-        const icon=document.createElement('i'); icon.className='far fa-comment-dots'; const label=document.createElement('span'); label.textContent=comments.length?comments.length.toLocaleString('fa-IR')+' دیدگاه':'ارسال دیدگاه'; button.append(icon,label);
+        const button=document.createElement('button'); button.type='button'; button.className='nex-channel-comments-button'; button.setAttribute('aria-label','باز کردن دیدگاه‌های این پست');
+        const copy=document.createElement('span'); copy.className='nex-channel-comments-copy';
+        const icon=document.createElement('i'); icon.className='far fa-comment-dots';
+        const label=document.createElement('span'); label.textContent='دیدگاهی بگذارید';
+        copy.append(icon,label);
+        const arrow=document.createElement('i'); arrow.className='fas fa-chevron-left nex-channel-comments-arrow'; arrow.setAttribute('aria-hidden','true');
+        button.append(copy,arrow);
+        if(comments.length){const count=document.createElement('span');count.className='nex-channel-comments-count';count.textContent=comments.length.toLocaleString('fa-IR');copy.appendChild(count);}
         button.addEventListener('click',()=>window.openNexChannelDiscussion?.(channelName,messageId)); wrap.appendChild(button);
         if(recordHasPoll(channelName,messageId)){const record=readPostData()[postKey(channelName,messageId)];const poll=document.createElement('div');poll.className='nex-channel-poll';const title=document.createElement('strong');title.textContent=record.poll.question;poll.appendChild(title);record.poll.options.forEach((option,index)=>{const choice=document.createElement('button');choice.type='button';choice.disabled=!!record.poll.voted;choice.textContent=option.text+' · '+option.votes;choice.addEventListener('click',()=>votePoll(channelName,messageId,index));poll.appendChild(choice);});const total=record.poll.options.reduce((sum,item)=>sum+Number(item.votes||0),0);const count=document.createElement('small');count.textContent='مجموع رأی‌ها: '+total;poll.appendChild(count);wrap.appendChild(poll);}
         messageElement.insertAdjacentElement('afterend',wrap);
