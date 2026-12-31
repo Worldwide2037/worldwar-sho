@@ -525,17 +525,6 @@ function addChatToList(name, type, memberCount = '') {
     nameGroup.appendChild(title);
 
     if (type === 'botfather' || type === 'nex') {
-        const verifiedBadge = document.createElement('span');
-        verifiedBadge.className = 'chat-verified-badge chat-list-verified';
-        verifiedBadge.title = 'تأییدشده';
-        verifiedBadge.setAttribute('aria-label', 'نشان تأییدشده');
-        const verifiedIcon = document.createElement('i');
-        verifiedIcon.className = 'fas fa-check';
-        verifiedBadge.appendChild(verifiedIcon);
-        nameGroup.appendChild(verifiedBadge);
-    }
-
-    if (type === 'botfather' || type === 'nex') {
         const botBadge = document.createElement('span');
         botBadge.className = 'chat-bot-type-badge';
         botBadge.title = 'حساب ربات';
@@ -544,6 +533,17 @@ function addChatToList(name, type, memberCount = '') {
         botIcon.className = 'fas fa-robot';
         botBadge.appendChild(botIcon);
         nameGroup.appendChild(botBadge);
+    }
+
+    if (type === 'botfather' || type === 'nex') {
+        const verifiedBadge = document.createElement('span');
+        verifiedBadge.className = 'chat-verified-badge chat-list-verified';
+        verifiedBadge.title = 'تأییدشده';
+        verifiedBadge.setAttribute('aria-label', 'نشان تأییدشده');
+        const verifiedIcon = document.createElement('i');
+        verifiedIcon.className = 'fas fa-check';
+        verifiedBadge.appendChild(verifiedIcon);
+        nameGroup.appendChild(verifiedBadge);
     }
 
     const time = document.createElement('span');
