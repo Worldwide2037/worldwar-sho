@@ -1246,9 +1246,25 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
                 button.className = 'nex-channel-post-reaction';
                 button.textContent = emoji;
                 button.title = 'واکنش محلی';
+                const channelReactions = channelInfo.localReactions || {};
+                const selectedReaction = channelReactions[messageKey] || '';
+                button.classList.toggle('is-selected', selectedReaction === emoji);
                 button.addEventListener('click', event => {
                     event.stopPropagation();
-                    button.classList.toggle('is-selected');
+                    const latestChannels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
+                    const latestChannel = latestChannels[channelName] || {};
+                    latestChannel.localReactions = latestChannel.localReactions || {};
+                    const nextReaction = latestChannel.localReactions[messageKey] === emoji ? '' : emoji;
+                    if (nextReaction) latestChannel.localReactions[messageKey] = nextReaction;
+                    else delete latestChannel.localReactions[messageKey];
+                    latestChannels[channelName] = latestChannel;
+                    try {
+                        localStorage.setItem('nexChannels', JSON.stringify(latestChannels));
+                        reactions.querySelectorAll('.nex-channel-post-reaction').forEach(item => item.classList.remove('is-selected'));
+                        button.classList.toggle('is-selected', Boolean(nextReaction));
+                    } catch (error) {
+                        alert('ذخیره واکنش روی این دستگاه انجام نشد.');
+                    }
                 });
                 reactions.appendChild(button);
             });
