@@ -222,19 +222,18 @@
             </div>
         </div>
 
-        <!-- پنجره درباره NEX -->
-        <div class="profile-editor-overlay" id="aboutNexModal" aria-hidden="true" onclick="if(event.target===this)closeAboutNex()">
-            <div class="profile-editor-card about-nex-card" role="dialog" aria-modal="true" aria-labelledby="aboutNexTitle">
-                <div class="profile-editor-heading">
-                    <h3 id="aboutNexTitle">درباره NEX</h3>
-                    <button type="button" onclick="closeAboutNex()" aria-label="بستن"><i class="fas fa-times"></i></button>
-                </div>
+        <!-- صفحه مستقل درباره NEX -->
+        <section class="about-nex-page" id="aboutNexModal" aria-hidden="true">
+            <header class="about-nex-page-header">
+                <h2>درباره NEX</h2>
+                <button type="button" class="about-nex-exit" onclick="closeAboutNex()" aria-label="بازگشت به پروفایل"><i class="fas fa-times"></i></button>
+            </header>
+            <main class="about-nex-page-content">
                 <div class="about-nex-brand"><div class="about-nex-logo"><i class="fas fa-comments"></i></div><strong>NEX</strong><span>پیام‌رسان هوشمند و مدرن</span></div>
                 <p class="about-nex-description">NEX فضایی برای گفتگو، ارتباط و دسترسی به خدمات هوشمند است. این نسخه در حال توسعه است و قابلیت‌های بیشتری به‌تدریج به آن اضافه می‌شود.</p>
                 <div class="about-nex-version"><span>نسخه برنامه</span><strong>1.0.0</strong></div>
-                <button type="button" class="profile-save-button about-nex-close" onclick="closeAboutNex()">متوجه شدم</button>
-            </div>
-        </div>
+            </main>
+        </section>
 
         <!-- منوی لمس طولانی روی پیام‌ها (Context Menu) -->
         <div class="context-menu" id="messageContextMenu">
