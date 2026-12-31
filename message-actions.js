@@ -459,9 +459,13 @@ function handleMsgAction(action) {
         }
 
     } else if (action === 'poll' && currentSelectedMessage) {
-        const channelName=document.getElementById('chatRoomTitle')?.textContent.trim();
-        if(window.getNexCurrentChatType?.()!=='channel') alert('نظرسنجی فقط در کانال‌ها فعال است.');
-        else { const messageId=currentSelectedMessage.dataset.messageId; const question=(currentSelectedMessage._nexForwardText||'').trim()||prompt('سؤال نظرسنجی:'); const raw=prompt('گزینه‌ها را با | از هم جدا کن (حداقل دو گزینه):'); const options=String(raw||'').split('|').map(value=>value.trim()).filter(Boolean).slice(0,8); if(question&&options.length>=2&&messageId){if(!window.NEXChannelManager?.createPoll(channelName,messageId,question,options)) alert('ساخت نظرسنجی انجام نشد.');} else if(raw!==null) alert('حداقل دو گزینه لازم است.'); }
+        const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
+        const messageId = currentSelectedMessage.dataset.messageId;
+        if (window.getNexCurrentChatType?.() !== 'channel') {
+            alert('نظرسنجی فقط در کانال‌ها فعال است.');
+        } else if (messageId) {
+            openNexPollComposer(channelName, messageId, currentSelectedMessage._nexForwardText || '');
+        }
 
     } else if (action === 'pin' && currentSelectedMessage) {
         const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
@@ -484,3 +488,36 @@ function handleMsgAction(action) {
         menu.classList.remove('show');
     }
 }
+
+
+function openNexPollComposer(channelName, messageId, initialQuestion = '') {
+    document.getElementById('nexPollComposerOverlay')?.remove();
+    const overlay=document.createElement('div'); overlay.id='nexPollComposerOverlay'; overlay.className='nex-poll-overlay';
+    const panel=document.createElement('section'); panel.className='nex-poll-composer'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-label','ساخت نظرسنجی');
+    const header=document.createElement('header'); header.className='nex-poll-header';
+    const title=document.createElement('strong'); title.textContent='نظرسنجی جدید';
+    const close=document.createElement('button'); close.type='button'; close.className='nex-poll-close'; close.setAttribute('aria-label','بستن'); close.innerHTML='<i class="fas fa-times"></i>';
+    const body=document.createElement('div'); body.className='nex-poll-body';
+    const questionLabel=document.createElement('label'); questionLabel.className='nex-poll-label'; questionLabel.textContent='سؤال';
+    const question=document.createElement('textarea'); question.className='nex-poll-question'; question.maxLength=300; question.placeholder='سؤال خود را بنویسید'; question.value=String(initialQuestion).slice(0,300); questionLabel.appendChild(question);
+    const optionsHeading=document.createElement('div'); optionsHeading.className='nex-poll-section-heading'; optionsHeading.textContent='گزینه‌های پاسخ';
+    const optionsList=document.createElement('div'); optionsList.className='nex-poll-options';
+    const addOption=document.createElement('button'); addOption.type='button'; addOption.className='nex-poll-add-option'; addOption.innerHTML='<i class="fas fa-plus"></i><span>افزودن گزینه</span>';
+    function addRow(value='') { if(optionsList.children.length>=10) return; const row=document.createElement('div'); row.className='nex-poll-option-row'; const input=document.createElement('input'); input.type='text'; input.maxLength=100; input.placeholder='گزینه '+(optionsList.children.length+1); input.value=value; const remove=document.createElement('button'); remove.type='button'; remove.className='nex-poll-remove-option'; remove.setAttribute('aria-label','حذف گزینه'); remove.innerHTML='<i class="fas fa-times"></i>'; remove.addEventListener('click',()=>{if(optionsList.children.length>2) row.remove();}); row.append(input,remove); optionsList.appendChild(row); }
+    addRow(''); addRow('');
+    addOption.addEventListener('click',()=>addRow(''));
+    const settings=document.createElement('div'); settings.className='nex-poll-settings';
+    function setting(id,label,description,checked=false){const row=document.createElement('label');row.className='nex-poll-setting';const copy=document.createElement('span');copy.className='nex-poll-setting-copy';const name=document.createElement('strong');name.textContent=label;const hint=document.createElement('small');hint.textContent=description;copy.append(name,hint);const input=document.createElement('input');input.type='checkbox';input.id=id;input.checked=checked;const visual=document.createElement('span');visual.className='nex-poll-switch';row.append(copy,input,visual);settings.appendChild(row);return input;}
+    const anonymous=setting('nexPollAnonymous','رأی‌گیری ناشناس','نام رأی‌دهندگان نمایش داده نمی‌شود',true);
+    const multiple=setting('nexPollMultiple','چند پاسخ صحیح','امکان انتخاب بیش از یک گزینه');
+    const quiz=setting('nexPollQuiz','حالت آزمون','یک گزینه به‌عنوان پاسخ صحیح مشخص می‌شود');
+    const correctWrap=document.createElement('div'); correctWrap.className='nex-poll-correct-wrap'; correctWrap.hidden=true; const correctLabel=document.createElement('label'); correctLabel.textContent='پاسخ صحیح'; const correctSelect=document.createElement('select'); correctSelect.className='nex-poll-correct-select'; correctWrap.append(correctLabel,correctSelect);
+    function refreshCorrect(){const rows=[...optionsList.querySelectorAll('input')];const previous=correctSelect.value;correctSelect.replaceChildren();rows.forEach((input,index)=>{const option=document.createElement('option');option.value=String(index);option.textContent=input.value.trim()||('گزینه '+(index+1));correctSelect.appendChild(option);});if([...correctSelect.options].some(o=>o.value===previous))correctSelect.value=previous;correctWrap.hidden=!quiz.checked;}
+    optionsList.addEventListener('input',refreshCorrect); optionsList.addEventListener('click',refreshCorrect); quiz.addEventListener('change',refreshCorrect); refreshCorrect();
+    const footer=document.createElement('footer'); footer.className='nex-poll-footer'; const cancel=document.createElement('button'); cancel.type='button'; cancel.className='nex-poll-cancel'; cancel.textContent='لغو'; const create=document.createElement('button'); create.type='button'; create.className='nex-poll-create'; create.textContent='ایجاد نظرسنجی';
+    function closeComposer(){overlay.remove();} close.addEventListener('click',closeComposer); cancel.addEventListener('click',closeComposer); overlay.addEventListener('click',event=>{if(event.target===overlay) closeComposer();});
+    create.addEventListener('click',()=>{const q=question.value.trim();const values=[...optionsList.querySelectorAll('input')].map(input=>input.value.trim()).filter(Boolean);if(!q){question.focus();return;}if(values.length<2){alert('حداقل دو گزینه وارد کنید.');return;}const selected=correctSelect.value;const ok=window.NEXChannelManager?.createPoll(channelName,messageId,q,values,{anonymous:anonymous.checked,multipleAnswers:multiple.checked,quizMode:quiz.checked,correctIndex:selected});if(ok) closeComposer();});
+    header.append(title,close); body.append(questionLabel,optionsHeading,optionsList,addOption,settings,correctWrap); footer.append(cancel,create); panel.append(header,body,footer); overlay.appendChild(panel); document.body.appendChild(overlay); question.focus();
+}
+
+document.addEventListener('keydown',event=>{if(event.key==='Escape') document.getElementById('nexPollComposerOverlay')?.remove();});
