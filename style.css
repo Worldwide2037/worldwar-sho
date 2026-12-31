@@ -573,39 +573,43 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 }
 
 
-/* --- نشان تأیید رسمی NEX: پرداخت نهایی --- */
+/* --- نشان تأیید رسمی NEX: آبی کریستالی با قاب نقره‌ای --- */
 .chat-verified-badge {
     position: relative;
-    width: 17px;
-    height: 17px;
-    flex: 0 0 17px;
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: radial-gradient(circle at 32% 25%, #78d5ff 0%, #279cff 38%, #0861dc 100%);
+    background:
+        radial-gradient(circle at 30% 22%, rgba(255,255,255,0.48) 0%, transparent 34%),
+        linear-gradient(145deg, #55c7ff 0%, #168cff 46%, #0751c8 100%);
     color: #fff;
-    border: 1px solid rgba(220, 245, 255, 0.9);
+    border: 1.5px solid #d9f1ff;
     box-shadow:
-        0 0 0 1px rgba(25, 133, 255, 0.22),
-        0 2px 7px rgba(0, 117, 255, 0.32),
-        inset 0 1px 1px rgba(255, 255, 255, 0.38);
-    font-size: 9px;
+        0 0 0 1px rgba(137, 190, 224, 0.72),
+        0 2px 8px rgba(0, 117, 255, 0.34),
+        0 0 12px rgba(48, 164, 255, 0.18),
+        inset 0 1px 1px rgba(255, 255, 255, 0.48),
+        inset 0 -1px 2px rgba(0, 35, 105, 0.28);
+    font-size: 10px;
     line-height: 1;
 }
 .chat-verified-badge i {
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 900;
     color: #fff;
-    filter: drop-shadow(0 1px 1px rgba(0, 48, 120, 0.28));
+    filter: drop-shadow(0 1px 1px rgba(0, 48, 120, 0.38));
 }
 .chat-list-verified {
-    width: 16px;
-    height: 16px;
-    flex-basis: 16px;
+    width: 17px;
+    height: 17px;
+    flex-basis: 17px;
 }
 .chat-list-verified i {
-    font-size: 8px;
+    font-size: 9px;
 }
 
 
