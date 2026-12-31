@@ -38,7 +38,7 @@
         $('nexChannelEdit').classList.remove('is-open');
         $('nexChannelEdit').setAttribute('aria-hidden', 'true');
     }
-    function save() {
+    async function save() {
         const name = $('nexChannelEditName').value.trim();
         const username = $('nexChannelEditUsername').value.trim().replace(/^@/, '').toLowerCase();
         const channels = readChannels();
@@ -53,6 +53,10 @@
         if (duplicate) { $('nexChannelEditStatus').textContent = 'این شناسه قبلاً در همین دستگاه استفاده شده است.'; $('nexChannelEditStatus').className = 'is-error'; return; }
         const oldName = currentKey;
         const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : ''};
+        if (oldName !== name && window.DB?.renameChatMessages) {
+            try { await window.DB.renameChatMessages(oldName, name); }
+            catch (_) { alert('تاریخچه پیام‌ها منتقل نشد؛ نام کانال تغییر نکرد.'); return; }
+        }
         delete channels[oldName];
         channels[name] = updated;
         try { localStorage.setItem('nexChannels', JSON.stringify(channels)); }
@@ -69,10 +73,10 @@
             if (!photo) avatar.innerHTML = '<i class="fas fa-bullhorn"></i>';
         }
         document.querySelectorAll('#mainChatList .chat-item').forEach(item => {
-            if ((item.getAttribute('onclick') || '').includes(oldName)) {
-                const heading = item.querySelector('.chat-info h4');
-                if (heading) heading.textContent = name;
-                item.setAttribute('onclick', "openChat(" + JSON.stringify(name) + ", 'channel')");
+            const heading = item.querySelector('.chat-info h4');
+            if (heading && heading.textContent.trim() === oldName) {
+                heading.textContent = name;
+                item.onclick = () => window.openChat(name, 'channel');
                 const preview = item.querySelector('.chat-info p');
                 if (preview) preview.textContent = type === 'public' ? 'کانال عمومی' : 'کانال خصوصی';
                 const listAvatar = item.querySelector('.chat-avatar');
