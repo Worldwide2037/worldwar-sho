@@ -169,6 +169,29 @@ async function getMessages(chatId) {
     });
 }
 
+// تغییر شناسه گفتگو هنگام تغییر نام کانال؛ تاریخچه پیام‌ها حفظ می‌شود.
+async function renameChatMessages(oldChatId, newChatId) {
+    const database = await initDatabase();
+    if (!oldChatId || !newChatId || oldChatId === newChatId) return true;
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(['messages'], 'readwrite');
+        const store = transaction.objectStore('messages');
+        const index = store.index('chatId');
+        const request = index.openCursor(IDBKeyRange.only(String(oldChatId)));
+        request.onsuccess = () => {
+            const cursor = request.result;
+            if (!cursor) return;
+            const message = cursor.value;
+            message.chatId = String(newChatId);
+            cursor.update(message);
+            cursor.continue();
+        };
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error || new Error('خطا در انتقال تاریخچه گفتگو'));
+        transaction.onabort = () => reject(transaction.error || new Error('انتقال تاریخچه گفتگو لغو شد'));
+    });
+}
+
 // پاک‌کردن پیام‌های یک گفتگو
 async function clearMessages(chatId) {
     const database = await initDatabase();
@@ -200,6 +223,7 @@ const DB = Object.freeze({
     getMessages,
     updateMessageStatus,
     updateMessageText,
+    renameChatMessages,
     clearMessages
 });
 
