@@ -337,33 +337,33 @@ async function clearChatHistory(chatId) {
 }
 
 
-async function saveChatMessage(chatId, text, sender) {
-    // نسخه جدید دیتابیس
-    if (
-        window.DB &&
-        typeof window.DB.saveMessage === 'function'
-    ) {
-        return await window.DB.saveMessage(
-            chatId,
-            text,
-            sender
-        );
-    }
-
-    // نسخه قدیمی دیتابیس
-    if (typeof window.initDatabase === 'function') {
-        await window.initDatabase();
-    }
-
-    if (typeof window.saveMessage === 'function') {
-        return await window.saveMessage(
-            chatId,
-            text,
-            sender
-        );
-    }
-
+async function saveChatMessage(chatId, text, sender, status = 'sent') {
+    if (window.DB && typeof window.DB.saveMessage === 'function') return await window.DB.saveMessage(chatId, text, sender, status);
+    if (typeof window.initDatabase === 'function') await window.initDatabase();
+    if (typeof window.saveMessage === 'function') return await window.saveMessage(chatId, text, sender, status);
     throw new Error('تابع ذخیره پیام در دیتابیس پیدا نشد.');
+}
+
+async function updateBotFatherMessageStatus(messageId, status, element) {
+    const receipt = element?.querySelector('.message-status');
+    if (receipt) {
+        receipt.textContent = status === 'read' ? '✓✓' : '✓';
+        receipt.classList.toggle('is-read', status === 'read');
+        receipt.setAttribute('aria-label', status === 'read' ? 'دیده‌شده' : 'ارسال‌شده');
+        receipt.title = status === 'read' ? 'دیده‌شده' : 'ارسال‌شده';
+    }
+    if (messageId && window.DB?.updateMessageStatus) {
+        try { await window.DB.updateMessageStatus(messageId, status); }
+        catch (error) { console.error('خطا در ذخیره وضعیت پیام BOTFATHER:', error); }
+    }
+}
+
+function scheduleBotFatherRead(messageId, element) {
+    if (!messageId || !element) return;
+    setTimeout(() => {
+        if (currentChatType !== 'botfather' || !chatRoom.classList.contains('active-chat')) return;
+        updateBotFatherMessageStatus(messageId, 'read', element);
+    }, 1400);
 }
 
 
@@ -692,12 +692,13 @@ async function openChat(name, type) {
 
             } else {
                 msgs.forEach(message => {
-                    renderMessage(
-                        message.text,
-                        message.sender,
-                        chatBox,
-                        message.timestamp
+                    const renderedMessage = renderMessage(
+                        message.text, message.sender, chatBox, message.timestamp,
+                        message.status || 'sent', message.id
                     );
+                    if (message.sender === 'me' && type === 'botfather' && message.status !== 'read') {
+                        scheduleBotFatherRead(message.id, renderedMessage);
+                    }
                 });
 
                 // به‌روزرسانی آخرین پیام در فهرست
@@ -768,7 +769,18 @@ async function sendMessage() {
         messageInput.value = '';
         sendBtn.style.display = 'none';
         micBtn.style.display = 'flex';
-        if (text === '/start') sendBotFatherStart();
+        if (text === '/start') { sendBotFatherStart(); return; }
+        const timestamp = Date.now();
+        try {
+            const messageId = await saveChatMessage('botfather', text, 'me', 'sent');
+            const element = renderMessage(text, 'me', chatBox, timestamp, 'sent', messageId);
+            scheduleBotFatherRead(messageId, element);
+            updateChatPreview('BOTFATHER', 'me', text, timestamp, 'botfather');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (error) {
+            console.error('خطا در ذخیره پیام BOTFATHER:', error);
+            alert('پیام ذخیره نشد. لطفاً دوباره تلاش کنید.');
+        }
         return;
     }
 
@@ -810,28 +822,33 @@ async function sendMessage() {
 }
 
 
-function renderMessage(text, sender, container, timestamp = Date.now()) {
+function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null) {
     const msg = document.createElement('div');
-
-    msg.classList.add(
-        'message',
-        sender === 'me' ? 'msg-sent' : 'msg-received'
-    );
-
+    msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
     const messageText = document.createElement('span');
     messageText.className = 'message-text';
     messageText.textContent = text;
-
+    const meta = document.createElement('span');
+    meta.className = 'message-meta';
     const time = document.createElement('span');
     time.className = 'message-time';
     time.textContent = formatChatTime(timestamp) || formatChatTime(Date.now());
-
+    meta.appendChild(time);
+    if (sender === 'me' && currentChatType === 'botfather') {
+        const receipt = document.createElement('span');
+        receipt.className = 'message-status';
+        receipt.textContent = status === 'read' ? '✓✓' : '✓';
+        receipt.classList.toggle('is-read', status === 'read');
+        receipt.setAttribute('aria-label', status === 'read' ? 'دیده‌شده' : 'ارسال‌شده');
+        receipt.title = status === 'read' ? 'دیده‌شده' : 'ارسال‌شده';
+        meta.appendChild(receipt);
+        msg.dataset.messageId = messageId || '';
+    }
     msg.appendChild(messageText);
-    msg.appendChild(time);
-
+    msg.appendChild(meta);
     attachMessageEvents(msg);
-
     container.appendChild(msg);
+    return msg;
 }
 
 function showBotFatherFirstStartButton() {
@@ -912,12 +929,11 @@ async function selectBotFatherMenuOption(label) {
     const timestamp = Date.now();
 
     try {
-        await saveChatMessage('botfather', label, 'me');
-        renderMessage(label, 'me', chatBox, timestamp);
-
+        const messageId = await saveChatMessage('botfather', label, 'me', 'sent');
+        const sentMessage = renderMessage(label, 'me', chatBox, timestamp, 'sent', messageId);
         await saveChatMessage('botfather', reply, 'BOTFATHER');
+        scheduleBotFatherRead(messageId, sentMessage);
         renderMessage(reply, 'BOTFATHER', chatBox, Date.now());
-
         updateChatPreview('BOTFATHER', 'BOTFATHER', reply, timestamp, 'botfather');
         chatBox.scrollTop = chatBox.scrollHeight;
     } catch (error) {
@@ -933,13 +949,22 @@ function renderBotFatherCommand(message) {
     const commandText = document.createElement('span');
     commandText.className = 'message-text';
     commandText.textContent = message.text;
-
+    const meta = document.createElement('span');
+    meta.className = 'message-meta';
     const time = document.createElement('span');
     time.className = 'message-time';
     time.textContent = formatChatTime(message.timestamp) || formatChatTime(Date.now());
-
+    const receipt = document.createElement('span');
+    receipt.className = 'message-status';
+    receipt.textContent = message.status === 'read' ? '✓✓' : '✓';
+    receipt.classList.toggle('is-read', message.status === 'read');
+    receipt.setAttribute('aria-label', message.status === 'read' ? 'دیده‌شده' : 'ارسال‌شده');
+    receipt.title = message.status === 'read' ? 'دیده‌شده' : 'ارسال‌شده';
+    meta.appendChild(time);
+    meta.appendChild(receipt);
     command.appendChild(commandText);
-    command.appendChild(time);
+    command.appendChild(meta);
+    command.dataset.messageId = message.id || '';
     command.addEventListener('click', sendBotFatherStart);
     attachMessageEvents(command);
     chatBox.appendChild(command);
@@ -960,7 +985,7 @@ async function sendBotFatherStart() {
     const timestamp = Date.now();
     try {
         // هر بار START یک رکورد مستقل در تاریخچه ذخیره می‌کند.
-        await saveChatMessage('botfather', '/start', 'me');
+        var startMessageId = await saveChatMessage('botfather', '/start', 'me', 'sent');
     } catch (error) {
         console.error('خطا در ذخیره فرمان BOTFATHER:', error);
         alert('فرمان ذخیره نشد. لطفاً دوباره تلاش کنید.');
@@ -968,7 +993,8 @@ async function sendBotFatherStart() {
         return;
     }
 
-    const command = renderBotFatherCommand({ text: '/start' });
+    const command = renderBotFatherCommand({ text: '/start', timestamp, id: startMessageId, status: 'sent' });
+    scheduleBotFatherRead(startMessageId, command);
     showBotFatherKeyboard();
     chatBox.scrollTop = chatBox.scrollHeight;
 
