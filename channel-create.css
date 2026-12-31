@@ -235,3 +235,4 @@
     .nex-channel-header { border-radius: 24px 24px 0 0; }
     .nex-channel-body { padding-top: 24px; }
 }
+.nex-channel-local-note { margin: 0; padding: 0 22px 12px; color: var(--text-secondary); font-size: 10px; line-height: 1.8; text-align: center; }
