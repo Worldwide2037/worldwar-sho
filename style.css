@@ -858,3 +858,69 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 @media (min-width: 700px) {
     .message-forward-overlay { align-items: center; }
 }
+
+
+/* --- نوار شیشه‌ای ویرایش پیام --- */
+.nex-edit-panel {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 62px;
+    margin: 0 0 9px;
+    padding: 10px 12px;
+    overflow: hidden;
+    border: 1px solid rgba(70, 157, 255, .24);
+    border-radius: 16px;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 7px 22px rgba(0, 0, 0, .12);
+}
+.nex-edit-panel[hidden] { display: none !important; }
+.nex-edit-accent {
+    width: 3px;
+    align-self: stretch;
+    flex: 0 0 3px;
+    border-radius: 4px;
+    background: linear-gradient(180deg, #55bdff, #1676ed);
+    box-shadow: 0 0 10px rgba(35, 145, 255, .35);
+}
+.nex-edit-content {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+}
+.nex-edit-heading {
+    color: var(--accent-color);
+    font-size: 12px;
+    font-weight: 750;
+}
+.nex-edit-preview {
+    overflow: hidden;
+    color: var(--text-color);
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.nex-edit-close {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    color: var(--text-secondary);
+    background: rgba(130, 150, 180, .13);
+    font-size: 15px;
+    cursor: pointer;
+}
+.message-edited-label {
+    color: currentColor;
+    font-size: 9px;
+    line-height: 1.2;
+    opacity: .7;
+    white-space: nowrap;
+}
