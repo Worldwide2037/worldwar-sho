@@ -1110,8 +1110,31 @@ document.addEventListener('click', event => {
 });
 
 
+function appendNexDateSeparator(container, timestamp) {
+    if (!container) return;
+    const date = new Date(Number(timestamp) || Date.now());
+    if (Number.isNaN(date.getTime())) return;
+    const dayKey = date.getFullYear() + '-' + date.getMonth() + '-' + date.getDate();
+    const previous = container.lastElementChild;
+    const previousTimestamp = Number(previous?.dataset.messageTimestamp || previous?.dataset.systemTimestamp || previous?.dataset.commandTimestamp || 0);
+    if (previousTimestamp) {
+        const previousDate = new Date(previousTimestamp);
+        const previousKey = previousDate.getFullYear() + '-' + previousDate.getMonth() + '-' + previousDate.getDate();
+        if (previousKey === dayKey) return;
+    }
+    const separator = document.createElement('div');
+    separator.className = 'nex-date-separator';
+    separator.dataset.dateKey = dayKey;
+    separator.textContent = new Intl.DateTimeFormat('fa-IR-u-ca-gregory', {
+        day: 'numeric',
+        month: 'long'
+    }).format(date);
+    container.appendChild(separator);
+}
+
 function renderNexSystemMessage(text, container = chatBox, timestamp = Date.now()) {
     if (!container) return null;
+    appendNexDateSeparator(container, timestamp);
     const item = document.createElement('div');
     item.className = 'nex-system-message';
     item.textContent = String(text || '');
@@ -1122,6 +1145,7 @@ function renderNexSystemMessage(text, container = chatBox, timestamp = Date.now(
 window.renderNexSystemMessage = renderNexSystemMessage;
 
 function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null, replyTo = null) {
+    appendNexDateSeparator(container, timestamp);
     const msg = document.createElement('div');
     msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
     let messageText;
@@ -1181,6 +1205,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     msg.appendChild(messageText);
     msg.appendChild(meta);
     msg.dataset.messageId = messageId || '';
+    msg.dataset.messageTimestamp = String(timestamp);
     msg.dataset.reactionTimestamp = String(timestamp);
     msg._nexReplyTo = replyTo;
     msg._nexForwardText = text;
