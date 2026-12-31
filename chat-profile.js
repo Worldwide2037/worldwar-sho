@@ -66,7 +66,7 @@
  document.addEventListener('DOMContentLoaded',()=>{
   $('nexChatProfileBack')?.addEventListener('click',closePage);
   $('nexChatProfileMore')?.addEventListener('click',()=>{$('headerDropdown')?.classList.toggle('show');});
-  $('nexChatProfileAddMember')?.addEventListener('click',openMemberPicker);
+  $('nexChatAddMember')?.addEventListener('click',openMemberPicker);
   $('nexChatMembersPickerClose')?.addEventListener('click',closeMemberPicker);
   $('nexChatMembersPickerSave')?.addEventListener('click',saveMembers);
   $('nexGroupEditClose')?.addEventListener('click',closeGroupEditor);
