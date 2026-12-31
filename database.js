@@ -109,6 +109,31 @@ async function updateMessageStatus(messageId, status) {
     });
 }
 
+async function updateMessageText(messageId, text) {
+    const database = await initDatabase();
+    if (!messageId || typeof text !== 'string' || !text.trim()) {
+        throw new Error('متن یا شناسه پیام معتبر نیست.');
+    }
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(['messages'], 'readwrite');
+        const store = transaction.objectStore('messages');
+        const request = store.get(Number(messageId));
+        request.onsuccess = () => {
+            const message = request.result;
+            if (!message) {
+                reject(new Error('پیام موردنظر پیدا نشد.'));
+                return;
+            }
+            message.text = text;
+            message.editedAt = Date.now();
+            store.put(message);
+        };
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error || new Error('خطا در ویرایش پیام'));
+        transaction.onabort = () => reject(transaction.error || new Error('ویرایش پیام لغو شد'));
+    });
+}
+
 // دریافت پیام‌های یک گفتگو
 async function getMessages(chatId) {
     const database = await initDatabase();
@@ -172,6 +197,7 @@ const DB = Object.freeze({
     saveMessage,
     getMessages,
     updateMessageStatus,
+    updateMessageText,
     clearMessages
 });
 
