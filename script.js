@@ -78,7 +78,12 @@ function renderChatSearchResults(query) {
             preview.toLocaleLowerCase().includes(normalizedQuery);
     });
 
-    if (!chats.length) {
+    const botFatherQuery = normalizedQuery
+        .replace(/@/g, '')
+        .replace(/\\s+/g, '');
+    const showBotFather = botFatherQuery.includes('botfather');
+
+    if (!chats.length && !showBotFather) {
         results.innerHTML = '<div class="chat-search-hint">گفتگویی با این نام پیدا نشد.</div>';
         return;
     }
@@ -130,6 +135,35 @@ function renderChatSearchResults(query) {
 
         results.appendChild(row);
     });
+
+    // نمایش بات فادر فقط هنگام جستجوی نام یا آیدی آن
+    if (showBotFather) {
+        const botFatherRow = document.createElement('button');
+        botFatherRow.type = 'button';
+        botFatherRow.className = 'chat-search-result';
+
+        const botFatherAvatar = document.createElement('span');
+        botFatherAvatar.className = 'chat-search-avatar bg-blue';
+        const botFatherIcon = document.createElement('i');
+        botFatherIcon.className = 'fas fa-robot';
+        botFatherAvatar.appendChild(botFatherIcon);
+
+        const botFatherInfo = document.createElement('span');
+        botFatherInfo.className = 'chat-search-info';
+        const botFatherName = document.createElement('strong');
+        botFatherName.textContent = 'BotFather';
+        const botFatherUsername = document.createElement('small');
+        botFatherUsername.textContent = '@BOTFATHER';
+        botFatherInfo.appendChild(botFatherName);
+        botFatherInfo.appendChild(botFatherUsername);
+
+        botFatherRow.appendChild(botFatherAvatar);
+        botFatherRow.appendChild(botFatherInfo);
+        botFatherRow.addEventListener('click', () => {
+            window.open('https://t.me/BotFather', '_blank', 'noopener,noreferrer');
+        });
+        results.appendChild(botFatherRow);
+    }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
