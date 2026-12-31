@@ -673,6 +673,7 @@ function ensureNexReplyPanel() {
 
 function startNexReply(messageElement) {
     if (!messageElement || currentChatType === 'nex') return;
+    if (nexEditingMessage) cancelNexMessageEdit();
     const original = messageElement._nexForwardText;
     if (typeof original !== 'string') return;
     const isAudio = original.startsWith('data:audio/');
@@ -747,6 +748,7 @@ function ensureNexEditPanel() {
 }
 
 function startNexMessageEdit(messageElement) {
+    cancelNexReply();
     if (!messageElement || !messageElement.classList.contains('msg-sent')) {
         alert('فقط پیام‌های خودت قابل ویرایش هستند.');
         return;
