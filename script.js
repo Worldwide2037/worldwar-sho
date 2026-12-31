@@ -575,7 +575,7 @@ async function openChat(name, type) {
 
     chatTitle.textContent = name;
     const verifiedBadge = document.getElementById('chatVerifiedBadge');
-    if (verifiedBadge) verifiedBadge.style.display = type === 'botfather' ? 'inline-flex' : 'none';
+    if (verifiedBadge) verifiedBadge.style.display = (type === 'botfather' || type === 'nex') ? 'inline-flex' : 'none';
 
     chatRoom.classList.add('active-chat');
     chatRoom.style.display = 'flex';
