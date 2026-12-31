@@ -550,6 +550,11 @@ let openChatRequestId = 0;
 async function openChat(name, type) {
     currentChatType = type;
 
+    const inputContainer = document.getElementById('chatInputContainer');
+    const firstStartButton = document.getElementById('botFatherFirstStart');
+    if (inputContainer) inputContainer.style.display = 'flex';
+    if (firstStartButton) firstStartButton.style.display = 'none';
+
     const requestId = ++openChatRequestId;
 
     chatTitle.textContent = name;
