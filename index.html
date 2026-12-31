@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="profile.css?v=20261231-1">
     <link rel="stylesheet" href="services.css?v=20261231-1">
     <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">
-    <link rel="stylesheet" href="channel-create.css?v=20261231-1">
+    <link rel="stylesheet" href="channel-create.css?v=20261231-2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/jpeg" href="./icon.png.jpg" sizes="750x806">
@@ -301,10 +301,10 @@
                     <section class="nex-channel-step" data-step="2" hidden>
                         <h3 class="nex-channel-type-title">چه کسانی می‌توانند کانال شما را ببینند؟</h3>
                         <p class="nex-channel-type-description">نوع کانال را انتخاب کنید. این انتخاب مشخص می‌کند دیگران چگونه می‌توانند به کانال شما بپیوندند.</p>
-                        <button type="button" class="nex-channel-type-option selected" id="nexChannelPublicOption" aria-pressed="true"><span class="nex-channel-type-icon"><i class="fas fa-globe"></i></span><span class="nex-channel-type-copy"><strong>کانال عمومی</strong><small>همه می‌توانند کانال را در جستجو پیدا کنند و با شناسه آن وارد شوند.</small></span><span class="nex-channel-radio"></span></button>
+                        <button type="button" class="nex-channel-type-option selected" id="nexChannelPublicOption" aria-pressed="true"><span class="nex-channel-type-icon"><i class="fas fa-globe"></i></span><span class="nex-channel-type-copy"><strong>کانال عمومی</strong><small>کانال عمومی برای نمایش عمومی طراحی شده است؛ در این نسخه شناسه فقط به‌صورت محلی ذخیره می‌شود و جستجوی سراسری هنوز فعال نیست.</small></span><span class="nex-channel-radio"></span></button>
                         <button type="button" class="nex-channel-type-option" id="nexChannelPrivateOption" aria-pressed="false"><span class="nex-channel-type-icon"><i class="fas fa-lock"></i></span><span class="nex-channel-type-copy"><strong>کانال خصوصی</strong><small>فقط افرادی که لینک دعوت را دارند می‌توانند به کانال بپیوندند.</small></span><span class="nex-channel-radio"></span></button>
                         <div class="nex-channel-public-link" id="nexChannelPublicLink">
-                            <label class="nex-channel-field"><span>شناسه کانال</span><div class="nex-channel-username-wrap"><span class="nex-channel-username-prefix">nex.app/</span><input id="nexChannelUsername" type="text" maxlength="32" placeholder="channelname" dir="ltr" autocomplete="off"></div><small class="nex-channel-hint">حداقل ۵ و حداکثر ۳۲ نویسه؛ فقط حروف انگلیسی، عدد و زیرخط.</small><small class="nex-channel-field-status" id="nexChannelUsernameStatus"></small></label>
+                            <label class="nex-channel-field"><span>شناسه کانال</span><div class="nex-channel-username-wrap"><span class="nex-channel-username-prefix">@</span><input id="nexChannelUsername" type="text" maxlength="32" placeholder="channelname" dir="ltr" autocomplete="off"></div><small class="nex-channel-hint">حداقل ۵ و حداکثر ۳۲ نویسه؛ فقط حروف انگلیسی، عدد و زیرخط.</small><small class="nex-channel-field-status" id="nexChannelUsernameStatus"></small></label>
                         </div>
                         <div class="nex-channel-private-info" id="nexChannelPrivateInfo" hidden><strong>کانال خصوصی</strong>در نسخه فعلی NEX لینک دعوت واقعی هنوز فعال نیست؛ پس از راه‌اندازی سرویس حساب‌ها و لینک‌ها، لینک اختصاصی ساخته می‌شود.</div>
                     </section>
@@ -314,6 +314,7 @@
                         <div class="nex-channel-members" id="nexChannelMembers"></div>
                     </section>
                 </main>
+                <p class="nex-channel-local-note">ساخت کانال در این نسخه آزمایشی فقط روی همین دستگاه ذخیره می‌شود؛ لینک دعوت و جستجوی سراسری هنوز فعال نیست.</p>
                 <footer class="nex-channel-footer">
                     <button type="button" id="nexChannelNext" class="nex-channel-primary"><span>ادامه</span><i class="fas fa-arrow-left"></i></button>
                 </footer>
