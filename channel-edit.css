@@ -25,3 +25,5 @@
 @media(min-width:700px){.nex-channel-edit-overlay{align-items:center;padding:24px}.nex-channel-edit-card{min-height:min(760px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);border:1px solid rgba(255,255,255,.12);border-radius:24px}.nex-channel-edit-header{border-radius:24px 24px 0 0}}
 
 .nex-channel-edit-overlay [hidden]{display:none!important}
+
+.nex-channel-edit-overlay{z-index:12050}
