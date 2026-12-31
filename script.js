@@ -1016,6 +1016,8 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     }
     msg.appendChild(messageText);
     msg.appendChild(meta);
+    msg._nexForwardText = text;
+    msg._nexForwardSender = sender;
     attachMessageEvents(msg);
     container.appendChild(msg);
     return msg;
@@ -1112,9 +1114,10 @@ async function selectBotFatherMenuOption(label) {
 }
 
 function renderBotFatherCommand(message) {
-    const command = document.createElement('button');
-    command.type = 'button';
+    const command = document.createElement('div');
     command.className = 'message msg-sent botfather-command';
+    command._nexForwardText = message.text;
+    command._nexForwardSender = 'me';
     const commandText = document.createElement('span');
     commandText.className = 'message-text';
     commandText.textContent = message.text;
@@ -1134,7 +1137,9 @@ function renderBotFatherCommand(message) {
     command.appendChild(commandText);
     command.appendChild(meta);
     command.dataset.messageId = message.id || '';
-    command.addEventListener('click', sendBotFatherStart);
+    command.addEventListener('click', event => {
+        if (!event.target.closest('.message-forward-button')) sendBotFatherStart();
+    });
     attachMessageEvents(command);
     chatBox.appendChild(command);
     return command;
@@ -1430,6 +1435,21 @@ function showContextMenu(x, y, element) {
 
 
 function attachMessageEvents(messageElement) {
+    if (!messageElement.querySelector('.message-forward-button')) {
+        const forwardButton = document.createElement('button');
+        forwardButton.type = 'button';
+        forwardButton.className = 'message-forward-button';
+        forwardButton.setAttribute('aria-label', 'بازارسال پیام');
+        forwardButton.title = 'بازارسال';
+        forwardButton.innerHTML = '<i class="fas fa-share"></i>';
+        forwardButton.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            openMessageForwardPicker(messageElement);
+        });
+        messageElement.appendChild(forwardButton);
+    }
+
     messageElement.addEventListener('touchstart', e => {
         longPressTimer = setTimeout(() => {
             if (!e.touches.length) return;
@@ -1467,6 +1487,106 @@ function attachMessageEvents(messageElement) {
     });
 }
 
+
+function closeMessageForwardPicker() {
+    document.getElementById('messageForwardOverlay')?.remove();
+}
+
+function openMessageForwardPicker(messageElement) {
+    const text = messageElement?._nexForwardText;
+    if (typeof text !== 'string' || !text) {
+        alert('محتوای این پیام برای بازارسال در دسترس نیست.');
+        return;
+    }
+    closeMessageForwardPicker();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'messageForwardOverlay';
+    overlay.className = 'message-forward-overlay';
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) closeMessageForwardPicker();
+    });
+
+    const panel = document.createElement('section');
+    panel.className = 'message-forward-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    panel.setAttribute('aria-label', 'انتخاب گفتگو برای بازارسال');
+
+    const heading = document.createElement('div');
+    heading.className = 'message-forward-heading';
+    const title = document.createElement('strong');
+    title.textContent = 'بازارسال به';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'message-forward-close';
+    close.setAttribute('aria-label', 'بستن');
+    close.innerHTML = '<i class="fas fa-times"></i>';
+    close.addEventListener('click', closeMessageForwardPicker);
+    heading.append(title, close);
+
+    const list = document.createElement('div');
+    list.className = 'message-forward-list';
+    const chats = [...(document.getElementById('mainChatList')?.querySelectorAll('.chat-item') || [])];
+    const targets = chats.map(item => {
+        const name = item.querySelector('.chat-info h4')?.textContent.trim() || '';
+        const storedType = item.dataset.chatType || 'personal';
+        const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+        let type = storedType === 'group' ? 'group' : 'normal';
+        if (name === 'پیام‌های ذخیره شده') type = 'saved';
+        if (storedType === 'bot' || name === 'تیم NEX' || name.toUpperCase() === 'BOTFATHER') return null;
+        return { name, type, icon: type === 'group' ? 'fa-users' : type === 'saved' ? 'fa-bookmark' : 'fa-user' };
+    }).filter(Boolean);
+
+    if (!targets.length) {
+        const empty = document.createElement('p');
+        empty.className = 'message-forward-empty';
+        empty.textContent = 'گفتگوی دیگری برای بازارسال وجود ندارد.';
+        list.appendChild(empty);
+    }
+
+    targets.forEach(target => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'message-forward-target';
+        const icon = document.createElement('span');
+        icon.className = 'message-forward-target-icon';
+        icon.innerHTML = '<i class="fas ' + target.icon + '"></i>';
+        const name = document.createElement('strong');
+        name.textContent = target.name;
+        const action = document.createElement('span');
+        action.className = 'message-forward-target-action';
+        action.textContent = 'ارسال';
+        row.append(icon, name, action);
+        row.addEventListener('click', async () => {
+            row.disabled = true;
+            action.textContent = '...';
+            const targetId = target.type === 'saved' ? 'saved' : target.name;
+            try {
+                await saveChatMessage(targetId, text, 'me');
+                closeMessageForwardPicker();
+                openChat(target.name, target.type);
+            } catch (error) {
+                console.error('خطا در بازارسال پیام:', error);
+                row.disabled = false;
+                action.textContent = 'تلاش دوباره';
+                alert('بازارسال پیام انجام نشد.');
+            }
+        });
+        list.appendChild(row);
+    });
+
+    const note = document.createElement('p');
+    note.className = 'message-forward-note';
+    note.textContent = 'بازارسال در این نسخه به‌صورت محلی روی همین دستگاه ذخیره می‌شود.';
+    panel.append(heading, list, note);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMessageForwardPicker();
+});
 
 function animateMessagePowderDelete(messageElement) {
     if (!messageElement || messageElement.classList.contains('powder-deleting')) return;
