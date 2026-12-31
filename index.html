@@ -236,6 +236,19 @@
                     <div class="bot-profile-avatar"><i class="fas fa-robot"></i></div>
                     <div class="bot-profile-name-row"><h3>BOTFATHER</h3><span class="bot-profile-verified" aria-label="تأییدشده"><i class="fas fa-check"></i></span></div>
                     <div class="bot-profile-username">@BOTFATHER</div>
+                    <button type="button" class="bot-profile-add-group" onclick="openBotFatherAddGroup()" aria-label="افزودن BOTFATHER به گروه">
+                        <i class="fas fa-user-plus" aria-hidden="true"></i>
+                        <span>افزودن به گروه</span>
+                    </button>
+                </div>
+                <div class="bot-profile-group-picker" id="botFatherAddGroupModal" aria-hidden="true">
+                    <div class="bot-profile-group-picker-card" role="dialog" aria-modal="true" aria-labelledby="botFatherGroupPickerTitle">
+                        <div class="bot-profile-group-picker-heading">
+                            <div><h3 id="botFatherGroupPickerTitle">افزودن به گروه</h3><p>گروهی را برای افزودن BOTFATHER انتخاب کنید.</p></div>
+                            <button type="button" onclick="closeBotFatherAddGroup()" aria-label="بستن"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div class="bot-profile-group-picker-list" id="botFatherGroupList"></div>
+                    </div>
                 </div>
                 <p class="bot-profile-description">ربات مدیریت و ساخت ربات‌ها در پیام‌رسان NEX.</p>
                 <div class="bot-profile-details">
