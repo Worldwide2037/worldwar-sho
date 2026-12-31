@@ -495,9 +495,11 @@ function addChatToList(name, type, memberCount = '') {
 
     const icon = type === 'group'
         ? 'fa-users'
-        : (type === 'saved' ? 'fa-bookmark' : 'fa-user');
+        : (type === 'saved'
+            ? 'fa-bookmark'
+            : (type === 'botfather' ? 'fa-robot' : 'fa-user'));
 
-    const bg = type === 'group'
+    const bg = type === 'group' || type === 'botfather'
         ? 'bg-blue'
         : (type === 'saved' ? 'bg-green' : 'bg-purple');
 
@@ -824,6 +826,10 @@ function sendBotFatherStart() {
     command.addEventListener('click', sendBotFatherStart);
     chatBox.appendChild(command);
     chatBox.scrollTop = chatBox.scrollHeight;
+
+    // پس از ارسال START، گفتگو در فهرست گفتگوها ثبت و نمایش داده شود.
+    addChatToList('BOTFATHER', 'botfather');
+    updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
 }
 
 
