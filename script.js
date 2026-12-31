@@ -639,6 +639,7 @@ async function openChat(name, type) {
 
             if (msgs && msgs.length) {
                 if (inputContainer) inputContainer.style.display = 'flex';
+                showBotFatherKeyboard();
                 msgs.forEach(message => renderBotFatherCommand(message));
                 const lastMessage = msgs[msgs.length - 1];
                 addChatToList('BOTFATHER', 'botfather');
@@ -805,6 +806,8 @@ function renderMessage(text, sender, container) {
 function showBotFatherFirstStartButton() {
     const area = document.getElementById('chatInputArea');
     const inputContainer = document.getElementById('chatInputContainer');
+    const keyboard = document.getElementById('botFatherKeyboard');
+    if (keyboard) keyboard.style.display = 'none';
     if (!area || !inputContainer) return;
 
     let button = document.getElementById('botFatherFirstStart');
@@ -820,6 +823,20 @@ function showBotFatherFirstStartButton() {
 
     button.style.display = 'flex';
     inputContainer.style.display = 'none';
+}
+
+function showBotFatherKeyboard() {
+    const keyboard = document.getElementById('botFatherKeyboard');
+    if (keyboard && currentChatType === 'botfather') keyboard.style.display = 'grid';
+}
+
+function selectBotFatherMenuOption(label) {
+    if (currentChatType !== 'botfather') return;
+    const input = document.getElementById('messageInput');
+    if (!input) return;
+    input.value = label;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.focus();
 }
 
 function renderBotFatherCommand(message) {
@@ -856,6 +873,7 @@ async function sendBotFatherStart() {
     }
 
     const command = renderBotFatherCommand({ text: '/start' });
+    showBotFatherKeyboard();
     chatBox.scrollTop = chatBox.scrollHeight;
 
     addChatToList('BOTFATHER', 'botfather');
@@ -912,6 +930,8 @@ async function clearCurrentChatHistory() {
             chatBox.innerHTML = '';
             const input = document.getElementById('messageInput');
             if (input) input.value = '';
+            const keyboard = document.getElementById('botFatherKeyboard');
+            if (keyboard) keyboard.style.display = 'none';
             const item = findChatListItem('BOTFATHER');
             if (item) item.remove();
             showBotFatherFirstStartButton();
