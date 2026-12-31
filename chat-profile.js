@@ -65,7 +65,9 @@
  window.openCurrentChatProfile=function(){const title=$('chatRoomTitle'),type=(typeof currentChatType!=='undefined'?currentChatType:'');if(type==='group'||type==='channel'){activeName=title?.textContent.trim()||'';activeType=type;if(Object.keys(readCurrent()).length)showPage();else if(originalOpen)originalOpen();return;}if(originalOpen)return originalOpen.apply(this,arguments);};
  document.addEventListener('DOMContentLoaded',()=>{
   $('nexChatProfileBack')?.addEventListener('click',closePage);
-  $('nexChatProfileMore')?.addEventListener('click',()=>{$('headerDropdown')?.classList.toggle('show');});
+  $('nexChatProfileMore')?.addEventListener('click',()=>{$('nexChatProfileMenu').hidden=!$('nexChatProfileMenu').hidden;});
+  $('nexChatProfileMenu')?.addEventListener('click',e=>{const action=e.target.closest('button')?.dataset.action;if(!action)return;$('nexChatProfileMenu').hidden=true;if(action==='copy')copyIdentifier();if(action==='edit')$('nexChatProfileEdit').click();});
+  document.addEventListener('click',e=>{if(!e.target.closest('#nexChatProfileMore')&&!e.target.closest('#nexChatProfileMenu')&&$('nexChatProfileMenu'))$('nexChatProfileMenu').hidden=true;});
   $('nexChatAddMember')?.addEventListener('click',openMemberPicker);
   $('nexChatMembersPickerClose')?.addEventListener('click',closeMemberPicker);
   $('nexChatMembersPickerSave')?.addEventListener('click',saveMembers);
