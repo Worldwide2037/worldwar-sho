@@ -1140,6 +1140,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     msg.appendChild(messageText);
     msg.appendChild(meta);
     msg.dataset.messageId = messageId || '';
+    msg.dataset.reactionTimestamp = String(timestamp);
     msg._nexReplyTo = replyTo;
     msg._nexForwardText = text;
     msg._nexForwardSender = sender;
