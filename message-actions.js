@@ -456,6 +456,11 @@ function handleMsgAction(action) {
             }
         }
 
+    } else if (action === 'poll' && currentSelectedMessage) {
+        const channelName=document.getElementById('chatRoomTitle')?.textContent.trim();
+        if(window.getNexCurrentChatType?.()!=='channel') alert('نظرسنجی فقط در کانال‌ها فعال است.');
+        else { const messageId=currentSelectedMessage.dataset.messageId; const question=(currentSelectedMessage._nexForwardText||'').trim()||prompt('سؤال نظرسنجی:'); const raw=prompt('گزینه‌ها را با | از هم جدا کن (حداقل دو گزینه):'); const options=String(raw||'').split('|').map(value=>value.trim()).filter(Boolean).slice(0,8); if(question&&options.length>=2&&messageId){if(!window.NEXChannelManager?.createPoll(channelName,messageId,question,options)) alert('ساخت نظرسنجی انجام نشد.');} else if(raw!==null) alert('حداقل دو گزینه لازم است.'); }
+
     } else if (action === 'pin' && currentSelectedMessage) {
         const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
         if (window.getNexCurrentChatType?.() !== 'channel') {
