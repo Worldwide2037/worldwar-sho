@@ -205,111 +205,6 @@ function toggleTheme() {
 }
 
 
-// --- 3. ساخت گروه ---
-
-let currentGroupType = 'public';
-
-function createNewChat(type) {
-    if (type === 'channel') {
-        return alert('ساخت کانال فعلاً در دسترس نیست.');
-    }
-
-    const modal = document.getElementById('createGroupModal');
-
-    if (!modal) return;
-
-    modal.classList.add('show');
-
-    document.getElementById('groupNameInput').value = '';
-    document.getElementById('groupLinkInput').value = '';
-
-    document.querySelectorAll('.member-checkbox').forEach(cb => {
-        cb.checked = false;
-    });
-
-    selectGroupType('public');
-}
-
-
-function closeCreateGroupModal() {
-    const modal = document.getElementById('createGroupModal');
-
-    if (modal) {
-        modal.classList.remove('show');
-    }
-}
-
-
-function selectGroupType(type) {
-    currentGroupType = type;
-
-    const publicButton = document.getElementById('typePublic');
-    const privateButton = document.getElementById('typePrivate');
-    const publicSection = document.getElementById('publicLinkSection');
-
-    if (publicButton) {
-        publicButton.classList.toggle('active', type === 'public');
-    }
-
-    if (privateButton) {
-        privateButton.classList.toggle('active', type === 'private');
-    }
-
-    if (publicSection) {
-        publicSection.style.display =
-            type === 'public' ? 'block' : 'none';
-    }
-}
-
-
-function submitCreateGroup() {
-    const nameInput = document.getElementById('groupNameInput');
-    const linkInput = document.getElementById('groupLinkInput');
-
-    const name = nameInput.value.trim();
-    const link = linkInput.value.trim();
-
-    const selectedMembers = [];
-
-    document.querySelectorAll('.member-checkbox:checked').forEach(cb => {
-        selectedMembers.push(cb.value);
-    });
-
-    if (!name) {
-        return alert('لطفاً اسم گروه را وارد کنید.');
-    }
-
-    const groupInfo = {
-        name: name,
-        type: currentGroupType,
-        link: currentGroupType === 'public'
-            ? (link || name.toLowerCase().replace(/\s+/g, '_'))
-            : '',
-        members: selectedMembers,
-        description: 'گروه جدیدی ایجاد شد.'
-    };
-
-    const groups =
-        JSON.parse(localStorage.getItem('nexGroups')) || {};
-
-    groups[name] = groupInfo;
-
-    localStorage.setItem(
-        'nexGroups',
-        JSON.stringify(groups)
-    );
-
-    addChatToList(
-        name,
-        'group',
-        selectedMembers.length + 1
-    );
-
-    closeCreateGroupModal();
-    switchTab('chats');
-}
-
-
 // --- 4. ابزارهای دیتابیس ---
 // سازگار با نسخه قدیمی و نسخه جدید database.js
 
@@ -949,18 +844,7 @@ async function openChat(name, type) {
             // جلوگیری از نمایش پیام‌های گفتگوی قبلی
             if (requestId !== openChatRequestId) return;
 
-            if (type === 'channel' && msgs?.length) {
-                const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
-                const channel = channels[name] || {};
-                channel.localViews = channel.localViews || {};
-                msgs.forEach(message => {
-                    const key = String(message.id || message.timestamp);
-                    channel.localViews[key] = Number(channel.localViews[key] || 0) + 1;
-                });
-                channels[name] = channel;
-                try { localStorage.setItem('nexChannels', JSON.stringify(channels)); }
-                catch (error) { console.warn('ذخیره شمارنده محلی بازدید انجام نشد:', error); }
-            }
+            if (type === 'channel') window.NEXChannelManager?.recordViews(name, msgs);
 
             if (!msgs || msgs.length === 0) {
                 chatBox.innerHTML =
@@ -1218,58 +1102,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     time.textContent = formatChatTime(timestamp) || formatChatTime(Date.now());
     meta.appendChild(time);
     if (currentChatType === 'channel') {
-        const channelName = document.getElementById('chatRoomTitle')?.textContent || '';
-        const channelMap = JSON.parse(localStorage.getItem('nexChannels') || '{}');
-        const channelInfo = channelMap[channelName] || {};
-        const messageKey = String(messageId || timestamp);
-        const views = Number(channelInfo.localViews?.[messageKey] || 0);
-        const view = document.createElement('span');
-        view.className = 'nex-channel-post-views';
-        view.title = 'بازدیدهای ثبت‌شده فقط روی همین دستگاه';
-        const eye = document.createElement('i');
-        eye.className = 'far fa-eye';
-        const count = document.createElement('span');
-        count.textContent = views.toLocaleString('fa-IR');
-        view.append(eye, count);
-        meta.appendChild(view);
-        const reactionSettings = channelInfo.reactions || {};
-        if (reactionSettings.enabled !== false) {
-            const baseReactions = ['👍','👎','❤️','🔥','🥰','👏','😁','🤔','🤯','😱','🎉','🤩','💯','🙏','👌','🕊️','💔','😢','⚡','🍓','🏆','💩','🤮','😡'];
-            const allowed = reactionSettings.mode === 'some' && Array.isArray(reactionSettings.allowed)
-                ? reactionSettings.allowed.filter(emoji => baseReactions.includes(emoji))
-                : baseReactions;
-            const reactions = document.createElement('div');
-            reactions.className = 'nex-channel-post-reactions';
-            allowed.slice(0, Math.max(1, Math.min(11, Number(reactionSettings.limit) || 3))).forEach(emoji => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'nex-channel-post-reaction';
-                button.textContent = emoji;
-                button.title = 'واکنش محلی';
-                const channelReactions = channelInfo.localReactions || {};
-                const selectedReaction = channelReactions[messageKey] || '';
-                button.classList.toggle('is-selected', selectedReaction === emoji);
-                button.addEventListener('click', event => {
-                    event.stopPropagation();
-                    const latestChannels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
-                    const latestChannel = latestChannels[channelName] || {};
-                    latestChannel.localReactions = latestChannel.localReactions || {};
-                    const nextReaction = latestChannel.localReactions[messageKey] === emoji ? '' : emoji;
-                    if (nextReaction) latestChannel.localReactions[messageKey] = nextReaction;
-                    else delete latestChannel.localReactions[messageKey];
-                    latestChannels[channelName] = latestChannel;
-                    try {
-                        localStorage.setItem('nexChannels', JSON.stringify(latestChannels));
-                        reactions.querySelectorAll('.nex-channel-post-reaction').forEach(item => item.classList.remove('is-selected'));
-                        button.classList.toggle('is-selected', Boolean(nextReaction));
-                    } catch (error) {
-                        alert('ذخیره واکنش روی این دستگاه انجام نشد.');
-                    }
-                });
-                reactions.appendChild(button);
-            });
-            if (reactions.childElementCount) msg.appendChild(reactions);
-        }
+        window.NEXChannelManager?.renderPostMeta(msg, document.getElementById('chatRoomTitle')?.textContent || '', String(messageId || timestamp));
     }
     if (editedAt) {
         const edited = document.createElement('span');
@@ -2124,88 +1957,6 @@ function showDeleteChatMenu(x, y, chatElement, chatName) {
 }
 
 
-// --- 11. اطلاعات گروه و خروج ---
-
-function loadGroupInfo(groupName) {
-    const groups =
-        JSON.parse(localStorage.getItem('nexGroups')) || {};
-
-    const info = groups[groupName];
-
-    if (!info) return;
-
-    document.getElementById('groupTitleDisplay').textContent =
-        info.name;
-
-    document.getElementById('groupDescription').textContent =
-        info.description;
-
-    document.getElementById('groupLinkDisplay').textContent =
-        info.type === 'public'
-            ? '@' + info.link
-            : 'گروه خصوصی';
-
-    const membersList =
-        document.getElementById('groupMemberList');
-
-    membersList.innerHTML = '';
-
-    const owner = document.createElement('div');
-
-    owner.className = 'member-item';
-
-    const ownerAvatar = document.createElement('div');
-
-    ownerAvatar.className = 'member-avatar bg-blue';
-    ownerAvatar.textContent = 'ش';
-
-    const ownerName = document.createElement('div');
-
-    ownerName.className = 'member-name';
-    ownerName.textContent = 'شما (مدیر)';
-
-    owner.appendChild(ownerAvatar);
-    owner.appendChild(ownerName);
-
-    membersList.appendChild(owner);
-
-    info.members.forEach(memberName => {
-        const member = document.createElement('div');
-
-        member.className = 'member-item';
-
-        const avatar = document.createElement('div');
-
-        avatar.className = 'member-avatar bg-gray';
-        avatar.textContent = String(memberName).charAt(0);
-
-        const name = document.createElement('div');
-
-        name.className = 'member-name';
-        name.textContent = memberName;
-
-        member.appendChild(avatar);
-        member.appendChild(name);
-
-        membersList.appendChild(member);
-    });
-
-    document.getElementById('groupInfoScreen').style.display =
-        'flex';
-}
-
-
-function showGroupInfoForCurrentChat() {
-    loadGroupInfo(chatTitle.textContent);
-}
-
-
-function closeGroupInfo() {
-    document.getElementById('groupInfoScreen').style.display =
-        'none';
-}
-
-
 function logout() {
     location.reload();
 }
@@ -2245,24 +1996,7 @@ async function refreshChatPreviews() {
         }
     });
 
-    Object.values(channels).forEach(channel => {
-        if (!channel?.name) return;
-        const item = addChatToList(channel.name, 'channel');
-        if (item) {
-            item.dataset.chatType = 'channel';
-            const preview = item.querySelector('.chat-info p');
-            if (preview && (!preview.textContent.trim() || preview.textContent === 'چت شخصی')) {
-                preview.textContent = channel.type === 'public' ? 'کانال عمومی' : 'کانال خصوصی';
-            }
-            const avatar = item.querySelector('.chat-avatar');
-            if (avatar && channel.photo) {
-                avatar.innerHTML = '';
-                avatar.style.backgroundImage = 'url("' + channel.photo + '")';
-                avatar.style.backgroundSize = 'cover';
-                avatar.style.backgroundPosition = 'center';
-            }
-        }
-    });
+    window.NEXChannelManager?.restoreChats(channels, addChatToList);
 
     // اعمال پوشه انتخاب‌شده پس از بازیابی گفتگوها
     setChatFolder(activeChatFolder);
