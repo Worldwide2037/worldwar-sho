@@ -109,6 +109,21 @@
         document.getElementById('chatBox')?.prepend(banner);
     }
 
+    function readPostData() { try { return JSON.parse(localStorage.getItem('nexChannelPostData') || '{}'); } catch (_) { return {}; } }
+    function writePostData(data) { try { localStorage.setItem('nexChannelPostData', JSON.stringify(data)); return true; } catch (_) { alert('ذخیره اطلاعات پست انجام نشد.'); return false; } }
+    function postKey(channelName, messageId) { return String(channelName) + '::' + String(messageId); }
+    function createPoll(channelName, messageId, question, options) { const data=readPostData(), key=postKey(channelName,messageId); data[key]=data[key]||{comments:[]}; data[key].poll={question,options:options.map(text=>({text,votes:0})),voted:false}; if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
+    function votePoll(channelName, messageId, optionIndex) { const data=readPostData(), item=data[postKey(channelName,messageId)], poll=item&&item.poll; if(!poll||poll.voted||!poll.options[optionIndex]) return false; poll.options[optionIndex].votes+=1; poll.voted=true; if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
+    function addComment(channelName, messageId, text) { const data=readPostData(), key=postKey(channelName,messageId); data[key]=data[key]||{comments:[]}; data[key].comments=Array.isArray(data[key].comments)?data[key].comments:[]; data[key].comments.push({text:String(text).slice(0,500),timestamp:Date.now()}); if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
+    function renderPostExtras(messageElement, channelName, messageId) {
+        if(!messageElement||!messageId) return; const next=messageElement.nextElementSibling; if(next&&next.classList.contains('nex-channel-post-extras')) next.remove();
+        const record=readPostData()[postKey(channelName,messageId)]||{}, wrap=document.createElement('section'); wrap.className='nex-channel-post-extras';
+        const comments=Array.isArray(record.comments)?record.comments:[], commentButton=document.createElement('button'); commentButton.type='button'; commentButton.className='nex-channel-comments-button'; commentButton.textContent='دیدگاه‌ها · '+comments.length;
+        commentButton.addEventListener('click',()=>{const value=prompt('دیدگاه خود را بنویسید (حداکثر ۵۰۰ نویسه):'); if(value&&value.trim()) addComment(channelName,messageId,value.trim());}); wrap.appendChild(commentButton);
+        if(comments.length){const list=document.createElement('div'); list.className='nex-channel-comments-list'; comments.slice(-3).forEach(comment=>{const row=document.createElement('p');row.textContent=comment.text;list.appendChild(row);});wrap.appendChild(list);}
+        if(record.poll){const poll=document.createElement('div');poll.className='nex-channel-poll';const title=document.createElement('strong');title.textContent=record.poll.question;poll.appendChild(title);record.poll.options.forEach((option,index)=>{const button=document.createElement('button');button.type='button';button.disabled=!!record.poll.voted;button.textContent=option.text+' · '+option.votes;button.addEventListener('click',()=>votePoll(channelName,messageId,index));poll.appendChild(button);});const total=record.poll.options.reduce((sum,item)=>sum+Number(item.votes||0),0);const count=document.createElement('small');count.textContent='مجموع رأی‌ها: '+total;poll.appendChild(count);wrap.appendChild(poll);}
+        messageElement.insertAdjacentElement('afterend',wrap);
+    }
     function restoreChats(channels, addChatToList) {
         Object.values(channels || {}).forEach(channel => {
             if (!channel?.name) return;
@@ -129,5 +144,5 @@
         });
     }
 
-    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner };
+    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner, createPoll, renderPostExtras };
 })();
