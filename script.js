@@ -839,8 +839,10 @@ async function openChat(name, type) {
         const chatId =
             name === 'پیام‌های ذخیره شده' ? 'saved' : name;
 
+        let loadStage = 'خواندن پیام‌ها از دیتابیس';
         try {
             const msgs = await getChatMessages(chatId);
+            loadStage = 'نمایش پیام‌ها و به‌روزرسانی گفتگو';
 
             // جلوگیری از نمایش پیام‌های گفتگوی قبلی
             if (requestId !== openChatRequestId) return;
@@ -881,11 +883,30 @@ async function openChat(name, type) {
             }
 
         } catch (error) {
-            console.error('خطا در خواندن دیتابیس:', error);
+            console.error('خطا در بارگذاری گفتگو:', {
+                chatId,
+                type,
+                stage: loadStage,
+                name: error?.name,
+                message: error?.message,
+                stack: error?.stack
+            });
 
             if (requestId === openChatRequestId) {
-                chatBox.innerHTML =
-                    '<div class="message msg-received">خطا در دریافت پیام‌ها.</div>';
+                const errorBox = document.createElement('div');
+                errorBox.className = 'message msg-received';
+                const title = document.createElement('strong');
+                title.textContent = 'خطا در دریافت پیام‌ها.';
+                const detail = document.createElement('small');
+                detail.style.display = 'block';
+                detail.style.marginTop = '8px';
+                detail.style.direction = 'ltr';
+                detail.style.textAlign = 'left';
+                detail.textContent = loadStage + ' — ' +
+                    String(error?.name || 'Error') + ': ' +
+                    String(error?.message || 'جزئیات خطا موجود نیست');
+                errorBox.append(title, detail);
+                chatBox.replaceChildren(errorBox);
             }
         }
     }
