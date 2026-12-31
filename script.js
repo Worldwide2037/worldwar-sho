@@ -919,6 +919,7 @@ async function openChat(name, type) {
 
 
 function closeChat() {
+    cancelNexMessageEdit();
     ++openChatRequestId;
 
     chatRoom.classList.remove('active-chat');
