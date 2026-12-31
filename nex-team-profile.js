@@ -1,3 +1,13 @@
+function openCurrentChatProfile() {
+    const title = document.getElementById('chatRoomTitle');
+    if (!title) return;
+    if (title.textContent.trim().toUpperCase() === 'BOTFATHER') {
+        openBotFatherProfile();
+    } else if (title.textContent.trim() === 'تیم NEX') {
+        openNexTeamProfile();
+    }
+}
+
 function openNexTeamProfile() {
     const title = document.getElementById('chatRoomTitle');
     const page = document.getElementById('nexTeamProfilePage');
