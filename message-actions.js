@@ -118,7 +118,10 @@ function showNexReactionBar(messageElement) {
     const width = Math.min(330, window.innerWidth - 16);
     bar.style.width = width + 'px';
     bar.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
-    bar.style.top = Math.max(8, rect.top - 54) + 'px';
+    const barHeight = 50;
+    const belowTop = rect.bottom + 8;
+    const aboveTop = rect.top - barHeight - 8;
+    bar.style.top = (belowTop + barHeight <= window.innerHeight - 8 ? belowTop : Math.max(8, aboveTop)) + 'px';
 }
 
 function openNexReactionPicker(messageElement) {
