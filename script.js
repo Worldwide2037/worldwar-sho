@@ -464,8 +464,10 @@ function updateChatPreview(
                 ? 'شما'
                 : String(sender || name);
 
-        preview.textContent =
-            `${senderName}: ${String(text || '')}`;
+        const previewText = typeof text === 'string' && text.startsWith('data:audio/')
+            ? 'پیام صوتی'
+            : String(text || '');
+        preview.textContent = `${senderName}: ${previewText}`;
     }
 
     const timeElement = chatItem.querySelector('.chat-time');
@@ -983,9 +985,19 @@ document.addEventListener('click', event => {
 function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null) {
     const msg = document.createElement('div');
     msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
-    const messageText = document.createElement('span');
-    messageText.className = 'message-text';
-    messageText.textContent = text;
+    let messageText;
+    if (typeof text === 'string' && text.startsWith('data:audio/')) {
+        messageText = document.createElement('audio');
+        messageText.className = 'message-audio';
+        messageText.controls = true;
+        messageText.preload = 'metadata';
+        messageText.src = text;
+        messageText.setAttribute('aria-label', 'پیام صوتی');
+    } else {
+        messageText = document.createElement('span');
+        messageText.className = 'message-text';
+        messageText.textContent = text;
+    }
     const meta = document.createElement('span');
     meta.className = 'message-meta';
     const time = document.createElement('span');
@@ -1173,7 +1185,7 @@ function stopNexVoiceStream() {
     }
 }
 
-async function startNexVoiceRecording(event) {
+async async function startNexVoiceRecording(event) {
     if (!micBtn || micBtn.style.display === 'none' || nexVoiceRecorder) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         alert('ضبط صدا در این مرورگر پشتیبانی نمی‌شود.');
@@ -1184,7 +1196,7 @@ async function startNexVoiceRecording(event) {
     nexVoiceCancelled = false;
     try {
         nexVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (nexVoiceCancelled || !micBtn.isConnected) {
+        if (nexVoiceCancelled || nexVoicePointerId !== event.pointerId || !micBtn.isConnected) {
             stopNexVoiceStream();
             return;
         }
