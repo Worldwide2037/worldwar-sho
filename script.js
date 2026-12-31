@@ -613,8 +613,12 @@ async function openChat(name, type) {
             '<div class="message msg-received" style="background:#0078ff;color:white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>';
 
     } else if (type === 'botfather') {
-        if (chatInputArea) chatInputArea.style.display = 'block';
-        renderBotFatherStartMessage();
+        if (chatInputArea) {
+            chatInputArea.style.display = 'block';
+            const inputContainer = document.getElementById('chatInputContainer');
+            if (inputContainer) inputContainer.style.display = 'none';
+            showBotFatherFirstStartButton();
+        }
     } else {
         if (chatInputArea) {
             chatInputArea.style.display = 'block';
@@ -711,7 +715,6 @@ async function sendMessage() {
         sendBtn.style.display = 'none';
         micBtn.style.display = 'flex';
         if (text === '/start') sendBotFatherStart();
-        else renderMessage('برای شروع، دستور /start را ارسال کنید.', 'botfather', chatBox);
         return;
     }
 
@@ -768,24 +771,43 @@ function renderMessage(text, sender, container) {
     container.appendChild(msg);
 }
 
-function renderBotFatherStartMessage() {
-    const msg = document.createElement('div');
-    msg.className = 'message msg-received botfather-welcome';
-    msg.append('سلام! برای شروع، دستور ');
-    const start = document.createElement('button');
-    start.type = 'button';
-    start.className = 'botfather-inline-start';
-    start.textContent = 'START';
-    start.addEventListener('click', sendBotFatherStart);
-    msg.appendChild(start);
-    msg.append(' را بزنید.');
-    chatBox.appendChild(msg);
+function showBotFatherFirstStartButton() {
+    const area = document.getElementById('chatInputArea');
+    const inputContainer = document.getElementById('chatInputContainer');
+    if (!area || !inputContainer) return;
+
+    let button = document.getElementById('botFatherFirstStart');
+    if (!button) {
+        button = document.createElement('button');
+        button.id = 'botFatherFirstStart';
+        button.type = 'button';
+        button.className = 'botfather-first-start';
+        button.textContent = 'START';
+        button.addEventListener('click', sendBotFatherStart);
+        area.appendChild(button);
+    }
+
+    button.style.display = 'flex';
+    inputContainer.style.display = 'none';
 }
 
 function sendBotFatherStart() {
     if (currentChatType !== 'botfather') return;
-    renderMessage('/start', 'me', chatBox);
-    renderBotFatherStartMessage();
+
+    const area = document.getElementById('chatInputArea');
+    const inputContainer = document.getElementById('chatInputContainer');
+    const firstStart = document.getElementById('botFatherFirstStart');
+
+    if (firstStart) firstStart.style.display = 'none';
+    if (inputContainer) inputContainer.style.display = 'flex';
+    if (area) area.style.display = 'block';
+
+    const command = document.createElement('button');
+    command.type = 'button';
+    command.className = 'message msg-sent botfather-command';
+    command.textContent = '/start';
+    command.addEventListener('click', sendBotFatherStart);
+    chatBox.appendChild(command);
     chatBox.scrollTop = chatBox.scrollHeight;
 }
 
