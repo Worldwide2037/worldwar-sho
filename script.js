@@ -520,6 +520,10 @@ function addChatToList(name, type, memberCount = '') {
     const title = document.createElement('h4');
     title.textContent = name;
 
+    const nameGroup = document.createElement('div');
+    nameGroup.className = 'chat-name-group';
+    nameGroup.appendChild(title);
+
     if (type === 'botfather' || type === 'nex') {
         const verifiedBadge = document.createElement('span');
         verifiedBadge.className = 'chat-verified-badge chat-list-verified';
@@ -528,7 +532,7 @@ function addChatToList(name, type, memberCount = '') {
         const verifiedIcon = document.createElement('i');
         verifiedIcon.className = 'fas fa-check';
         verifiedBadge.appendChild(verifiedIcon);
-        top.appendChild(verifiedBadge);
+        nameGroup.appendChild(verifiedBadge);
     }
 
     const time = document.createElement('span');
@@ -541,7 +545,7 @@ function addChatToList(name, type, memberCount = '') {
         ? `گروه (${memberCount} عضو)`
         : 'چت شخصی';
 
-    top.appendChild(title);
+    top.appendChild(nameGroup);
     top.appendChild(time);
 
     info.appendChild(top);
@@ -875,20 +879,41 @@ function toggleBotFatherKeyboard() {
     }
 }
 
-function selectBotFatherMenuOption(label) {
+async function selectBotFatherMenuOption(label) {
     if (currentChatType !== 'botfather') return;
-    const input = document.getElementById('messageInput');
+
     const keyboard = document.getElementById('botFatherKeyboard');
     const toggle = document.getElementById('botFatherKeyboardToggle');
-    if (!input) return;
-    input.value = label;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
     if (keyboard) keyboard.style.display = 'none';
     if (toggle) {
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-label', 'نمایش کیبورد ربات');
     }
-    input.focus();
+
+    const replies = {
+        'ساخت ربات': 'برای ساخت ربات جدید، گزینه «ساخت ربات» را انتخاب کرده‌اید. در نسخه فعلی NEX، ساخت و ثبت واقعی ربات هنوز فعال نیست.',
+        'ربات‌های من': 'فهرست ربات‌های شما در این بخش نمایش داده می‌شود. هنوز رباتی در حساب شما ثبت نشده است.',
+        'تنظیمات': 'تنظیمات BOTFATHER: مدیریت ربات‌ها و تنظیمات آن‌ها در نسخه فعلی به‌صورت نمایشی است و هنوز به سرویس واقعی متصل نشده است.',
+        'راهنما': 'راهنمای BOTFATHER: از «ساخت ربات» برای شروع، از «ربات‌های من» برای دیدن ربات‌ها و از «تنظیمات» برای تنظیم گزینه‌ها استفاده کنید. قابلیت‌های مدیریتی واقعی هنوز در حال توسعه‌اند.'
+    };
+    const reply = replies[label];
+    if (!reply) return;
+
+    const timestamp = Date.now();
+
+    try {
+        await saveChatMessage('botfather', label, 'me');
+        renderMessage(label, 'me', chatBox);
+
+        await saveChatMessage('botfather', reply, 'BOTFATHER');
+        renderMessage(reply, 'BOTFATHER', chatBox);
+
+        updateChatPreview('BOTFATHER', 'BOTFATHER', reply, timestamp, 'botfather');
+        chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+        console.error('خطا در ذخیره پاسخ BOTFATHER:', error);
+        alert('پیام ثبت نشد. لطفاً دوباره تلاش کنید.');
+    }
 }
 
 function renderBotFatherCommand(message) {
