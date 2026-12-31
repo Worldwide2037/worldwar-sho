@@ -231,27 +231,25 @@ function attachMessageEvents(messageElement) {
     let swipeActive = false;
     let touchActive = false;
 
-    messageElement.addEventListener('touchstart', e => {
-        if (!e.touches.length || e.target.closest('button, a')) return;
-        const touch = e.touches[0];
-        touchStartX = touch.clientX;
-        touchStartY = touch.clientY;
+    // Pointer events یک مسیر یکپارچه و قابل‌اعتماد برای لمس در اندروید و ماوس هستند.
+    messageElement.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' || event.target.closest('button, a, input, textarea, select')) return;
+        touchStartX = event.clientX;
+        touchStartY = event.clientY;
         swipeActive = false;
         touchActive = true;
-
+        clearTimeout(longPressTimer);
         longPressTimer = setTimeout(() => {
             if (!touchActive || swipeActive) return;
             showContextMenu(touchStartX, touchStartY, messageElement);
-        }, 500);
-    }, { passive: true });
+        }, 550);
+    });
 
-    messageElement.addEventListener('touchmove', e => {
-        if (!e.touches.length || !touchStartX) return;
-        const touch = e.touches[0];
-        const dx = touch.clientX - touchStartX;
-        const dy = touch.clientY - touchStartY;
-
-        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(longPressTimer);
+    messageElement.addEventListener('pointermove', event => {
+        if (!touchActive) return;
+        const dx = event.clientX - touchStartX;
+        const dy = event.clientY - touchStartY;
+        if (Math.abs(dx) > 14 || Math.abs(dy) > 14) clearTimeout(longPressTimer);
         if (dx < -12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
             swipeActive = true;
             const distance = Math.min(62, Math.abs(dx));
@@ -259,13 +257,12 @@ function attachMessageEvents(messageElement) {
             messageElement.style.transform = 'translateX(-' + distance + 'px)';
             messageElement.classList.add('nex-swiping-to-reply');
         }
-    }, { passive: true });
+    });
 
-    messageElement.addEventListener('touchend', e => {
+    const finishMessagePointer = event => {
         clearTimeout(longPressTimer);
-        const touch = e.changedTouches[0];
-        const dx = touch ? touch.clientX - touchStartX : 0;
-        const dy = touch ? touch.clientY - touchStartY : 0;
+        const dx = event ? event.clientX - touchStartX : 0;
+        const dy = event ? event.clientY - touchStartY : 0;
         const shouldReply = swipeActive && dx <= -55 && Math.abs(dx) > Math.abs(dy);
         messageElement.style.transition = '';
         messageElement.style.transform = '';
@@ -275,19 +272,9 @@ function attachMessageEvents(messageElement) {
         swipeActive = false;
         touchActive = false;
         if (shouldReply) startNexReply(messageElement);
-    });
-
-    messageElement.addEventListener('touchcancel', () => {
-        clearTimeout(longPressTimer);
-        messageElement.style.transition = '';
-        messageElement.style.transform = '';
-        messageElement.classList.remove('nex-swiping-to-reply');
-        touchStartX = 0;
-        touchStartY = 0;
-        swipeActive = false;
-        touchActive = false;
-    });
-
+    };
+    messageElement.addEventListener('pointerup', finishMessagePointer);
+    messageElement.addEventListener('pointercancel', finishMessagePointer);
     messageElement.addEventListener('contextmenu', e => {
         e.preventDefault();
         showContextMenu(e.clientX, e.clientY, messageElement);
