@@ -69,11 +69,6 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .bg-gray { background-color: #555 !important; }
 .bg-orange { background-color: #e67e22 !important; }
 
-/* --- استایل‌های تب پروفایل --- */
-#tab-profile { flex-direction: column; height: 100%; width: 100%; overflow-y: auto; }
-.profile-header { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); }
-.profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--accent-color); display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; margin-bottom: 15px; }
-.profile-name { font-size: 18px; color: var(--text-color); margin-bottom: 5px; }
 .settings-list { display: flex; flex-direction: column; width: 100%; }
 .setting-item { display: flex; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border-color); cursor: pointer; }
 .setting-item:active { background-color: var(--card-bg); }
@@ -710,64 +705,3 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 
 
 /* --- پروفایل قابل ویرایش NEX --- */
-.profile-avatar-button { position: relative; border: 0; padding: 0; cursor: pointer; overflow: hidden; }
-.profile-avatar-button img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.profile-avatar-edit { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #101b2a; border: 2px solid var(--card-bg); color: #fff; font-size: 13px; }
-.profile-username { color: var(--accent-color); font-size: 14px; direction: ltr; margin-top: 2px; }
-.profile-bio { color: var(--text-secondary); font-size: 13px; text-align: center; margin: 8px 20px 12px; max-width: 90%; }
-.profile-edit-button { border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 10px; padding: 9px 16px; font: inherit; font-size: 13px; cursor: pointer; }
-.profile-editor-overlay { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.68); align-items: center; justify-content: center; padding: 18px; }
-.profile-editor-overlay.show { display: flex; }
-.profile-editor-card { width: min(100%, 420px); max-height: 90vh; overflow-y: auto; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 18px; padding: 20px; box-shadow: 0 18px 55px rgba(0,0,0,.35); }
-.profile-editor-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-.profile-editor-heading h3 { margin: 0; font-size: 17px; }
-.profile-editor-heading button { border: 0; background: transparent; color: var(--text-color); font-size: 18px; padding: 5px; }
-.profile-field { display: flex; flex-direction: column; gap: 7px; margin: 13px 0; font-size: 13px; color: var(--text-color); }
-.profile-field input, .profile-field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color); color: var(--text-color); padding: 11px 12px; font: inherit; font-size: 14px; outline: none; }
-.profile-field input:focus, .profile-field textarea:focus { border-color: var(--accent-color); }
-.profile-field small, .profile-local-note { color: var(--text-secondary); font-size: 11px; }
-.profile-username-input { display: flex; align-items: center; gap: 7px; direction: ltr; border: 1px solid var(--border-color); border-radius: 10px; padding-left: 10px; background: var(--bg-color); color: var(--text-secondary); }
-.profile-username-input input { border: 0; background: transparent; }
-.profile-editor-actions { display: flex; gap: 10px; margin-top: 18px; }
-.profile-editor-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px; font: inherit; cursor: pointer; }
-.profile-cancel-button { background: var(--bg-color); color: var(--text-color); }
-.profile-save-button { background: var(--accent-color); color: #fff; }
-.profile-local-note { text-align: center; margin: 12px 0 0; }
-
-
-/* --- بهبودهای صفحه پروفایل و درباره NEX --- */
-#tab-profile { overflow-y: auto; padding-bottom: 105px; }
-#tab-profile .profile-header { padding: 28px 20px 24px; }
-#tab-profile .profile-avatar { position: relative; overflow: hidden; border: 3px solid rgba(0,120,255,.28); box-shadow: 0 8px 24px rgba(0,120,255,.16); }
-#tab-profile .profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.profile-avatar-edit { position: absolute; bottom: 0; right: 0; width: 29px; height: 29px; display: grid; place-items: center; border: 2px solid var(--card-bg); border-radius: 50%; background: var(--accent-color); color: #fff; font-size: 12px; }
-.profile-username { direction: ltr; color: var(--accent-color); font-size: 13px; margin: 2px 0 8px; }
-.profile-bio { max-width: 280px; color: var(--text-secondary); font-size: 13px; line-height: 1.7; text-align: center; margin: 4px 0 15px; }
-.profile-edit-button { border: 1px solid rgba(0,120,255,.35); border-radius: 12px; padding: 10px 17px; background: rgba(0,120,255,.12); color: var(--accent-color); font: inherit; font-size: 13px; cursor: pointer; }
-#tab-profile .settings-list { padding: 10px 12px; }
-#tab-profile .setting-item { margin: 3px 0; padding: 15px 14px; border: 1px solid var(--border-color); border-radius: 13px; background: var(--card-bg); }
-#tab-profile .setting-item span { flex: 1; }
-.about-nex-arrow { margin-right: auto; color: var(--text-secondary); font-size: 12px; }
-.about-nex-card { text-align: right; }
-.about-nex-brand { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0 18px; }
-.about-nex-logo { width: 66px; height: 66px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(145deg,#168bff,#0754c7); color: white; font-size: 28px; box-shadow: 0 9px 25px rgba(0,120,255,.25); }
-.about-nex-brand strong { font-size: 23px; letter-spacing: 2px; }
-.about-nex-brand span, .about-nex-description, .about-nex-version { color: var(--text-secondary); font-size: 13px; }
-.about-nex-description { line-height: 2; text-align: center; margin: 0 0 18px; }
-.about-nex-version { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--border-color); }
-.about-nex-version strong { color: var(--text-color); direction: ltr; }
-.about-nex-close { width: 100%; margin-top: 10px; font: inherit; padding: 11px; border: 0; border-radius: 10px; cursor: pointer; }
-
-
-/* --- صفحه مستقل درباره NEX --- */
-.about-nex-page { position: fixed; inset: 0; z-index: 1400; display: flex; flex-direction: column; background: var(--bg-color); color: var(--text-color); transform: translateX(105%); visibility: hidden; transition: transform .28s ease, visibility .28s; }
-.about-nex-page.show { transform: translateX(0); visibility: visible; }
-.about-nex-page-header { min-height: 58px; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); background: var(--card-bg); }
-.about-nex-page-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
-.about-nex-exit { width: 39px; height: 39px; border: 1px solid var(--border-color); border-radius: 50%; display: grid; place-items: center; background: var(--bg-color); color: var(--text-color); font-size: 17px; cursor: pointer; }
-.about-nex-page-content { width: min(100% - 36px, 520px); margin: 34px auto; }
-.about-nex-page .about-nex-brand { padding: 22px 0 25px; }
-.about-nex-page .about-nex-logo { width: 82px; height: 82px; border-radius: 25px; font-size: 34px; }
-.about-nex-page .about-nex-brand strong { font-size: 27px; }
-.about-nex-page .about-nex-description { padding: 18px 8px; border: 1px solid var(--border-color); border-radius: 15px; background: var(--card-bg); }
-.about-nex-page .about-nex-version { margin-top: 18px; padding: 16px 4px; }
