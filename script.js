@@ -949,6 +949,19 @@ async function openChat(name, type) {
             // جلوگیری از نمایش پیام‌های گفتگوی قبلی
             if (requestId !== openChatRequestId) return;
 
+            if (type === 'channel' && msgs?.length) {
+                const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
+                const channel = channels[name] || {};
+                channel.localViews = channel.localViews || {};
+                msgs.forEach(message => {
+                    const key = String(message.id || message.timestamp);
+                    channel.localViews[key] = Number(channel.localViews[key] || 0) + 1;
+                });
+                channels[name] = channel;
+                try { localStorage.setItem('nexChannels', JSON.stringify(channels)); }
+                catch (error) { console.warn('ذخیره شمارنده محلی بازدید انجام نشد:', error); }
+            }
+
             if (!msgs || msgs.length === 0) {
                 chatBox.innerHTML =
                     '<div class="message msg-received" style="text-align:center;background:transparent;color:#7f91a4;">هنوز پیامی ارسال نشده.</div>';
@@ -1204,6 +1217,44 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     time.className = 'message-time';
     time.textContent = formatChatTime(timestamp) || formatChatTime(Date.now());
     meta.appendChild(time);
+    if (currentChatType === 'channel') {
+        const channelName = document.getElementById('chatRoomTitle')?.textContent || '';
+        const channelMap = JSON.parse(localStorage.getItem('nexChannels') || '{}');
+        const channelInfo = channelMap[channelName] || {};
+        const messageKey = String(messageId || timestamp);
+        const views = Number(channelInfo.localViews?.[messageKey] || 0);
+        const view = document.createElement('span');
+        view.className = 'nex-channel-post-views';
+        view.title = 'بازدیدهای ثبت‌شده فقط روی همین دستگاه';
+        const eye = document.createElement('i');
+        eye.className = 'far fa-eye';
+        const count = document.createElement('span');
+        count.textContent = views.toLocaleString('fa-IR');
+        view.append(eye, count);
+        meta.appendChild(view);
+        const reactionSettings = channelInfo.reactions || {};
+        if (reactionSettings.enabled !== false) {
+            const baseReactions = ['👍','👎','❤️','🔥','🥰','👏','😁','🤔','🤯','😱','🎉','🤩','💯','🙏','👌','🕊️','💔','😢','⚡','🍓','🏆','💩','🤮','😡'];
+            const allowed = reactionSettings.mode === 'some' && Array.isArray(reactionSettings.allowed)
+                ? reactionSettings.allowed.filter(emoji => baseReactions.includes(emoji))
+                : baseReactions;
+            const reactions = document.createElement('div');
+            reactions.className = 'nex-channel-post-reactions';
+            allowed.slice(0, Math.max(1, Math.min(11, Number(reactionSettings.limit) || 3))).forEach(emoji => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'nex-channel-post-reaction';
+                button.textContent = emoji;
+                button.title = 'واکنش محلی';
+                button.addEventListener('click', event => {
+                    event.stopPropagation();
+                    button.classList.toggle('is-selected');
+                });
+                reactions.appendChild(button);
+            });
+            if (reactions.childElementCount) msg.appendChild(reactions);
+        }
+    }
     if (editedAt) {
         const edited = document.createElement('span');
         edited.className = 'message-edited-label';
@@ -1663,6 +1714,8 @@ function showContextMenu(x, y, element) {
     if (!menu) return;
 
     currentSelectedMessage = element;
+    const copyIdItem = document.getElementById('nexCopyMessageIdItem');
+    if (copyIdItem) copyIdItem.hidden = currentChatType !== 'channel';
 
     menu.style.left =
         Math.max(5, Math.min(x, window.innerWidth - 210)) + 'px';
