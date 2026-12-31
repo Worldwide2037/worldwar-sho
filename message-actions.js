@@ -291,6 +291,9 @@ function attachMessageEvents(messageElement) {
 }
 
 
+// اتصال صریح تابع به فضای عمومی برای استفاده در script.js
+window.attachMessageEvents = attachMessageEvents;
+
 function closeMessageForwardPicker() {
     document.getElementById('messageForwardOverlay')?.remove();
 }
