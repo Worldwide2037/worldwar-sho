@@ -3,7 +3,50 @@
     let currentKey = '';
     let photo = '';
     let type = 'public';
+    const REACTION_SET = ['👍','👎','❤️','🔥','🥰','👏','😁','🤔','🤯','😱','🎉','🤩','💯','🙏','👌','🕊️','💔','😢','⚡','🍓','🏆','💩','🤮','😡'];
     const $ = id => document.getElementById(id);
+    function readReactionSettings(channel) {
+        const value = channel.reactions || {};
+        return {
+            enabled: value.enabled !== false,
+            mode: value.mode === 'some' ? 'some' : 'all',
+            allowed: Array.isArray(value.allowed) ? value.allowed.filter(emoji => REACTION_SET.includes(emoji)) : REACTION_SET.slice(),
+            limit: Math.max(1, Math.min(11, Number(value.limit) || 3)),
+            paidEnabled: value.paidEnabled === true
+        };
+    }
+    function renderReactionSettings(channel) {
+        const settings = readReactionSettings(channel);
+        $('nexChannelReactionsEnabled').checked = settings.enabled;
+        $('nexChannelPaidReactionsEnabled').checked = settings.paidEnabled;
+        $('nexChannelReactionLimit').value = String(settings.limit);
+        document.querySelectorAll('input[name="nexChannelReactionMode"]').forEach(input => input.checked = input.value === settings.mode);
+        const grid = $('nexChannelReactionGrid');
+        grid.innerHTML = '';
+        REACTION_SET.forEach(emoji => {
+            const label = document.createElement('label');
+            label.className = 'nex-channel-reaction-choice';
+            const input = document.createElement('input');
+            input.type = 'checkbox';
+            input.value = emoji;
+            input.checked = settings.allowed.includes(emoji);
+            input.disabled = !settings.enabled || settings.mode !== 'some';
+            const symbol = document.createElement('span');
+            symbol.textContent = emoji;
+            label.append(input, symbol);
+            grid.appendChild(label);
+        });
+        $('nexChannelReactionOptions').classList.toggle('is-disabled', !settings.enabled);
+        $('nexChannelReactionGrid').classList.toggle('is-disabled', !settings.enabled || settings.mode !== 'some');
+    }
+    function collectReactionSettings() {
+        const enabled = $('nexChannelReactionsEnabled').checked;
+        const mode = document.querySelector('input[name="nexChannelReactionMode"]:checked')?.value === 'some' ? 'some' : 'all';
+        const allowed = [...document.querySelectorAll('#nexChannelReactionGrid input:checked')].map(input => input.value);
+        return { enabled, mode, allowed: mode === 'all' ? REACTION_SET.slice() : allowed,
+            limit: Math.max(1, Math.min(11, Number($('nexChannelReactionLimit').value) || 3)),
+            paidEnabled: enabled && $('nexChannelPaidReactionsEnabled').checked };
+    }
     const readChannels = () => {
         try { return JSON.parse(localStorage.getItem('nexChannels') || '{}'); }
         catch (_) { return {}; }
@@ -31,6 +74,7 @@
             img.src = photo; img.alt = 'عکس کانال'; $('nexChannelEditPhotoPreview').appendChild(img);
         }
         chooseType(channel.type || 'public');
+        renderReactionSettings(channel);
         $('nexChannelEdit').classList.add('is-open');
         $('nexChannelEdit').setAttribute('aria-hidden', 'false');
     }
@@ -53,7 +97,7 @@
         const duplicate = Object.entries(channels).some(([key, item]) => key !== currentKey && type === 'public' && String(item.username || '').toLowerCase() === username);
         if (duplicate) { $('nexChannelEditStatus').textContent = 'این شناسه قبلاً در همین دستگاه استفاده شده است.'; $('nexChannelEditStatus').className = 'is-error'; return; }
         const oldName = currentKey;
-        const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : ''};
+        const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : '', reactions: collectReactionSettings()};
         if (oldName !== name && window.DB?.renameChatMessages) {
             try { await window.DB.renameChatMessages(oldName, name); }
             catch (_) { alert('تاریخچه پیام‌ها منتقل نشد؛ نام کانال تغییر نکرد.'); return; }
@@ -127,6 +171,8 @@
                 return result;
             };
         }
+        $('nexChannelReactionsEnabled')?.addEventListener('change', () => renderReactionSettings({reactions: collectReactionSettings()}));
+        document.querySelectorAll('input[name="nexChannelReactionMode"]').forEach(input => input.addEventListener('change', () => renderReactionSettings({reactions: collectReactionSettings()})));
         $('nexChannelEditClose')?.addEventListener('click', close);
         $('nexChannelEditSave')?.addEventListener('click', save);
         $('nexChannelEditPublic')?.addEventListener('click', () => chooseType('public'));
