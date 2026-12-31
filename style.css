@@ -413,3 +413,34 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     vertical-align: middle;
     margin-inline-start: 2px;
 }
+
+
+/* پنل کامل ایموجی Unicode 17.0 */
+.emoji-tabs {
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+}
+.emoji-tabs button {
+    flex: 0 0 40px;
+    min-width: 40px;
+    border-radius: 10px;
+}
+.emoji-tabs button:focus-visible,
+.emoji-grid span:focus-visible {
+    outline: 2px solid var(--accent-color);
+    outline-offset: 2px;
+}
+.emoji-grid span {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+}
+.emoji-grid span:active {
+    background: var(--bg-color);
+}
