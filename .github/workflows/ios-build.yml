@@ -1,0 +1,62 @@
+name: Build NEX iOS
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Validate iOS app
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout NEX
+        uses: actions/checkout@v5
+
+      - name: Select Xcode
+        run: |
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate --spec project.yml
+
+      - name: Build iPhone simulator app
+        run: |
+          xcodebuild \
+            -project ios/NEX.xcodeproj \
+            -scheme NEX \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-simulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Create unsigned iOS device archive
+        run: |
+          xcodebuild \
+            -project ios/NEX.xcodeproj \
+            -scheme NEX \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/NEX-unsigned.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            archive
+
+      - name: Upload iOS build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEX-iOS-Build
+          path: |
+            build/ios-simulator/Build/Products/Debug-iphonesimulator/NEX.app
+            build/NEX-unsigned.xcarchive
+          if-no-files-found: error
+          retention-days: 14
