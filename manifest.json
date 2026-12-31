@@ -2,15 +2,16 @@
   "name": "NEX",
   "short_name": "NEX",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b141a",
   "theme_color": "#0078ff",
   "icons": [
     {
-      "src": "https://uploadkon.ir/uploads/e89e22_26IMG-20261022-164729.jpg",
-      "sizes": "512x512",
+      "src": "./icon.png.jpg",
+      "sizes": "750x806",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
