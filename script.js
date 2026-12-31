@@ -161,7 +161,7 @@ function renderChatSearchResults(query) {
         botFatherRow.appendChild(botFatherInfo);
         botFatherRow.addEventListener('click', () => {
             closeChatSearch();
-            openBotFatherPage();
+            openChat('BOTFATHER', 'botfather');
         });
         results.appendChild(botFatherRow);
     }
@@ -181,24 +181,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
-
-// --- صفحه داخلی BOTFATHER ---
-
-function openBotFatherPage() {
-    const screen = document.getElementById('botFatherScreen');
-    if (!screen) return;
-
-    screen.classList.add('open');
-    screen.setAttribute('aria-hidden', 'false');
-}
-
-function closeBotFatherPage() {
-    const screen = document.getElementById('botFatherScreen');
-    if (!screen) return;
-
-    screen.classList.remove('open');
-    screen.setAttribute('aria-hidden', 'true');
-}
 
 
 // --- 2. تغییر تم ---
@@ -605,6 +587,9 @@ async function openChat(name, type) {
                 subtitle.textContent = 'گروه';
             }
 
+        } else if (type === 'botfather') {
+            avatarDiv.innerHTML = '<i class="fas fa-robot"></i>';
+            subtitle.textContent = 'ربات';
         } else if (type === 'saved') {
             avatarDiv.innerHTML =
                 '<i class="fas fa-bookmark"></i>';
@@ -627,6 +612,9 @@ async function openChat(name, type) {
         chatBox.innerHTML =
             '<div class="message msg-received" style="background:#0078ff;color:white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>';
 
+    } else if (type === 'botfather') {
+        if (chatInputArea) chatInputArea.style.display = 'block';
+        renderBotFatherStartMessage();
     } else {
         if (chatInputArea) {
             chatInputArea.style.display = 'block';
@@ -718,6 +706,15 @@ async function sendMessage() {
 
     if (!text || currentChat === 'تیم NEX') return;
 
+    if (currentChatType === 'botfather') {
+        messageInput.value = '';
+        sendBtn.style.display = 'none';
+        micBtn.style.display = 'flex';
+        if (text === '/start') sendBotFatherStart();
+        else renderMessage('برای شروع، دستور /start را ارسال کنید.', 'botfather', chatBox);
+        return;
+    }
+
     const chatId =
         currentChat === 'پیام‌های ذخیره شده'
             ? 'saved'
@@ -769,6 +766,27 @@ function renderMessage(text, sender, container) {
     attachMessageEvents(msg);
 
     container.appendChild(msg);
+}
+
+function renderBotFatherStartMessage() {
+    const msg = document.createElement('div');
+    msg.className = 'message msg-received botfather-welcome';
+    msg.append('سلام! برای شروع، دستور ');
+    const start = document.createElement('button');
+    start.type = 'button';
+    start.className = 'botfather-inline-start';
+    start.textContent = 'START';
+    start.addEventListener('click', sendBotFatherStart);
+    msg.appendChild(start);
+    msg.append(' را بزنید.');
+    chatBox.appendChild(msg);
+}
+
+function sendBotFatherStart() {
+    if (currentChatType !== 'botfather') return;
+    renderMessage('/start', 'me', chatBox);
+    renderBotFatherStartMessage();
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
 
 
