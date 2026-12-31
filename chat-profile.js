@@ -7,6 +7,17 @@
  const readCurrent=()=>parseStore(storeKey())[activeName]||{};
  const writeCurrent=data=>{const all=parseStore(storeKey());all[activeName]=data;localStorage.setItem(storeKey(),JSON.stringify(all));};
  const memberNames=data=>Array.isArray(data.members)?data.members:[];
+ async function appendGroupServiceMessage(chatName,text){
+  if(!text||!window.DB?.saveMessage)return;
+  try{
+   const timestamp=Date.now();
+   await window.DB.saveMessage(chatName,String(text),'system','sent');
+   if(typeof currentChatType!=='undefined'&&currentChatType==='group'&&$('chatRoomTitle')?.textContent.trim()===chatName){
+    window.renderNexSystemMessage?.(text,$('chatBox'),timestamp);
+    const box=$('chatBox');if(box)box.scrollTop=box.scrollHeight;
+   }
+  }catch(error){console.error('ذخیره پیام سیستمی گروه ناموفق بود:',error);}
+ }
  function showPage(){
   const d=readCurrent(),name=d.name||activeName,username=activeType==='channel'?d.username:d.link,publicChat=d.type==='public',members=memberNames(d);
   $('nexChatProfileHeaderTitle').textContent=activeType==='channel'?'اطلاعات کانال':'اطلاعات گروه';
@@ -44,9 +55,9 @@
    if(activeType==='group'&&!m.owner){
     const controls=document.createElement('div');controls.className='nex-chat-member-admin-actions';
     const admin=document.createElement('button');admin.type='button';admin.textContent=admins.includes(m.name)?'لغو مدیریت':'مدیر کردن';
-    admin.addEventListener('click',()=>{const d=readCurrent(),a=Array.isArray(d.admins)?d.admins:[];d.admins=a.includes(m.name)?a.filter(x=>x!==m.name):[...a,m.name];writeCurrent(d);renderGroupMembers();});
+    admin.addEventListener('click',async()=>{const d=readCurrent(),a=Array.isArray(d.admins)?d.admins:[],wasAdmin=a.includes(m.name);d.admins=wasAdmin?a.filter(x=>x!==m.name):[...a,m.name];writeCurrent(d);renderGroupMembers();await appendGroupServiceMessage(activeName,wasAdmin?'مدیریت «'+m.name+'» لغو شد.':'«'+m.name+'» به مدیران گروه اضافه شد.');});
     const remove=document.createElement('button');remove.type='button';remove.className='is-danger';remove.textContent='حذف';
-    remove.addEventListener('click',()=>{if(!confirm('این عضو از گروه حذف شود؟'))return;const d=readCurrent();d.members=memberNames(d).filter(x=>x!==m.name);d.admins=(Array.isArray(d.admins)?d.admins:[]).filter(x=>x!==m.name);writeCurrent(d);showPage();});
+    remove.addEventListener('click',async()=>{if(!confirm('این عضو از گروه حذف شود؟'))return;const d=readCurrent();d.members=memberNames(d).filter(x=>x!==m.name);d.admins=(Array.isArray(d.admins)?d.admins:[]).filter(x=>x!==m.name);writeCurrent(d);showPage();await appendGroupServiceMessage(activeName,'«'+m.name+'» از گروه حذف شد.');});
     controls.append(admin,remove);row.appendChild(controls);
    }
    list.appendChild(row);
@@ -61,13 +72,19 @@
  async function saveGroupEdit(){
   const d=readCurrent(),name=$('nexGroupEditName').value.trim(),link=$('nexGroupEditLink').value.trim().replace(/^@/,'').toLowerCase();
   if(!name){alert('نام گروه را وارد کنید.');return;}if(editType==='public'&&!/^[a-z0-9_]{3,32}$/.test(link)){alert('شناسه عمومی باید ۳ تا ۳۲ نویسه و شامل حروف انگلیسی، عدد یا زیرخط باشد.');return;}
-  const old=activeName,updated={...d,name,description:$('nexGroupEditDescription').value.trim(),type:editType,link:editType==='public'?link:'',photo:groupPhoto};
+  const old=activeName,description=$('nexGroupEditDescription').value.trim(),updated={...d,name,description,type:editType,link:editType==='public'?link:'',photo:groupPhoto};
+  const serviceEvents=[];
+  if(old!==name)serviceEvents.push('نام گروه از «'+old+'» به «'+name+'» تغییر کرد.');
+  if((d.description||'')!==description)serviceEvents.push(description?'توضیحات گروه تغییر کرد.':'توضیحات گروه حذف شد.');
+  if((d.type||'public')!==editType)serviceEvents.push(editType==='public'?'گروه عمومی شد.':'گروه خصوصی شد.');
+  if((d.photo||'')!==(groupPhoto||''))serviceEvents.push(groupPhoto?'تصویر گروه تغییر کرد.':'تصویر گروه حذف شد.');
   if(old!==name&&window.DB?.renameChatMessages){try{await window.DB.renameChatMessages(old,name);}catch(_){alert('انتقال تاریخچه انجام نشد؛ نام گروه تغییر نکرد.');return;}}
   const groups=parseStore('nexGroups');delete groups[old];groups[name]=updated;try{localStorage.setItem('nexGroups',JSON.stringify(groups));}catch(_){alert('ذخیره تغییرات انجام نشد.');return;}
   activeName=name;$('chatRoomTitle').textContent=name;
   const headerAvatar=$('chatHeaderAvatar');if(headerAvatar){headerAvatar.style.backgroundImage=groupPhoto?'url("'+groupPhoto+'")':'';headerAvatar.style.backgroundSize='cover';headerAvatar.style.backgroundPosition='center';if(!groupPhoto)headerAvatar.innerHTML='<i class="fas fa-users"></i>';}
   document.querySelectorAll('#mainChatList .chat-item').forEach(item=>{const h=item.querySelector('.chat-info h4');if(h?.textContent.trim()===old){h.textContent=name;item.onclick=()=>window.openChat(name,'group');const av=item.querySelector('.chat-avatar');if(av){av.style.backgroundImage=groupPhoto?'url("'+groupPhoto+'")':'';av.style.backgroundSize='cover';av.style.backgroundPosition='center';if(!groupPhoto)av.innerHTML='<i class="fas fa-users"></i>';}}});
   closeGroupEditor();showPage();
+  for(const eventText of serviceEvents)await appendGroupServiceMessage(name,eventText);
  }
  function openMemberPicker(){
   const existing=memberNames(readCurrent()),contacts=[...document.querySelectorAll('#contactsList .contact-item,#contactsList [data-contact-name]')],list=$('nexChatMembersPickerList');list.innerHTML='';
@@ -77,7 +94,7 @@
   $('nexChatMembersPicker').classList.add('open');$('nexChatMembersPicker').setAttribute('aria-hidden','false');
  }
  function closeMemberPicker(){$('nexChatMembersPicker').classList.remove('open');$('nexChatMembersPicker').setAttribute('aria-hidden','true');}
- function saveMembers(){const selected=[...$('nexChatMembersPickerList').querySelectorAll('input:checked')].map(x=>x.value);if(selected.length){const d=readCurrent();d.members=[...new Set([...memberNames(d),...selected])];writeCurrent(d);}closeMemberPicker();showPage();}
+ async function saveMembers(){const selected=[...$('nexChatMembersPickerList').querySelectorAll('input:checked')].map(x=>x.value);if(selected.length){const d=readCurrent();d.members=[...new Set([...memberNames(d),...selected])];writeCurrent(d);await appendGroupServiceMessage(activeName,selected.length===1?'«'+selected[0]+'» به گروه اضافه شد.':selected.length+' عضو به گروه اضافه شدند.');}closeMemberPicker();showPage();}
  function renderTab(tab){$('nexChatProfileTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('nexChatProfileTabContent').textContent=({media:'رسانه‌ای در این گفتگو ثبت نشده است.',files:'فایلی در این گفتگو ثبت نشده است.',links:'پیوندی در این گفتگو ثبت نشده است.'})[tab]||'محتوایی ثبت نشده است.';}
  window.refreshNexChatProfileAfterEdit=function(name){const page=$('nexChatProfile');if(page?.classList.contains('open')){activeName=String(name||activeName);showPage();}};
  const originalOpen=window.openCurrentChatProfile;
