@@ -19,11 +19,17 @@ function showContextMenu(x, y, element) {
         const item = document.getElementById(id);
         if (item) item.hidden = !visible;
     };
+    const media = element.querySelector('video, img, audio');
+    const hasMedia = !!(media && (media.currentSrc || media.src || media.getAttribute('src') || media.poster));
     setVisible('nexCopyMessageIdItem', false);
     setVisible('nexChannelPollAction', false);
     setVisible('nexChannelCommentsAction', isChannel);
     setVisible('nexMessageReplyAction', !isChannel);
     setVisible('nexMessagePinAction', isChannel);
+    setVisible('nexMessageCopyAction', true);
+    setVisible('nexMessageForwardAction', true);
+    setVisible('nexChannelSaveMediaAction', isChannel && hasMedia);
+    setVisible('nexChannelShareMediaAction', isChannel && hasMedia);
     setVisible('nexMessageEditAction', isOwnMessage);
     setVisible('nexMessageDeleteAction', isOwnMessage);
 
@@ -449,6 +455,26 @@ function handleMsgAction(action) {
 
         if (navigator.clipboard && textToCopy) {
             navigator.clipboard.writeText(textToCopy);
+        }
+
+    } else if (action === 'forward' && currentSelectedMessage) {
+        openMessageForwardPicker(currentSelectedMessage);
+
+    } else if ((action === 'save-media' || action === 'share-media') && currentSelectedMessage) {
+        const media = currentSelectedMessage.querySelector('video, img, audio');
+        const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.poster || '';
+        if (!mediaUrl) {
+            alert('نشانی رسانه برای این پیام در دسترس نیست.');
+        } else if (action === 'share-media' && navigator.share) {
+            navigator.share({ title: 'رسانه در NEX', url: mediaUrl }).catch(() => {});
+        } else {
+            const link = document.createElement('a');
+            link.href = mediaUrl;
+            link.download = media?.tagName === 'VIDEO' ? 'nex-video' : media?.tagName === 'AUDIO' ? 'nex-audio' : 'nex-image';
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         }
 
     } else if (action === 'copy-id' && currentSelectedMessage) {
