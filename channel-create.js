@@ -179,12 +179,6 @@
         if (typeof window.switchTab === 'function') window.switchTab('chats');
         if (typeof window.openChat === 'function') {
             window.openChat(name, 'channel');
-            setTimeout(() => {
-                const avatar = $('chatHeaderAvatar');
-                const subtitle = $('chatRoomSubtitle');
-                if (avatar) avatar.innerHTML = '<i class="fas fa-bullhorn"></i>';
-                if (subtitle) subtitle.textContent = 'کانال';
-            }, 80);
         }
     }
 
@@ -218,6 +212,27 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        const originalOpenChat = window.openChat;
+        if (typeof originalOpenChat === 'function') {
+            window.openChat = async function(name, type) {
+                const result = await originalOpenChat.apply(this, arguments);
+                if (type === 'channel') {
+                    const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
+                    const channel = channels[name] || {};
+                    const avatar = $('chatHeaderAvatar');
+                    const subtitle = $('chatRoomSubtitle');
+                    if (avatar) {
+                        avatar.style.backgroundImage = channel.photo ? 'url("' + channel.photo + '")' : '';
+                        avatar.style.backgroundSize = 'cover';
+                        avatar.style.backgroundPosition = 'center';
+                        if (!channel.photo) avatar.innerHTML = '<i class="fas fa-bullhorn"></i>';
+                    }
+                    if (subtitle) subtitle.textContent = 'کانال';
+                }
+                return result;
+            };
+        }
+
         const originalCreateNewChat = window.createNewChat;
         if (typeof originalCreateNewChat === 'function') {
             window.createNewChat = function(type) {
