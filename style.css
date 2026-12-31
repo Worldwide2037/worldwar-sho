@@ -740,3 +740,121 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     .message.powder-deleting { animation-duration: 180ms; }
     .message-powder-particle { display: none; }
 }
+
+
+
+/* دکمه شناور شیشه‌ای بازارسال پیام */
+.message {
+    padding-right: 42px;
+}
+.message-forward-button {
+    position: absolute;
+    top: 50%;
+    right: 7px;
+    transform: translateY(-50%);
+    width: 29px;
+    height: 29px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 50%;
+    color: inherit;
+    background: rgba(255,255,255,.19);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 3px 12px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.25);
+    cursor: pointer;
+    z-index: 2;
+    transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.message-forward-button:active {
+    transform: translateY(-50%) scale(.9);
+}
+.message-forward-button i {
+    font-size: 12px;
+}
+.message-forward-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(4,12,24,.48);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
+}
+.message-forward-panel {
+    width: min(100%, 520px);
+    max-height: min(78vh, 680px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 24px;
+    color: var(--text-color);
+    background: var(--card-bg);
+    box-shadow: 0 22px 70px rgba(0,0,0,.28);
+}
+.message-forward-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px;
+    border-bottom: 1px solid rgba(128,150,180,.16);
+}
+.message-forward-heading strong { font-size: 17px; }
+.message-forward-close {
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    color: inherit;
+    background: rgba(128,150,180,.14);
+    font-size: 16px;
+}
+.message-forward-list {
+    overflow-y: auto;
+    padding: 10px 14px;
+}
+.message-forward-target {
+    width: 100%;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 15px;
+    color: inherit;
+    background: transparent;
+    text-align: start;
+}
+.message-forward-target:active { background: rgba(90,160,255,.12); }
+.message-forward-target-icon {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: linear-gradient(145deg,#2695ff,#1757b8);
+}
+.message-forward-target strong { flex: 1; font-size: 14px; }
+.message-forward-target-action { color: var(--accent-color); font-size: 12px; font-weight: 700; }
+.message-forward-empty, .message-forward-note {
+    padding: 10px 16px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-align: center;
+}
+.message-forward-note {
+    margin: 0;
+    border-top: 1px solid rgba(128,150,180,.16);
+}
+@media (min-width: 700px) {
+    .message-forward-overlay { align-items: center; }
+}
