@@ -75,16 +75,18 @@ function initDatabase() {
 }
 
 // ذخیره پیام
-async function saveMessage(chatId, text, sender, status = 'sent') {
+async function saveMessage(chatId, text, sender, status = 'sent', replyTo = null) {
     const database = await initDatabase();
     if (!chatId || typeof text !== 'string' || !sender) throw new Error('اطلاعات پیام معتبر نیست.');
     return new Promise((resolve, reject) => {
         const transaction = database.transaction(['messages'], 'readwrite');
         const store = transaction.objectStore('messages');
-        const request = store.add({
+        const record = {
             chatId: String(chatId), text, sender: String(sender),
             timestamp: Date.now(), status: String(status || 'sent')
-        });
+        };
+        if (replyTo && typeof replyTo === 'object') record.replyTo = replyTo;
+        const request = store.add(record);
         transaction.oncomplete = () => resolve(request.result);
         transaction.onerror = () => reject(transaction.error || new Error('خطا در ذخیره پیام'));
         transaction.onabort = () => reject(transaction.error || new Error('ذخیره پیام لغو شد'));
