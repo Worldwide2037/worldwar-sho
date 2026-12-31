@@ -35,7 +35,7 @@
   if(management)management.hidden=activeType!=='group';
   const ownerLabel=$('nexGroupOwnerLabel');if(ownerLabel)ownerLabel.textContent='مالک: '+(d.owner||'شما');
   const owner=isGroupOwner(d);
-  ['nexGroupPermissionsButton','nexGroupDeletedMembersButton','nexGroupRecentActionsButton','nexGroupDeleteButton'].forEach(id=>{const b=$(id);if(b)b.hidden=!owner;});
+  ['nexGroupPermissionsButton','nexGroupDeletedMembersButton','nexGroupRecentActionsButton','nexGroupDeleteButton','nexGroupTransferButton'].forEach(id=>{const b=$(id);if(b)b.hidden=!owner;});
   const leave=$('nexGroupLeaveButton');if(leave)leave.hidden=owner;
   renderGroupMembers();
 
@@ -58,7 +58,7 @@
    const copy=document.createElement('div');copy.className='nex-chat-profile-member-copy';
    const strong=document.createElement('strong');strong.textContent=m.name;
    const small=document.createElement('small');small.textContent=m.role;copy.append(strong,small);row.append(av,copy);
-   if(activeType==='group'&&!m.owner){
+   if(activeType==='group'&&!m.owner&&isGroupOwner(data)){
     const controls=document.createElement('div');controls.className='nex-chat-member-admin-actions';
     const admin=document.createElement('button');admin.type='button';admin.textContent=admins.includes(m.name)?'دسترسی مدیر':'ارتقای مدیر';
     admin.addEventListener('click',()=>openAdminRightsEditor(m.name));
@@ -129,6 +129,16 @@
   document.querySelectorAll('#mainChatList .chat-item').forEach(item=>{if(item.querySelector('.chat-info h4')?.textContent.trim()===name)item.remove();});
   closeManagementModal();closePage();if(typeof window.switchTab==='function')window.switchTab('chats');else document.querySelector('[data-tab="chats"]')?.click();
  }
+ function transferGroupOwnership(){
+  const d=readCurrent();if(!isGroupOwner(d))return;const members=memberNames(d);
+  if(!members.length){alert('برای انتقال مالکیت، ابتدا باید عضو دیگری در گروه وجود داشته باشد.');return;}
+  const box=document.createElement('div');box.className='nex-management-list';
+  members.forEach(name=>{const row=document.createElement('div');row.className='nex-management-list-row';const label=document.createElement('span');label.textContent=name;row.appendChild(label);row.appendChild(makeManagementButton('انتخاب مالک','',async()=>{
+   if(!confirm('مالکیت گروه به «'+name+'» منتقل شود و شما از گروه خارج شوید؟'))return;
+   const fresh=readCurrent();fresh.owner=name;fresh.members=memberNames(fresh).filter(x=>x!==name);writeCurrent(fresh);await logGroupAction('مالکیت گروه به «'+name+'» منتقل شد.');document.querySelectorAll('#mainChatList .chat-item').forEach(item=>{if(item.querySelector('.chat-info h4')?.textContent.trim()===activeName)item.remove();});closeManagementModal();closePage();if(typeof window.switchTab==='function')window.switchTab('chats');
+  }));box.appendChild(row);});
+  openManagementModal('انتخاب مالک جدید',box,null);
+ }
  function leaveGroup(){
   const d=readCurrent();if(isGroupOwner(d)){alert('برای ترک گروه، ابتدا باید مالکیت را به یکی از اعضا منتقل کنید.');return;}
   if(!confirm('از این گروه خارج شوید؟'))return;const name=activeName;d.members=memberNames(d).filter(x=>x!==(parseStore('nexProfile').name||'شما'));writeCurrent(d);
@@ -193,6 +203,7 @@
   $('nexGroupRecentActionsButton')?.addEventListener('click',showRecentGroupActions);
   $('nexGroupDeleteButton')?.addEventListener('click',removeGroupFromDevice);
   $('nexGroupLeaveButton')?.addEventListener('click',leaveGroup);
+  $('nexGroupTransferButton')?.addEventListener('click',transferGroupOwnership);
   $('nexChatMemberSearch')?.addEventListener('input',renderGroupMembers);
   $('nexChatMembersPickerClose')?.addEventListener('click',closeMemberPicker);
   $('nexChatMembersPickerSave')?.addEventListener('click',saveMembers);
