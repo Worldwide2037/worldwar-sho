@@ -1166,6 +1166,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     msg._nexForwardSender = sender;
     attachMessageEvents(msg);
     container.appendChild(msg);
+    if (currentChatType === 'channel') window.NEXChannelManager?.renderPostExtras(msg, document.getElementById('chatRoomTitle')?.textContent || '', messageId);
     return msg;
 }
 
