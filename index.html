@@ -280,6 +280,68 @@
         </section>
 
 
+        <!-- صفحه اطلاعات کامل گروه و کانال -->
+        <section class="nex-chat-profile" id="nexChatProfile" aria-hidden="true">
+            <header class="nex-chat-profile-header">
+                <button type="button" id="nexChatProfileBack" aria-label="بازگشت"><i class="fas fa-arrow-right"></i></button>
+                <h2 id="nexChatProfileHeaderTitle">اطلاعات گفتگو</h2>
+                <button type="button" id="nexChatProfileMore" aria-label="گزینه‌های بیشتر"><i class="fas fa-ellipsis-v"></i></button>
+            </header>
+            <main class="nex-chat-profile-scroll">
+                <section class="nex-chat-profile-hero">
+                    <div class="nex-chat-profile-avatar" id="nexChatProfileAvatar"><i class="fas fa-users"></i></div>
+                    <h2 id="nexChatProfileName"></h2>
+                    <div class="nex-chat-profile-username" id="nexChatProfileUsername"></div>
+                    <p id="nexChatProfileAbout"></p>
+                    <div class="nex-chat-profile-stats" id="nexChatProfileStats"></div>
+                </section>
+                <section class="nex-chat-profile-actions" id="nexChatProfileActions"></section>
+                <section class="nex-chat-profile-section">
+                    <div class="nex-chat-profile-section-heading"><h3>اطلاعات</h3><button type="button" id="nexChatProfileEdit">ویرایش</button></div>
+                    <div class="nex-chat-profile-info-row"><span>نوع گفتگو</span><strong id="nexChatProfileType"></strong></div>
+                    <div class="nex-chat-profile-info-row"><span>شناسه / لینک</span><strong id="nexChatProfileLink"></strong></div>
+                    <div class="nex-chat-profile-info-row"><span>توضیحات</span><p id="nexChatProfileDescription"></p></div>
+                </section>
+                <section class="nex-chat-profile-section" id="nexChatMembersSection">
+                    <div class="nex-chat-profile-section-heading"><h3 id="nexChatMembersTitle">اعضا</h3><button type="button" id="nexChatAddMember">افزودن عضو</button></div>
+                    <div class="nex-chat-profile-members" id="nexChatProfileMembers"></div>
+                </section>
+                <section class="nex-chat-profile-section">
+                    <div class="nex-chat-profile-tabs" id="nexChatProfileTabs">
+                        <button type="button" class="active" data-tab="media">رسانه</button>
+                        <button type="button" data-tab="files">فایل‌ها</button>
+                        <button type="button" data-tab="links">پیوندها</button>
+                    </div>
+                    <div class="nex-chat-profile-empty" id="nexChatProfileTabContent">رسانه‌ای در این گفتگو ثبت نشده است.</div>
+                </section>
+            </main>
+        </section>
+
+        <!-- ویرایش اطلاعات گروه -->
+        <section class="nex-group-edit-overlay" id="nexGroupEdit" aria-hidden="true">
+            <div class="nex-group-edit-card" role="dialog" aria-modal="true" aria-labelledby="nexGroupEditTitle">
+                <header><button type="button" id="nexGroupEditClose" aria-label="بستن"><i class="fas fa-times"></i></button><h2 id="nexGroupEditTitle">ویرایش گروه</h2></header>
+                <main>
+                    <label><span>نام گروه</span><input id="nexGroupEditName" maxlength="128"></label>
+                    <label><span>توضیحات</span><textarea id="nexGroupEditDescription" rows="4" maxlength="255"></textarea></label>
+                    <div class="nex-group-edit-label">نوع گروه</div>
+                    <div class="nex-group-edit-types"><button type="button" id="nexGroupEditPublic">عمومی</button><button type="button" id="nexGroupEditPrivate">خصوصی</button></div>
+                    <label id="nexGroupEditLinkWrap"><span>شناسه عمومی</span><input id="nexGroupEditLink" dir="ltr" maxlength="32"></label>
+                    <p>این نسخه آزمایشی اطلاعات گروه را روی همین دستگاه نگه می‌دارد.</p>
+                </main>
+                <footer><button type="button" id="nexGroupEditSave">ذخیره تغییرات</button></footer>
+            </div>
+        </section>
+
+        <!-- افزودن اعضا به گروه یا کانال -->
+        <section class="nex-chat-members-picker" id="nexChatMembersPicker" aria-hidden="true">
+            <div class="nex-chat-members-picker-card">
+                <header><h3>افزودن اعضا</h3><button type="button" id="nexChatMembersPickerClose" aria-label="بستن"><i class="fas fa-times"></i></button></header>
+                <div id="nexChatMembersPickerList"></div>
+                <footer><button type="button" id="nexChatMembersPickerSave">افزودن انتخاب‌شده‌ها</button></footer>
+            </div>
+        </section>
+
         <!-- فرایند سه‌مرحله‌ای ساخت کانال، مستقل از کادر پیام -->
         <section class="nex-channel-overlay" id="nexChannelCreate" aria-hidden="true">
             <div class="nex-channel-card" role="dialog" aria-modal="true" aria-labelledby="nexChannelTitle">
@@ -378,5 +440,6 @@
     <script src="nex-team-profile.js?v=20261231-1"></script>
     <script src="script.js?v=20261231-35"></script>
     <script src="channel-create.js?v=20261231-2"></script>\n    <script src="channel-edit.js?v=20261231-3"></script>
+    <script src="chat-profile.js?v=20261231-1"></script>
 </body>
   </html>
