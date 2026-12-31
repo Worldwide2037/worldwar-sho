@@ -1709,19 +1709,19 @@ async function saveProfile() {
     }
 }
 
-// --- پنجره درباره NEX ---
+// --- صفحه مستقل درباره NEX ---
 function openAboutNex() {
-    const modal = document.getElementById('aboutNexModal');
-    if (!modal) return;
-    modal.classList.add('show');
-    modal.setAttribute('aria-hidden', 'false');
+    const page = document.getElementById('aboutNexModal');
+    if (!page) return;
+    page.classList.add('show');
+    page.setAttribute('aria-hidden', 'false');
 }
 
 function closeAboutNex() {
-    const modal = document.getElementById('aboutNexModal');
-    if (!modal) return;
-    modal.classList.remove('show');
-    modal.setAttribute('aria-hidden', 'true');
+    const page = document.getElementById('aboutNexModal');
+    if (!page) return;
+    page.classList.remove('show');
+    page.setAttribute('aria-hidden', 'true');
 }
 
 // --- 13. راه‌اندازی اولیه ---
