@@ -67,7 +67,7 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .bg-orange { background-color: #e67e22 !important; }
 
 /* --- استایل‌های تب پروفایل --- */
-#tab-profile { display: flex; flex-direction: column; height: 100%; width: 100%; overflow-y: auto; }
+#tab-profile { flex-direction: column; height: 100%; width: 100%; overflow-y: auto; }
 .profile-header { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px 20px; background-color: var(--card-bg); border-bottom: 1px solid var(--border-color); }
 .profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: var(--accent-color); display: flex; align-items: center; justify-content: center; font-size: 40px; color: white; margin-bottom: 15px; }
 .profile-name { font-size: 18px; color: var(--text-color); margin-bottom: 5px; }
