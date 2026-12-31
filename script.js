@@ -520,6 +520,17 @@ function addChatToList(name, type, memberCount = '') {
     const title = document.createElement('h4');
     title.textContent = name;
 
+    if (type === 'botfather' || type === 'nex') {
+        const verifiedBadge = document.createElement('span');
+        verifiedBadge.className = 'chat-verified-badge chat-list-verified';
+        verifiedBadge.title = 'تأییدشده';
+        verifiedBadge.setAttribute('aria-label', 'نشان تأییدشده');
+        const verifiedIcon = document.createElement('i');
+        verifiedIcon.className = 'fas fa-check';
+        verifiedBadge.appendChild(verifiedIcon);
+        top.appendChild(verifiedBadge);
+    }
+
     const time = document.createElement('span');
     time.className = 'chat-time';
     time.textContent = 'اکنون';
