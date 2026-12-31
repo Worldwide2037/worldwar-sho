@@ -630,10 +630,21 @@ async function openChat(name, type) {
             '<div class="message msg-received" style="background:#0078ff;color:white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>';
 
     } else if (type === 'botfather') {
-        if (chatInputArea) {
-            chatInputArea.style.display = 'block';
-            const inputContainer = document.getElementById('chatInputContainer');
-            if (inputContainer) inputContainer.style.display = 'none';
+        if (chatInputArea) chatInputArea.style.display = 'block';
+        const inputContainer = document.getElementById('chatInputContainer');
+        const started = localStorage.getItem('nexBotFatherStarted') === 'true';
+
+        if (started) {
+            if (inputContainer) inputContainer.style.display = 'flex';
+            const command = document.createElement('button');
+            command.type = 'button';
+            command.className = 'message msg-sent botfather-command';
+            command.textContent = '/start';
+            command.addEventListener('click', sendBotFatherStart);
+            chatBox.appendChild(command);
+            addChatToList('BOTFATHER', 'botfather');
+            updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
+        } else {
             showBotFatherFirstStartButton();
         }
     } else {
@@ -827,7 +838,8 @@ function sendBotFatherStart() {
     chatBox.appendChild(command);
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // پس از ارسال START، گفتگو در فهرست گفتگوها ثبت و نمایش داده شود.
+    // وضعیت شروع بات ذخیره می‌شود تا پس از بارگذاری مجدد نیز گفتگو باقی بماند.
+    localStorage.setItem('nexBotFatherStarted', 'true');
     addChatToList('BOTFATHER', 'botfather');
     updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
 }
@@ -874,16 +886,29 @@ async function clearCurrentChatHistory() {
     if (!confirm('تمام پیام‌های این گفتگو پاک شوند؟ این کار قابل بازگشت نیست.')) return;
 
     if (currentChatType === 'botfather') {
+        localStorage.removeItem('nexBotFatherStarted');
         chatBox.innerHTML = '';
-        showBotFatherFirstStartButton();
         const input = document.getElementById('messageInput');
         if (input) input.value = '';
+        const item = findChatListItem('BOTFATHER');
+        if (item) item.remove();
+        showBotFatherFirstStartButton();
         return;
     }
 
-    const chatId = chatName === 'پیام‌های ذخیره شده' ? 'saved' : chatName;
+    const chatId = currentChatType === 'saved' || chatName === 'پیام‌های ذخیره شده'
+        ? 'saved'
+        : chatName;
+
     try {
         await clearChatHistory(chatId);
+
+        // پس از پایان تراکنش، نتیجه واقعی دیتابیس دوباره بررسی می‌شود.
+        const remainingMessages = await getChatMessages(chatId);
+        if (remainingMessages.length !== 0) {
+            throw new Error('پیام‌هایی پس از پاک‌سازی همچنان در دیتابیس وجود دارند.');
+        }
+
         chatBox.innerHTML = '<div class="message msg-received" style="text-align:center;background:transparent;color:#7f91a4;">تاریخچه پاک شد.</div>';
         const item = findChatListItem(chatName);
         const preview = item?.querySelector('.chat-info p');
@@ -1184,6 +1209,12 @@ async function refreshChatPreviews() {
         document.getElementById('mainChatList');
 
     if (!chatList) return;
+
+    // بازیابی وضعیت شروع BOTFATHER پس از بارگذاری مجدد
+    if (localStorage.getItem('nexBotFatherStarted') === 'true') {
+        addChatToList('BOTFATHER', 'botfather');
+        updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
+    }
 
     // بازیابی گروه‌های ذخیره‌شده
     const groups =
