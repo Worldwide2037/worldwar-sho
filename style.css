@@ -404,3 +404,11 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     line-height: 1;
     box-shadow: 0 0 8px rgba(22, 137, 248, 0.28);
 }
+
+
+/* نمایش نشان تأیید کنار نام در فهرست گفتگوها */
+.chat-list-verified {
+    display: inline-flex;
+    vertical-align: middle;
+    margin-inline-start: 2px;
+}
