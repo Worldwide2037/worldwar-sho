@@ -605,3 +605,20 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .chat-list-verified i {
     font-size: 8px;
 }
+
+
+/* لینک‌های نام کاربری در سراسر NEX */
+.nex-username-link {
+    color: #55b7ff;
+    text-decoration: none;
+    font-weight: 600;
+    cursor: pointer;
+    direction: ltr;
+    unicode-bidi: isolate;
+    border-radius: 4px;
+    transition: color 0.18s ease, background 0.18s ease;
+}
+.nex-username-link:active {
+    color: #91d2ff;
+    background: rgba(55, 160, 255, 0.14);
+}
