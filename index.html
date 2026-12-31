@@ -6,7 +6,7 @@
     <title>NEX</title>
     <meta name="color-scheme" content="dark light">
     
-    <link rel="stylesheet" href="style.css?v=20261231-7">
+    <link rel="stylesheet" href="style.css?v=20261231-8">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0078ff">
@@ -147,6 +147,12 @@
             </div>
 
             <div class="chat-input-area" id="chatInputArea">
+                <div class="botfather-keyboard" id="botFatherKeyboard" aria-label="کیبورد BOTFATHER" style="display:none;">
+                    <button type="button" class="botfather-keyboard-button" onclick="selectBotFatherMenuOption('ساخت ربات')"><i class="fas fa-plus-circle"></i><span>ساخت ربات</span></button>
+                    <button type="button" class="botfather-keyboard-button" onclick="selectBotFatherMenuOption('ربات‌های من')"><i class="fas fa-robot"></i><span>ربات‌های من</span></button>
+                    <button type="button" class="botfather-keyboard-button" onclick="selectBotFatherMenuOption('تنظیمات')"><i class="fas fa-cog"></i><span>تنظیمات</span></button>
+                    <button type="button" class="botfather-keyboard-button" onclick="selectBotFatherMenuOption('راهنما')"><i class="fas fa-circle-question"></i><span>راهنما</span></button>
+                </div>
                 <div class="chat-input-container" id="chatInputContainer">
                     <button class="icon-btn" onclick="toggleEmojiPanel()"><i class="fas fa-smile"></i></button>
                     <input type="text" id="messageInput" class="message-input" placeholder="پیام..." autocomplete="off">
@@ -180,6 +186,6 @@
 
     <script src="database.js"></script>
     <script src="emoji.js"></script>
-    <script src="script.js?v=20261231-10"></script>
+    <script src="script.js?v=20261231-11"></script>
 </body>
   </html>
