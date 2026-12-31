@@ -33,6 +33,120 @@ function switchTab(tabName) {
 }
 
 
+// --- جستجوی مستقل گفتگوها ---
+
+function openChatSearch() {
+    const screen = document.getElementById('chatSearchScreen');
+    const input = document.getElementById('chatSearchInput');
+
+    if (!screen || !input) return;
+
+    screen.classList.add('open');
+    screen.setAttribute('aria-hidden', 'false');
+    input.value = '';
+    renderChatSearchResults('');
+
+    setTimeout(() => input.focus(), 50);
+}
+
+function closeChatSearch() {
+    const screen = document.getElementById('chatSearchScreen');
+    const input = document.getElementById('chatSearchInput');
+
+    if (!screen) return;
+
+    screen.classList.remove('open');
+    screen.setAttribute('aria-hidden', 'true');
+
+    if (input) input.value = '';
+}
+
+function renderChatSearchResults(query) {
+    const source = document.getElementById('mainChatList');
+    const results = document.getElementById('chatSearchResults');
+
+    if (!source || !results) return;
+
+    const normalizedQuery = String(query || '').trim().toLocaleLowerCase();
+    results.innerHTML = '';
+
+    const chats = [...source.querySelectorAll('.chat-item')].filter(item => {
+        const title = item.querySelector('.chat-info h4')?.textContent || '';
+        const preview = item.querySelector('.chat-info p')?.textContent || '';
+        return !normalizedQuery ||
+            title.toLocaleLowerCase().includes(normalizedQuery) ||
+            preview.toLocaleLowerCase().includes(normalizedQuery);
+    });
+
+    if (!chats.length) {
+        results.innerHTML = '<div class="chat-search-hint">گفتگویی با این نام پیدا نشد.</div>';
+        return;
+    }
+
+    chats.forEach(item => {
+        const title = item.querySelector('.chat-info h4')?.textContent.trim() || '';
+        const preview = item.querySelector('.chat-info p')?.textContent.trim() || '';
+        const avatar = item.querySelector('.chat-avatar');
+        const icon = avatar?.querySelector('i')?.className || 'fas fa-user';
+        const groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
+        const type = title === 'تیم NEX'
+            ? 'nex'
+            : (title === 'پیام‌های ذخیره شده'
+                ? 'saved'
+                : (groups[title] ? 'group' : 'normal'));
+
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'chat-search-result';
+
+        const avatarCopy = document.createElement('span');
+        avatarCopy.className = 'chat-search-avatar ' +
+            (avatar?.classList.contains('bg-green') ? 'bg-green' :
+             avatar?.classList.contains('bg-blue') ? 'bg-blue' :
+             avatar?.classList.contains('bg-purple') ? 'bg-purple' : 'bg-gray');
+
+        const iconElement = document.createElement('i');
+        iconElement.className = icon;
+        avatarCopy.appendChild(iconElement);
+
+        const info = document.createElement('span');
+        info.className = 'chat-search-info';
+
+        const name = document.createElement('strong');
+        name.textContent = title;
+
+        const detail = document.createElement('small');
+        detail.textContent = preview;
+
+        info.appendChild(name);
+        info.appendChild(detail);
+        row.appendChild(avatarCopy);
+        row.appendChild(info);
+
+        row.addEventListener('click', () => {
+            closeChatSearch();
+            openChat(title, type);
+        });
+
+        results.appendChild(row);
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const input = document.getElementById('chatSearchInput');
+
+    if (input) {
+        input.addEventListener('input', () => {
+            renderChatSearchResults(input.value);
+        });
+    }
+
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeChatSearch();
+    });
+});
+
+
 // --- 2. تغییر تم ---
 
 function toggleTheme() {
