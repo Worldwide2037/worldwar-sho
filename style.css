@@ -1118,3 +1118,21 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .nex-channel-poll strong{font-size:12px;margin-bottom:3px;}
 .nex-channel-poll button:disabled{opacity:.75;cursor:default;}
 .nex-channel-poll small{font-size:10px;opacity:.7;}
+
+/* Telegram-inspired NEX poll composer */
+.nex-poll-overlay{position:fixed;inset:0;z-index:14000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(4,12,24,.58);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);}
+.nex-poll-composer{width:min(100%,460px);max-height:min(88vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(140,170,205,.2);border-radius:18px;color:var(--text-color);background:var(--card-bg);box-shadow:0 24px 80px rgba(0,0,0,.32);}
+.nex-poll-header{height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid rgba(128,150,180,.16);}
+.nex-poll-header strong{font-size:16px;font-weight:650;}.nex-poll-close{width:34px;height:34px;border:0;border-radius:50%;background:rgba(128,150,180,.13);color:inherit;font-size:15px;}
+.nex-poll-body{overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:13px;}.nex-poll-label{display:flex;flex-direction:column;gap:7px;font-size:12px;font-weight:600;color:var(--text-secondary);}
+.nex-poll-question{width:100%;min-height:48px;max-height:110px;resize:vertical;padding:12px;border:0;border-bottom:2px solid var(--accent-color);border-radius:8px 8px 0 0;background:rgba(128,150,180,.09);color:var(--text-color);font:inherit;font-size:14px;outline:none;}
+.nex-poll-section-heading{font-size:12px;font-weight:650;margin-top:4px;}.nex-poll-options{display:flex;flex-direction:column;gap:8px;}
+.nex-poll-option-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border:1px solid rgba(128,150,180,.2);border-radius:9px;background:rgba(128,150,180,.055);}
+.nex-poll-option-row input{flex:1;min-width:0;height:42px;border:0;outline:0;background:transparent;color:var(--text-color);font:inherit;font-size:13px;}.nex-poll-remove-option{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--text-secondary);}
+.nex-poll-add-option{display:flex;align-items:center;gap:10px;align-self:flex-start;padding:7px 2px;border:0;background:transparent;color:var(--accent-color);font:inherit;font-size:13px;font-weight:600;}
+.nex-poll-settings{display:flex;flex-direction:column;border-top:1px solid rgba(128,150,180,.15);margin-top:5px;padding-top:5px;}
+.nex-poll-setting{position:relative;display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 2px;cursor:pointer;}.nex-poll-setting-copy{display:flex;flex:1;flex-direction:column;gap:3px;}.nex-poll-setting-copy strong{font-size:12px;font-weight:600;}.nex-poll-setting-copy small{font-size:10px;color:var(--text-secondary);}.nex-poll-setting input{position:absolute;opacity:0;pointer-events:none;}
+.nex-poll-switch{width:38px;height:22px;flex:0 0 38px;border-radius:20px;background:rgba(128,150,180,.3);position:relative;transition:background .18s;}.nex-poll-switch:after{content:'';position:absolute;width:16px;height:16px;top:3px;right:3px;border-radius:50%;background:#fff;transition:transform .18s;}.nex-poll-setting input:checked+.nex-poll-switch{background:var(--accent-color);}.nex-poll-setting input:checked+.nex-poll-switch:after{transform:translateX(-16px);}
+.nex-poll-correct-wrap{display:flex;flex-direction:column;gap:7px;padding:10px;border-radius:10px;background:rgba(128,150,180,.08);font-size:12px;}.nex-poll-correct-select{height:40px;padding:0 10px;border:1px solid rgba(128,150,180,.22);border-radius:8px;background:var(--card-bg);color:var(--text-color);font:inherit;}
+.nex-poll-footer{display:flex;justify-content:flex-end;gap:10px;padding:12px 18px;border-top:1px solid rgba(128,150,180,.16);}.nex-poll-footer button{min-width:82px;height:40px;padding:0 16px;border:0;border-radius:9px;font:inherit;font-size:13px;font-weight:650;}.nex-poll-cancel{background:transparent;color:var(--text-secondary);}.nex-poll-create{background:var(--accent-color);color:#fff;}
+@media(max-width:520px){.nex-poll-overlay{align-items:flex-end;padding:0;}.nex-poll-composer{width:100%;max-height:92vh;border-radius:18px 18px 0 0;}.nex-poll-body{padding:15px 17px;}}
