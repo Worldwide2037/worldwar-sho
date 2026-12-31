@@ -75,37 +75,37 @@ function initDatabase() {
 }
 
 // ذخیره پیام
-async function saveMessage(chatId, text, sender) {
+async function saveMessage(chatId, text, sender, status = 'sent') {
     const database = await initDatabase();
-
-    if (!chatId || typeof text !== 'string' || !sender) {
-        throw new Error('اطلاعات پیام معتبر نیست.');
-    }
-
+    if (!chatId || typeof text !== 'string' || !sender) throw new Error('اطلاعات پیام معتبر نیست.');
     return new Promise((resolve, reject) => {
-        const transaction = database.transaction(
-            ['messages'],
-            'readwrite'
-        );
-
+        const transaction = database.transaction(['messages'], 'readwrite');
         const store = transaction.objectStore('messages');
-
-        store.add({
-            chatId: String(chatId),
-            text: text,
-            sender: String(sender),
-            timestamp: Date.now()
+        const request = store.add({
+            chatId: String(chatId), text, sender: String(sender),
+            timestamp: Date.now(), status: String(status || 'sent')
         });
+        transaction.oncomplete = () => resolve(request.result);
+        transaction.onerror = () => reject(transaction.error || new Error('خطا در ذخیره پیام'));
+        transaction.onabort = () => reject(transaction.error || new Error('ذخیره پیام لغو شد'));
+    });
+}
 
+async function updateMessageStatus(messageId, status) {
+    const database = await initDatabase();
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(['messages'], 'readwrite');
+        const store = transaction.objectStore('messages');
+        const request = store.get(Number(messageId));
+        request.onsuccess = () => {
+            const message = request.result;
+            if (!message) return;
+            message.status = String(status);
+            store.put(message);
+        };
         transaction.oncomplete = () => resolve(true);
-
-        transaction.onerror = () => {
-            reject(transaction.error || new Error('خطا در ذخیره پیام'));
-        };
-
-        transaction.onabort = () => {
-            reject(transaction.error || new Error('ذخیره پیام لغو شد'));
-        };
+        transaction.onerror = () => reject(transaction.error || new Error('خطا در به‌روزرسانی وضعیت پیام'));
+        transaction.onabort = () => reject(transaction.error || new Error('به‌روزرسانی وضعیت پیام لغو شد'));
     });
 }
 
@@ -171,6 +171,7 @@ const DB = Object.freeze({
     initDatabase,
     saveMessage,
     getMessages,
+    updateMessageStatus,
     clearMessages
 });
 
