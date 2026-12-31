@@ -83,6 +83,8 @@ public class MainActivity extends Activity {
         root.addView(progressBar, progressParams);
 
         setContentView(root);
+        // تازه‌سازی فایل‌های وب تا نسخه جدید رابط NEX در اپ اندروید نمایش داده شود.
+        webView.clearCache(true);
         webView.loadUrl(HOME_URL);
     }
 
