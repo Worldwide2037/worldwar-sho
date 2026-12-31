@@ -862,18 +862,22 @@ async function openChat(name, type) {
 
     if (avatarDiv && subtitle) {
         if (type === 'group' || type === 'channel') {
-            avatarDiv.innerHTML =
-                '<i class="fas fa-users"></i>';
-
-            const groups =
-                JSON.parse(localStorage.getItem('nexGroups')) || {};
-
-            if (groups[name]) {
-                subtitle.textContent =
-                    `مشترک ${groups[name].members.length + 1}`;
+            const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+            const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
+            const info = type === 'channel' ? channels[name] : groups[name];
+            avatarDiv.innerHTML = type === 'channel'
+                ? '<i class="fas fa-bullhorn"></i>'
+                : '<i class="fas fa-users"></i>';
+            if (info?.photo) {
+                avatarDiv.style.backgroundImage = 'url("' + info.photo + '")';
+                avatarDiv.style.backgroundSize = 'cover';
+                avatarDiv.style.backgroundPosition = 'center';
             } else {
-                subtitle.textContent = 'گروه';
+                avatarDiv.style.backgroundImage = '';
             }
+            subtitle.textContent = type === 'channel'
+                ? 'کانال'
+                : 'مشترک ' + ((info?.members || []).length + 1);
 
         } else if (type === 'botfather') {
             avatarDiv.innerHTML = '<i class="fas fa-robot"></i>';
