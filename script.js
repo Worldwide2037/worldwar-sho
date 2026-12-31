@@ -853,7 +853,7 @@ async function openChat(name, type) {
 
             } else {
                 msgs.forEach(message => {
-                    if (message.sender === 'system' && type === 'group') {
+                    if (message.sender === 'system' && (type === 'group' || type === 'channel')) {
                         renderNexSystemMessage(message.text, chatBox, message.timestamp);
                         return;
                     }
@@ -976,6 +976,9 @@ async function sendMessage() {
         return;
     }
 
+    if (currentChatType === 'channel') {
+        window.NEXChannelManager?.recordViews(currentChat, [{id:savedMessageId, timestamp}]);
+    }
     renderMessage(text, 'me', chatBox, timestamp, 'sent', savedMessageId, null, replyTarget);
     cancelNexReply();
 
