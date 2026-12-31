@@ -54,3 +54,9 @@
 .nex-chat-member-choice input{accent-color:#258fff}
 .nex-chat-profile [hidden],.nex-group-edit-overlay [hidden]{display:none!important}
 @media(min-width:700px){.nex-chat-profile{background:rgba(3,9,20,.72);backdrop-filter:blur(12px)}.nex-chat-profile-scroll{width:min(100%,680px);background:var(--main-bg,#0b1422);border-inline:1px solid var(--border-color,rgba(255,255,255,.08))}}
+
+.nex-chat-profile-header{position:relative}
+.nex-chat-profile-menu{position:absolute;z-index:5;top:54px;left:12px;min-width:185px;padding:7px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:14px;background:var(--main-bg,#142238);box-shadow:0 14px 38px rgba(0,0,0,.35)}
+.nex-chat-profile-menu[hidden]{display:none!important}
+.nex-chat-profile-menu button{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:0;border-radius:9px;color:var(--text-color);background:transparent;text-align:right;font:inherit;font-size:12px}
+.nex-chat-profile-menu button:active{background:rgba(80,150,230,.16)}
