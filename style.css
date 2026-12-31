@@ -658,3 +658,46 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     border-radius: 3px 3px 0 0;
     background: var(--accent-color);
 }
+
+
+/* --- پوشه‌های قابل انتخاب گفتگوها --- */
+.chat-folder-tabs {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+    min-height: 48px;
+    padding: 0 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--border-color);
+    -webkit-overflow-scrolling: touch;
+}
+.chat-folder-tabs::-webkit-scrollbar { display: none; }
+.chat-folder-tab {
+    position: relative;
+    flex: 0 0 auto;
+    min-width: 76px;
+    padding: 11px 12px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+.chat-folder-tab.active { color: var(--text-color); }
+.chat-folder-tab.active::after {
+    content: "";
+    position: absolute;
+    right: 9px;
+    bottom: 0;
+    left: 9px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--accent-color);
+}
+.chat-item[hidden] { display: none !important; }
