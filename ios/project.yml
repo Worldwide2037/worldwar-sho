@@ -1,0 +1,24 @@
+name: NEX
+options:
+  bundleIdPrefix: com.worldwide2037
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+targets:
+  NEX:
+    type: application
+    platform: iOS
+    sources:
+      - NEX
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.worldwide2037.nex
+        PRODUCT_NAME: NEX
+        INFOPLIST_KEY_CFBundleDisplayName: NEX
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_STYLE: Automatic
