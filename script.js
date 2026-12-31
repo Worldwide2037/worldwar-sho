@@ -573,8 +573,6 @@ function addChatToList(name, type, memberCount = '') {
 
     const nameGroup = document.createElement('div');
     nameGroup.className = 'chat-name-group';
-    nameGroup.appendChild(title);
-
     if (type === 'botfather' || type === 'nex') {
         const botBadge = document.createElement('span');
         botBadge.className = 'chat-bot-type-badge';
@@ -585,6 +583,8 @@ function addChatToList(name, type, memberCount = '') {
         botBadge.appendChild(botIcon);
         nameGroup.appendChild(botBadge);
     }
+
+    nameGroup.appendChild(title);
 
     if (type === 'botfather' || type === 'nex') {
         const verifiedBadge = document.createElement('span');
