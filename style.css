@@ -516,13 +516,13 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 
 /* --- تب AI و آیکون منوی پایین --- */
 .nav-item-ai .nav-icon-box i {
-    background: linear-gradient(145deg, #75d5ff 0%, #278cff 55%, #716bff 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #4aaeff;
+    -webkit-text-fill-color: currentColor;
+    background: none;
     filter: drop-shadow(0 0 5px rgba(45, 155, 255, 0.28));
 }
 .nav-item-ai.active .nav-icon-box i {
+    color: #ffffff;
     -webkit-text-fill-color: #ffffff;
     filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.25));
 }
