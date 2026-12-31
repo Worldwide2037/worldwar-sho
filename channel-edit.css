@@ -50,3 +50,5 @@
 .nex-channel-post-reactions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
 .nex-channel-post-reaction{min-width:31px;height:28px;padding:0 7px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:14px;color:var(--text-color);background:rgba(110,145,185,.09);font-size:15px}
 .nex-channel-post-reaction.is-selected{border-color:#258fff;background:rgba(37,143,255,.2)}
+
+#nexCopyMessageIdItem[hidden]{display:none!important}
