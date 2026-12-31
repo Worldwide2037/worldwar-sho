@@ -1,41 +1,158 @@
+
 const DB_NAME = 'NexDatabase';
-const DB_VERSION = 1;
-let db;
+const DB_VERSION = 2;
 
+let db = null;
+let dbPromise = null;
+
+// راه‌اندازی دیتابیس
 function initDatabase() {
-    return new Promise((resolve, reject) => {
+    if (db) return Promise.resolve(db);
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+            dbPromise = null;
+            reject(new Error('مرورگر از IndexedDB پشتیبانی نمی‌کند.'));
+            return;
+        }
+
         const request = indexedDB.open(DB_NAME, DB_VERSION);
-        request.onerror = (event) => reject(event.target.error);
-        request.onsuccess = (event) => { db = event.target.result; resolve(db); };
+        let settled = false;
+
         request.onupgradeneeded = (event) => {
-            const db = event.target.result;
-            if (!db.objectStoreNames.contains('messages')) db.createObjectStore('messages', { keyPath: 'id', autoIncrement: true });
+            const database = event.target.result;
+
+            let store;
+
+            if (!database.objectStoreNames.contains('messages')) {
+                store = database.createObjectStore('messages', {
+                    keyPath: 'id',
+                    autoIncrement: true
+                });
+            } else {
+                store = event.target.transaction.objectStore('messages');
+            }
+
+            if (!store.indexNames.contains('chatId')) {
+                store.createIndex('chatId', 'chatId', {
+                    unique: false
+                });
+            }
+        };
+
+        request.onsuccess = (event) => {
+            const database = event.target.result;
+
+            db = database;
+
+            database.onversionchange = () => {
+                database.close();
+                db = null;
+                dbPromise = null;
+            };
+
+            if (!settled) {
+                settled = true;
+                resolve(database);
+            }
+        };
+
+        request.onerror = () => {
+            if (!settled) {
+                settled = true;
+                dbPromise = null;
+                reject(request.error);
+            }
+        };
+
+        request.onblocked = () => {
+            console.warn('دیتابیس منتظر بسته‌شدن اتصال قبلی است.');
+        };
+    });
+
+    return dbPromise;
+}
+
+// ذخیره پیام
+async function saveMessage(chatId, text, sender) {
+    const database = await initDatabase();
+
+    if (!chatId || typeof text !== 'string' || !sender) {
+        throw new Error('اطلاعات پیام معتبر نیست.');
+    }
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(
+            ['messages'],
+            'readwrite'
+        );
+
+        const store = transaction.objectStore('messages');
+
+        store.add({
+            chatId: String(chatId),
+            text: text,
+            sender: String(sender),
+            timestamp: Date.now()
+        });
+
+        transaction.oncomplete = () => resolve(true);
+
+        transaction.onerror = () => {
+            reject(transaction.error || new Error('خطا در ذخیره پیام'));
+        };
+
+        transaction.onabort = () => {
+            reject(transaction.error || new Error('ذخیره پیام لغو شد'));
         };
     });
 }
 
-function saveMessage(chatId, text, sender) {
-    return new Promise((resolve, reject) => {
-        if (!db) return reject("دیتابیس متصل نیست");
-        const transaction = db.transaction(['messages'], 'readwrite');
-        const store = transaction.objectStore('messages');
-        const request = store.add({ chatId, text, sender, timestamp: Date.now() });
-        request.onsuccess = () => resolve(true);
-        request.onerror = (e) => reject(e.target.error);
-    });
-}
+// دریافت پیام‌های یک گفتگو
+async function getMessages(chatId) {
+    const database = await initDatabase();
 
-function getMessages(chatId) {
     return new Promise((resolve, reject) => {
-        if (!db) return reject("دیتابیس متصل نیست");
-        const transaction = db.transaction(['messages'], 'readonly');
+        const transaction = database.transaction(
+            ['messages'],
+            'readonly'
+        );
+
         const store = transaction.objectStore('messages');
-        const request = store.getAll();
+        const index = store.index('chatId');
+
+        const request = index.getAll(
+            IDBKeyRange.only(String(chatId))
+        );
+
         request.onsuccess = () => {
-            const chatMessages = request.result.filter(m => m.chatId === chatId).sort((a, b) => a.timestamp - b.timestamp);
-            resolve(chatMessages);
+            const messages = request.result || [];
+
+            messages.sort((a, b) => {
+                return a.timestamp - b.timestamp;
+            });
+
+            resolve(messages);
         };
-        request.onerror = (e) => reject(e.target.error);
+
+        request.onerror = () => {
+            reject(request.error || new Error('خطا در دریافت پیام‌ها'));
+        };
     });
 }
-initDatabase();
+
+// رابط عمومی دیتابیس
+const DB = Object.freeze({
+    initDatabase,
+    saveMessage,
+    getMessages
+});
+
+// در دسترس قرار دادن برای script.js
+window.DB = DB;
+
+// راه‌اندازی اولیه
+initDatabase().catch(error => {
+    console.error('خطا در راه‌اندازی NEX Database:', error);
+});
