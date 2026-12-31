@@ -501,6 +501,7 @@ function addChatToList(name, type, memberCount = '') {
     newChat.dataset.chatType = type === 'group' || type === 'channel'
         ? type
         : (type === 'botfather' || type === 'nex' || type === 'bot' ? 'bot' : 'personal');
+    newChat.hidden = activeChatFolder !== 'all' && newChat.dataset.chatType !== activeChatFolder;
 
     newChat.onclick = () => {
         openChat(name, type);
@@ -541,13 +542,17 @@ function addChatToList(name, type, memberCount = '') {
 
     const icon = type === 'group'
         ? 'fa-users'
-        : (type === 'saved'
-            ? 'fa-bookmark'
-            : (type === 'botfather' ? 'fa-robot' : 'fa-user'));
+        : (type === 'channel'
+            ? 'fa-bullhorn'
+            : (type === 'saved'
+                ? 'fa-bookmark'
+                : (type === 'botfather' || type === 'bot' ? 'fa-robot' : 'fa-user')));
 
-    const bg = type === 'group' || type === 'botfather'
+    const bg = type === 'group' || type === 'botfather' || type === 'bot'
         ? 'bg-blue'
-        : (type === 'saved' ? 'bg-green' : 'bg-purple');
+        : (type === 'channel'
+            ? 'bg-orange'
+            : (type === 'saved' ? 'bg-green' : 'bg-purple'));
 
     const avatar = document.createElement('div');
     avatar.className = `chat-avatar ${bg}`;
