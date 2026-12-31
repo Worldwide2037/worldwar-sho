@@ -1479,9 +1479,11 @@ async function finishNexVoiceRecording(sendVoice) {
     if (!currentChat || currentChat === 'تیم NEX') return;
     const chatId = currentChat === 'پیام‌های ذخیره شده' ? 'saved' : currentChat;
     const timestamp = Date.now();
+    const replyTarget = nexReplyTarget ? { ...nexReplyTarget } : null;
     try {
-        await saveChatMessage(chatId, dataUrl, 'me');
-        renderMessage(dataUrl, 'me', chatBox, timestamp);
+        const messageId = await saveChatMessage(chatId, dataUrl, 'me', 'sent', replyTarget);
+        renderMessage(dataUrl, 'me', chatBox, timestamp, 'sent', messageId, null, replyTarget);
+        cancelNexReply();
         updateChatPreview(currentChat, 'me', 'پیام صوتی', timestamp, currentChatType);
         if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
     } catch (error) {
@@ -1672,40 +1674,75 @@ function attachMessageEvents(messageElement) {
         messageElement.appendChild(forwardButton);
     }
 
+    if (!messageElement.querySelector('.message-swipe-reply-indicator')) {
+        const indicator = document.createElement('span');
+        indicator.className = 'message-swipe-reply-indicator';
+        indicator.setAttribute('aria-hidden', 'true');
+        indicator.innerHTML = '<i class="fas fa-reply"></i>';
+        messageElement.appendChild(indicator);
+    }
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let swipeActive = false;
+
     messageElement.addEventListener('touchstart', e => {
+        if (!e.touches.length || e.target.closest('button, a')) return;
+        const touch = e.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        swipeActive = false;
+
         longPressTimer = setTimeout(() => {
-            if (!e.touches.length) return;
-
-            const touch = e.touches[0];
-
-            showContextMenu(
-                touch.clientX,
-                touch.clientY,
-                messageElement
-            );
+            if (!e.touches.length || swipeActive) return;
+            showContextMenu(touch.clientX, touch.clientY, messageElement);
         }, 500);
-    });
+    }, { passive: true });
 
-    messageElement.addEventListener('touchend', () => {
-        clearTimeout(longPressTimer);
-    });
+    messageElement.addEventListener('touchmove', e => {
+        if (!e.touches.length || !touchStartX) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - touchStartX;
+        const dy = touch.clientY - touchStartY;
 
-    messageElement.addEventListener('touchmove', () => {
+        if (Math.abs(dx) > 10 || Math.abs(dy) > 10) clearTimeout(longPressTimer);
+        if (dx < -12 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            swipeActive = true;
+            const distance = Math.min(62, Math.abs(dx));
+            messageElement.style.transition = 'none';
+            messageElement.style.transform = 'translateX(-' + distance + 'px)';
+            messageElement.classList.add('nex-swiping-to-reply');
+        }
+    }, { passive: true });
+
+    messageElement.addEventListener('touchend', e => {
         clearTimeout(longPressTimer);
+        const touch = e.changedTouches[0];
+        const dx = touch ? touch.clientX - touchStartX : 0;
+        const dy = touch ? touch.clientY - touchStartY : 0;
+        const shouldReply = swipeActive && dx <= -55 && Math.abs(dx) > Math.abs(dy);
+        messageElement.style.transition = '';
+        messageElement.style.transform = '';
+        messageElement.classList.remove('nex-swiping-to-reply');
+        touchStartX = 0;
+        touchStartY = 0;
+        swipeActive = false;
+        if (shouldReply) startNexReply(messageElement);
     });
 
     messageElement.addEventListener('touchcancel', () => {
         clearTimeout(longPressTimer);
+        messageElement.style.transition = '';
+        messageElement.style.transform = '';
+        messageElement.classList.remove('nex-swiping-to-reply');
+        touchStartX = 0;
+        touchStartY = 0;
+        swipeActive = false;
     });
 
     messageElement.addEventListener('contextmenu', e => {
         e.preventDefault();
-
-        showContextMenu(
-            e.clientX,
-            e.clientY,
-            messageElement
-        );
+        showContextMenu(e.clientX, e.clientY, messageElement);
     });
 }
 
