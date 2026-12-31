@@ -142,11 +142,36 @@ async function getMessages(chatId) {
     });
 }
 
+// پاک‌کردن پیام‌های یک گفتگو
+async function clearMessages(chatId) {
+    const database = await initDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(['messages'], 'readwrite');
+        const store = transaction.objectStore('messages');
+        const index = store.index('chatId');
+        const request = index.openCursor(IDBKeyRange.only(String(chatId)));
+
+        request.onsuccess = () => {
+            const cursor = request.result;
+            if (cursor) {
+                cursor.delete();
+                cursor.continue();
+            }
+        };
+
+        transaction.oncomplete = () => resolve(true);
+        transaction.onerror = () => reject(transaction.error || new Error('خطا در پاک‌کردن تاریخچه'));
+        transaction.onabort = () => reject(transaction.error || new Error('پاک‌کردن تاریخچه لغو شد'));
+    });
+}
+
 // رابط عمومی دیتابیس
 const DB = Object.freeze({
     initDatabase,
     saveMessage,
-    getMessages
+    getMessages,
+    clearMessages
 });
 
 // در دسترس قرار دادن برای script.js
