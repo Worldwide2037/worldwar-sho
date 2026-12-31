@@ -361,3 +361,21 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     .botfather-keyboard { gap: 6px; padding: 7px; }
     .botfather-keyboard-button { font-size: 12px; gap: 6px; }
 }
+
+
+/* --- دکمه باز و بسته‌کردن کیبورد ربات کنار ایموجی --- */
+.botfather-keyboard-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-width: 34px;
+    color: var(--accent-color);
+    font-size: 20px;
+    border-radius: 10px;
+    transition: background 0.18s ease, transform 0.18s ease;
+}
+.botfather-keyboard-toggle:active {
+    background: rgba(0, 120, 255, 0.14);
+    transform: scale(0.92);
+}
