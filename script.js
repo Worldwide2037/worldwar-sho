@@ -651,7 +651,7 @@ async function openChat(name, type) {
             avatarDiv.innerHTML =
                 '<i class="fas fa-user"></i>';
 
-            subtitle.textContent = 'آنلاین';
+            subtitle.textContent = type === 'nex' ? '@NEX' : 'آنلاین';
         }
     }
 
@@ -840,6 +840,93 @@ async function sendMessage() {
     sendBtn.style.display = 'none';
     micBtn.style.display = 'flex';
 }
+
+
+// --- لینک‌کردن سراسری نام‌های کاربری ---
+function openUsernameChat(username) {
+    const normalized = String(username || '').replace(/^@/, '').toLowerCase();
+    if (!normalized) return;
+
+    if (normalized === 'botfather') {
+        openChat('BOTFATHER', 'botfather');
+        return;
+    }
+    if (normalized === 'nex') {
+        openChat('تیم NEX', 'nex');
+        return;
+    }
+
+    // نام‌های کاربری دیگر فعلاً به‌صورت گفتگوی محلی باز می‌شوند.
+    addChatToList(username, 'normal');
+    openChat(username, 'normal');
+}
+
+function linkifyUsernameText(root) {
+    if (!root) return;
+    const candidates = [];
+    if (root.nodeType === Node.TEXT_NODE) {
+        candidates.push(root);
+    } else if (root.nodeType === Node.ELEMENT_NODE) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        while (walker.nextNode()) candidates.push(walker.currentNode);
+    }
+
+    candidates.forEach(node => {
+        const parent = node.parentElement;
+        if (!parent || parent.closest('a, button, input, textarea, select, script, style, .message-time, .message-status, [contenteditable="true"]')) return;
+        const value = node.nodeValue || '';
+        const pattern = /(^|[^A-Za-z0-9_])(@[A-Za-z][A-Za-z0-9_]{1,31})/g;
+        let match;
+        let lastIndex = 0;
+        const fragment = document.createDocumentFragment();
+        let found = false;
+
+        while ((match = pattern.exec(value)) !== null) {
+            found = true;
+            const usernameStart = match.index + match[1].length;
+            fragment.appendChild(document.createTextNode(value.slice(lastIndex, usernameStart)));
+            const link = document.createElement('a');
+            link.className = 'nex-username-link';
+            link.href = '#';
+            link.dataset.username = match[2];
+            link.textContent = match[2];
+            link.setAttribute('aria-label', 'باز کردن گفتگوی ' + match[2]);
+            fragment.appendChild(link);
+            lastIndex = usernameStart + match[2].length;
+        }
+
+        if (found) {
+            fragment.appendChild(document.createTextNode(value.slice(lastIndex)));
+            node.parentNode.replaceChild(fragment, node);
+        }
+    });
+}
+
+// متن‌های فعلی و متن‌هایی که بعداً به صفحه اضافه می‌شوند بررسی می‌شوند.
+function initializeUsernameLinks() {
+    linkifyUsernameText(document.body);
+    if (window.nexUsernameObserver) window.nexUsernameObserver.disconnect();
+    window.nexUsernameObserver = new MutationObserver(records => {
+        records.forEach(record => {
+            record.addedNodes.forEach(node => linkifyUsernameText(node));
+        });
+    });
+    window.nexUsernameObserver.observe(document.body, { childList: true, subtree: true });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeUsernameLinks, { once: true });
+} else {
+    initializeUsernameLinks();
+}
+
+document.addEventListener('click', event => {
+    const link = event.target.closest('.nex-username-link');
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openUsernameChat(link.dataset.username);
+});
 
 
 function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null) {
