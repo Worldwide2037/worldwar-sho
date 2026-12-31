@@ -23,7 +23,7 @@
             <!-- تب چت‌ها -->
             <div class="tab-pane active" id="tab-chats">
                 <div class="search-container">
-                    <input type="text" class="search-input" placeholder="جستجوی گفتگوها">
+                    <input type="text" class="search-input" placeholder="جستجوی گفتگوها" readonly onclick="openChatSearch()" aria-label="باز کردن جستجوی گفتگوها">
                 </div>
                 <div class="chat-list" id="mainChatList">
                     <div class="chat-item" onclick="openChat('تیم NEX', 'nex')">
@@ -91,6 +91,19 @@
                     <div class="service-item"><i class="fas fa-exchange-alt"></i><span>کارت به کارت</span></div>
                     <div class="service-item"><i class="fas fa-plane-departure"></i><span>عوارض خروج</span></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- صفحه مستقل جستجوی گفتگوها -->
+        <div class="chat-search-screen" id="chatSearchScreen" aria-hidden="true">
+            <div class="chat-search-header">
+                <button class="chat-search-close" type="button" onclick="closeChatSearch()" aria-label="بستن جستجو">
+                    <i class="fas fa-times"></i>
+                </button>
+                <input type="search" id="chatSearchInput" class="chat-search-input" placeholder="نام گفتگو را جستجو کنید..." autocomplete="off">
+            </div>
+            <div class="chat-search-results" id="chatSearchResults">
+                <div class="chat-search-hint">برای جستجو، نام گفتگو را وارد کنید.</div>
             </div>
         </div>
 
