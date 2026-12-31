@@ -512,3 +512,60 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     transform: translateY(-0.3px);
 }
 .chat-title-row .chat-bot-type-badge { margin-inline-start: 1px; }
+
+
+/* --- تب AI و آیکون منوی پایین --- */
+.nav-item-ai .nav-icon-box i {
+    background: linear-gradient(145deg, #75d5ff 0%, #278cff 55%, #716bff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 5px rgba(45, 155, 255, 0.28));
+}
+.nav-item-ai.active .nav-icon-box i {
+    -webkit-text-fill-color: #ffffff;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.25));
+}
+.ai-tab-pane {
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+.ai-welcome-card {
+    width: min(100%, 340px);
+    padding: 30px 22px;
+    border: 1px solid rgba(65, 159, 255, 0.2);
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(24, 53, 82, 0.72), rgba(19, 30, 47, 0.88));
+    box-shadow: 0 16px 45px rgba(0, 0, 0, 0.18);
+    text-align: center;
+}
+.ai-welcome-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 21px;
+    color: #8bd8ff;
+    background: linear-gradient(145deg, rgba(36, 145, 255, 0.2), rgba(91, 91, 255, 0.13));
+    border: 1px solid rgba(112, 190, 255, 0.28);
+    box-shadow: 0 8px 28px rgba(28, 133, 255, 0.12);
+    font-size: 30px;
+}
+.ai-welcome-card h3 {
+    color: #72caff;
+    font-size: 22px;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+}
+.ai-welcome-card p {
+    color: var(--text-color);
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+.ai-welcome-card span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
