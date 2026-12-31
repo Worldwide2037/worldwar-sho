@@ -345,10 +345,10 @@ async function clearChatHistory(chatId) {
 }
 
 
-async function saveChatMessage(chatId, text, sender, status = 'sent') {
-    if (window.DB && typeof window.DB.saveMessage === 'function') return await window.DB.saveMessage(chatId, text, sender, status);
+async function saveChatMessage(chatId, text, sender, status = 'sent', replyTo = null) {
+    if (window.DB && typeof window.DB.saveMessage === 'function') return await window.DB.saveMessage(chatId, text, sender, status, replyTo);
     if (typeof window.initDatabase === 'function') await window.initDatabase();
-    if (typeof window.saveMessage === 'function') return await window.saveMessage(chatId, text, sender, status);
+    if (typeof window.saveMessage === 'function') return await window.saveMessage(chatId, text, sender, status, replyTo);
     throw new Error('تابع ذخیره پیام در دیتابیس پیدا نشد.');
 }
 
@@ -637,6 +637,71 @@ const chatInputArea = document.getElementById('chatInputArea');
 let currentChatType = 'normal';
 let openChatRequestId = 0;
 let nexEditingMessage = null;
+let nexReplyTarget = null;
+
+function ensureNexReplyPanel() {
+    let panel = document.getElementById('nexReplyPanel');
+    if (panel) return panel;
+    const inputContainer = document.getElementById('chatInputContainer');
+    if (!inputContainer || !chatInputArea) return null;
+    panel = document.createElement('div');
+    panel.id = 'nexReplyPanel';
+    panel.className = 'nex-reply-panel';
+    panel.hidden = true;
+    const accent = document.createElement('span');
+    accent.className = 'nex-reply-accent';
+    const content = document.createElement('div');
+    content.className = 'nex-reply-content';
+    const heading = document.createElement('strong');
+    heading.className = 'nex-reply-heading';
+    heading.id = 'nexReplyHeading';
+    heading.textContent = 'در حال پاسخ به پیام';
+    const preview = document.createElement('span');
+    preview.className = 'nex-reply-preview';
+    preview.id = 'nexReplyPreview';
+    content.append(heading, preview);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'nex-reply-close';
+    close.setAttribute('aria-label', 'لغو پاسخ');
+    close.innerHTML = '<i class="fas fa-times"></i>';
+    close.addEventListener('click', cancelNexReply);
+    panel.append(accent, content, close);
+    chatInputArea.insertBefore(panel, inputContainer);
+    return panel;
+}
+
+function startNexReply(messageElement) {
+    if (!messageElement || currentChatType === 'nex') return;
+    const original = messageElement._nexForwardText;
+    if (typeof original !== 'string') return;
+    const isAudio = original.startsWith('data:audio/');
+    const sender = messageElement._nexForwardSender || 'کاربر';
+    nexReplyTarget = { id: Number(messageElement.dataset.messageId) || null, sender, text: isAudio ? 'پیام صوتی' : original.slice(0, 500), isAudio };
+    const panel = ensureNexReplyPanel();
+    if (!panel) return;
+    const heading = document.getElementById('nexReplyHeading');
+    const preview = document.getElementById('nexReplyPreview');
+    if (heading) heading.textContent = 'پاسخ به ' + (sender === 'me' ? 'پیام خودت' : sender);
+    if (preview) preview.textContent = nexReplyTarget.text;
+    panel.hidden = false;
+    messageInput.focus();
+}
+
+function cancelNexReply() {
+    nexReplyTarget = null;
+    const panel = document.getElementById('nexReplyPanel');
+    if (panel) panel.hidden = true;
+}
+
+function jumpToNexRepliedMessage(messageId) {
+    if (!messageId) return;
+    const target = [...(chatBox?.querySelectorAll('.message') || [])].find(item => String(item.dataset.messageId || '') === String(messageId));
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    target.classList.add('nex-reply-highlight');
+    setTimeout(() => target.classList.remove('nex-reply-highlight'), 1100);
+}
 
 function ensureNexEditPanel() {
     let panel = document.getElementById('nexEditPanel');
@@ -754,6 +819,7 @@ async function saveNexMessageEdit(updatedText) {
 
 async function openChat(name, type) {
     cancelNexMessageEdit();
+    cancelNexReply();
     currentChatType = type;
 
     const inputContainer = document.getElementById('chatInputContainer');
@@ -883,7 +949,7 @@ async function openChat(name, type) {
                 msgs.forEach(message => {
                     const renderedMessage = renderMessage(
                         message.text, message.sender, chatBox, message.timestamp,
-                        message.status || 'sent', message.id, message.editedAt
+                        message.status || 'sent', message.id, message.editedAt, message.replyTo
                     );
                     if (message.sender === 'me' && type === 'botfather' && message.status !== 'read') {
                         scheduleBotFatherRead(message.id, renderedMessage);
@@ -960,6 +1026,8 @@ async function sendMessage() {
         return;
     }
 
+    const replyTarget = nexReplyTarget ? { ...nexReplyTarget } : null;
+
     if (currentChatType === 'botfather') {
         messageInput.value = '';
         sendBtn.style.display = 'none';
@@ -967,8 +1035,9 @@ async function sendMessage() {
         if (text === '/start') { sendBotFatherStart(); return; }
         const timestamp = Date.now();
         try {
-            const messageId = await saveChatMessage('botfather', text, 'me', 'read');
-            const element = renderMessage(text, 'me', chatBox, timestamp, 'read', messageId);
+            const messageId = await saveChatMessage('botfather', text, 'me', 'read', replyTarget);
+            const element = renderMessage(text, 'me', chatBox, timestamp, 'read', messageId, null, replyTarget);
+            cancelNexReply();
             updateChatPreview('BOTFATHER', 'me', text, timestamp, 'botfather');
             chatBox.scrollTop = chatBox.scrollHeight;
         } catch (error) {
@@ -987,7 +1056,7 @@ async function sendMessage() {
 
     let savedMessageId;
     try {
-        savedMessageId = await saveChatMessage(chatId, text, 'me');
+        savedMessageId = await saveChatMessage(chatId, text, 'me', 'sent', replyTarget);
 
     } catch (error) {
         console.error('خطا در ذخیره پیام:', error);
@@ -997,7 +1066,8 @@ async function sendMessage() {
         return;
     }
 
-    renderMessage(text, 'me', chatBox, timestamp, 'sent', savedMessageId);
+    renderMessage(text, 'me', chatBox, timestamp, 'sent', savedMessageId, null, replyTarget);
+    cancelNexReply();
 
     // به‌روزرسانی پیش‌نمایش آخرین پیام
     updateChatPreview(
@@ -1104,7 +1174,7 @@ document.addEventListener('click', event => {
 });
 
 
-function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null) {
+function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null, replyTo = null) {
     const msg = document.createElement('div');
     msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
     let messageText;
@@ -1142,9 +1212,26 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
         meta.appendChild(receipt);
         msg.dataset.messageId = messageId || '';
     }
+    if (replyTo && typeof replyTo === 'object') {
+        const quote = document.createElement('button');
+        quote.type = 'button';
+        quote.className = 'message-reply-quote';
+        quote.setAttribute('aria-label', 'رفتن به پیام پاسخ‌داده‌شده');
+        const quoteSender = document.createElement('strong');
+        quoteSender.textContent = replyTo.sender === 'me' ? 'شما' : String(replyTo.sender || 'پیام');
+        const quoteText = document.createElement('span');
+        quoteText.textContent = replyTo.isAudio ? 'پیام صوتی' : String(replyTo.text || 'پیام');
+        quote.append(quoteSender, quoteText);
+        quote.addEventListener('click', event => {
+            event.stopPropagation();
+            jumpToNexRepliedMessage(replyTo.id);
+        });
+        msg.appendChild(quote);
+    }
     msg.appendChild(messageText);
     msg.appendChild(meta);
     msg.dataset.messageId = messageId || '';
+    msg._nexReplyTo = replyTo;
     msg._nexForwardText = text;
     msg._nexForwardSender = sender;
     attachMessageEvents(msg);
@@ -1776,6 +1863,9 @@ function handleMsgAction(action) {
     } else if (action === 'edit' && currentSelectedMessage) {
         startNexMessageEdit(currentSelectedMessage);
 
+    } else if (action === 'reply' && currentSelectedMessage) {
+        startNexReply(currentSelectedMessage);
+
     } else if (action === 'copy' && currentSelectedMessage) {
         const messageText = currentSelectedMessage.querySelector('.message-text');
         const textToCopy = messageText
@@ -1786,7 +1876,7 @@ function handleMsgAction(action) {
             navigator.clipboard.writeText(textToCopy);
         }
 
-    } else if (action !== 'edit') {
+    } else if (action !== 'edit' && action !== 'reply') {
         alert(`اکشن ${action} انتخاب شد.`);
     }
 
