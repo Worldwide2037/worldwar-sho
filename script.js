@@ -1185,7 +1185,11 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     msg._nexReplyTo = replyTo;
     msg._nexForwardText = text;
     msg._nexForwardSender = sender;
-    attachMessageEvents(msg);
+    if (typeof window.attachMessageEvents === 'function') {
+        window.attachMessageEvents(msg);
+    } else {
+        console.error('NEX: message-actions.js بارگذاری نشده یا attachMessageEvents در دسترس نیست.');
+    }
     container.appendChild(msg);
     if (currentChatType === 'channel') window.NEXChannelManager?.renderPostExtras(msg, document.getElementById('chatRoomTitle')?.textContent || '', messageId);
     return msg;
@@ -1330,7 +1334,11 @@ function renderBotFatherCommand(message) {
     command.addEventListener('click', event => {
         if (!event.target.closest('.message-forward-button')) sendBotFatherStart();
     });
-    attachMessageEvents(command);
+    if (typeof window.attachMessageEvents === 'function') {
+        window.attachMessageEvents(command);
+    } else {
+        console.error('NEX: message-actions.js بارگذاری نشده یا attachMessageEvents در دسترس نیست.');
+    }
     chatBox.appendChild(command);
     return command;
 }
