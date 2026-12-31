@@ -22,7 +22,7 @@ function showContextMenu(x, y, element) {
     const media = element.querySelector('video, img, audio');
     const hasMedia = !!(media && (media.currentSrc || media.src || media.getAttribute('src') || media.poster));
     setVisible('nexCopyMessageIdItem', false);
-    setVisible('nexChannelPollAction', false);
+    setVisible('nexChannelPollAction', isChannel);
     setVisible('nexChannelCommentsAction', isChannel);
     setVisible('nexMessageReplyAction', !isChannel);
     setVisible('nexMessagePinAction', isChannel);
@@ -229,6 +229,7 @@ function attachMessageEvents(messageElement) {
     let touchStartX = 0;
     let touchStartY = 0;
     let swipeActive = false;
+    let touchActive = false;
 
     messageElement.addEventListener('touchstart', e => {
         if (!e.touches.length || e.target.closest('button, a')) return;
@@ -236,10 +237,11 @@ function attachMessageEvents(messageElement) {
         touchStartX = touch.clientX;
         touchStartY = touch.clientY;
         swipeActive = false;
+        touchActive = true;
 
         longPressTimer = setTimeout(() => {
-            if (!e.touches.length || swipeActive) return;
-            showContextMenu(touch.clientX, touch.clientY, messageElement);
+            if (!touchActive || swipeActive) return;
+            showContextMenu(touchStartX, touchStartY, messageElement);
         }, 500);
     }, { passive: true });
 
@@ -271,6 +273,7 @@ function attachMessageEvents(messageElement) {
         touchStartX = 0;
         touchStartY = 0;
         swipeActive = false;
+        touchActive = false;
         if (shouldReply) startNexReply(messageElement);
     });
 
@@ -282,6 +285,7 @@ function attachMessageEvents(messageElement) {
         touchStartX = 0;
         touchStartY = 0;
         swipeActive = false;
+        touchActive = false;
     });
 
     messageElement.addEventListener('contextmenu', e => {
