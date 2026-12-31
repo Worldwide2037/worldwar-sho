@@ -63,6 +63,17 @@
  function renderTab(tab){$('nexChatProfileTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('nexChatProfileTabContent').textContent=({media:'رسانه‌ای در این گفتگو ثبت نشده است.',files:'فایلی در این گفتگو ثبت نشده است.',links:'پیوندی در این گفتگو ثبت نشده است.'})[tab]||'محتوایی ثبت نشده است.';}
  const originalOpen=window.openCurrentChatProfile;
  window.openCurrentChatProfile=function(){const title=$('chatRoomTitle'),type=(typeof currentChatType!=='undefined'?currentChatType:'');if(type==='group'||type==='channel'){activeName=title?.textContent.trim()||'';activeType=type;if(Object.keys(readCurrent()).length)showPage();else if(originalOpen)originalOpen();return;}if(originalOpen)return originalOpen.apply(this,arguments);};
+ const originalChatOpen=window.openChat;
+ if(typeof originalChatOpen==='function'){
+  window.openChat=async function(name,type){
+   const result=await originalChatOpen.apply(this,arguments);
+   if(type==='group'){
+    const data=parseStore('nexGroups')[name]||{},avatar=$('chatHeaderAvatar');
+    if(avatar){avatar.style.backgroundImage=data.photo?'url("'+data.photo+'")':'';avatar.style.backgroundSize='cover';avatar.style.backgroundPosition='center';if(!data.photo)avatar.innerHTML='<i class="fas fa-users"></i>';}
+   }
+   return result;
+  };
+ }
  document.addEventListener('DOMContentLoaded',()=>{
   $('nexChatProfileBack')?.addEventListener('click',closePage);
   $('nexChatProfileMore')?.addEventListener('click',()=>{$('nexChatProfileMenu').hidden=!$('nexChatProfileMenu').hidden;});
