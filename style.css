@@ -1063,3 +1063,7 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .nex-reaction-picker-grid button{min-width:0;aspect-ratio:1;border:0;border-radius:10px;background:transparent;font-size:25px}
 .nex-reaction-picker-grid button:active{background:rgba(50,140,255,.2)}
 @keyframes nexReactionPop{from{opacity:0;transform:translateY(5px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+
+/* NEX group service messages */
+.nex-system-message{width:fit-content;max-width:min(88%,420px);margin:12px auto;padding:7px 13px;border:1px solid rgba(125,170,215,.13);border-radius:13px;background:rgba(95,130,170,.10);color:var(--text-secondary,#9aabc0);font-size:11px;line-height:1.7;text-align:center;overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(0,0,0,.08)}
