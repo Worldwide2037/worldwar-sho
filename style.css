@@ -486,3 +486,21 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .emoji-grid span:active {
     background: var(--bg-color);
 }
+
+
+/* نشان سیستمی نوع حساب ربات */
+.chat-bot-type-badge {
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(88, 171, 255, 0.38);
+    border-radius: 50%;
+    background: rgba(42, 145, 235, 0.13);
+    color: #65baff;
+    font-size: 9px;
+    line-height: 1;
+}
+.chat-title-row .chat-bot-type-badge { margin-inline-start: 1px; }
