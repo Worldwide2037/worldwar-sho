@@ -6,7 +6,7 @@
     <title>NEX</title>
     <meta name="color-scheme" content="dark light">
     
-    <link rel="stylesheet" href="style.css?v=20261231-28">
+    <link rel="stylesheet" href="style.css?v=20261231-27">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/jpeg" href="./icon.png.jpg" sizes="750x806">
@@ -86,11 +86,17 @@
             <!-- تب پروفایل -->
             <div class="tab-pane" id="tab-profile">
                 <div class="profile-header">
-                    <div class="profile-avatar"><i class="fas fa-user"></i></div>
-                    <h3 class="profile-name">کاربر نکس</h3>
+                    <button type="button" class="profile-avatar profile-avatar-button" onclick="openProfileEditor()" aria-label="ویرایش عکس پروفایل">
+                        <i class="fas fa-user"></i>
+                        <span class="profile-avatar-edit"><i class="fas fa-camera"></i></span>
+                    </button>
+                    <h3 class="profile-name" id="profileDisplayName">کاربر نکس</h3>
+                    <div class="profile-username" id="profileDisplayUsername">@username</div>
+                    <p class="profile-bio" id="profileDisplayBio">هنوز توضیحی ثبت نشده است.</p>
+                    <button type="button" class="profile-edit-button" onclick="openProfileEditor()"><i class="fas fa-pen"></i> ویرایش پروفایل</button>
                 </div>
                 <div class="settings-list">
-                    <div class="setting-item"><div class="setting-icon"><i class="far fa-user"></i></div><span>حساب کاربری</span></div>
+                    <div class="setting-item" onclick="openProfileEditor()"><div class="setting-icon"><i class="far fa-user"></i></div><span>نام و نام کاربری</span></div>
                     <div class="setting-item" onclick="openChat('پیام‌های ذخیره شده', 'saved')"><div class="setting-icon"><i class="fas fa-bookmark"></i></div><span>پیام‌های ذخیره شده</span></div>
                     <div class="setting-item"><div class="setting-icon"><i class="fas fa-cog"></i></div><span>تنظیمات</span></div>
                     <div class="setting-item" onclick="toggleTheme()"><div class="setting-icon"><i class="fas fa-moon"></i></div><span>تغییر تم (روشن/تاریک)</span></div>
@@ -187,6 +193,34 @@
             </div>
         </div>
 
+        <!-- پنجره ویرایش پروفایل -->
+        <div class="profile-editor-overlay" id="profileEditor" aria-hidden="true">
+            <div class="profile-editor-card" role="dialog" aria-modal="true" aria-labelledby="profileEditorTitle">
+                <div class="profile-editor-heading">
+                    <h3 id="profileEditorTitle">ویرایش پروفایل</h3>
+                    <button type="button" onclick="closeProfileEditor()" aria-label="بستن"><i class="fas fa-times"></i></button>
+                </div>
+                <label class="profile-field">نام نمایشی
+                    <input id="profileNameInput" type="text" maxlength="40" placeholder="نامی که دیگران می‌بینند">
+                </label>
+                <label class="profile-field">نام کاربری
+                    <div class="profile-username-input"><span>@</span><input id="profileUsernameInput" type="text" maxlength="24" placeholder="username" dir="ltr" autocomplete="off"></div>
+                    <small>فقط حروف انگلیسی، عدد و زیرخط؛ حداقل ۵ کاراکتر.</small>
+                </label>
+                <label class="profile-field">درباره من
+                    <textarea id="profileBioInput" rows="3" maxlength="120" placeholder="چند کلمه درباره خودت..."></textarea>
+                </label>
+                <label class="profile-field">عکس پروفایل
+                    <input id="profilePhotoInput" type="file" accept="image/*">
+                </label>
+                <div class="profile-editor-actions">
+                    <button type="button" class="profile-cancel-button" onclick="closeProfileEditor()">انصراف</button>
+                    <button type="button" class="profile-save-button" onclick="saveProfile()">ذخیره تغییرات</button>
+                </div>
+                <p class="profile-local-note">اطلاعات فعلاً فقط روی همین دستگاه ذخیره می‌شود.</p>
+            </div>
+        </div>
+
         <!-- منوی لمس طولانی روی پیام‌ها (Context Menu) -->
         <div class="context-menu" id="messageContextMenu">
             <div class="context-item" onclick="handleMsgAction('reply')"><i class="fas fa-reply"></i> پاسخ</div>
@@ -211,6 +245,6 @@
 
     <script src="database.js?v=20261231-19"></script>
     <script src="emoji.js?v=20261231-17"></script>
-    <script src="script.js?v=20261231-24"></script>
+    <script src="script.js?v=20261231-25"></script>
 </body>
   </html>
