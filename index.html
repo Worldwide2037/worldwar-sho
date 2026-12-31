@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">
     <link rel="stylesheet" href="channel-create.css?v=20261231-2">
     <link rel="stylesheet" href="group-create.css?v=20261231-1">
-    <link rel="stylesheet" href="channel-edit.css?v=20261231-3">
+    <link rel="stylesheet" href="channel-edit.css?v=20261231-4">
     <link rel="stylesheet" href="chat-profile.css?v=20261231-3">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
@@ -408,6 +408,22 @@
                     <button type="button" class="nex-channel-edit-type selected" id="nexChannelEditPublic"><span class="nex-channel-edit-type-icon"><i class="fas fa-globe"></i></span><span><strong>عمومی</strong><small>با شناسه عمومی قابل پیدا کردن است.</small></span><i class="fas fa-check-circle"></i></button>
                     <button type="button" class="nex-channel-edit-type" id="nexChannelEditPrivate"><span class="nex-channel-edit-type-icon"><i class="fas fa-lock"></i></span><span><strong>خصوصی</strong><small>دسترسی از طریق دعوت انجام می‌شود.</small></span><i class="fas fa-circle"></i></button>
                     <label class="nex-channel-edit-field nex-channel-edit-username" id="nexChannelEditUsernameWrap"><span>شناسه عمومی</span><div><b>@</b><input id="nexChannelEditUsername" type="text" maxlength="32" dir="ltr" autocomplete="off"></div><small id="nexChannelEditStatus"></small></label>
+                    <section class="nex-channel-reactions-settings" aria-labelledby="nexChannelReactionsTitle">
+                        <div class="nex-channel-edit-section-title" id="nexChannelReactionsTitle">واکنش‌های کانال</div>
+                        <label class="nex-channel-reaction-toggle"><input type="checkbox" id="nexChannelReactionsEnabled"><span><strong>فعال‌کردن واکنش‌ها</strong><small>با خاموش‌کردن این گزینه، هیچ واکنشی زیر پست‌ها نمایش داده نمی‌شود.</small></span></label>
+                        <div id="nexChannelReactionOptions" class="nex-channel-reaction-options">
+                            <div class="nex-channel-reaction-mode">
+                                <label><input type="radio" name="nexChannelReactionMode" value="all" checked> همه واکنش‌های پایه</label>
+                                <label><input type="radio" name="nexChannelReactionMode" value="some"> فقط واکنش‌های انتخابی</label>
+                            </div>
+                            <div class="nex-channel-reaction-grid" id="nexChannelReactionGrid"></div>
+                            <label class="nex-channel-reaction-limit">حداکثر تعداد نوع واکنش
+                                <select id="nexChannelReactionLimit"><option value="1">۱</option><option value="2">۲</option><option value="3">۳</option><option value="4">۴</option><option value="5">۵</option><option value="6">۶</option><option value="7">۷</option><option value="8">۸</option><option value="9">۹</option><option value="10">۱۰</option><option value="11">۱۱</option></select>
+                            </label>
+                            <label class="nex-channel-reaction-toggle"><input type="checkbox" id="nexChannelPaidReactionsEnabled"><span><strong>واکنش پولی</strong><small>این گزینه فعلاً فقط تنظیم ذخیره‌شده است؛ پرداخت واقعی در NEX فعال نیست.</small></span></label>
+                        </div>
+                        <p class="nex-channel-reaction-note">تنظیمات و واکنش‌ها در این نسخه فقط روی همین دستگاه ذخیره می‌شوند.</p>
+                    </section>
                     <p class="nex-channel-edit-note">تغییرات در این نسخه آزمایشی فقط روی همین دستگاه ذخیره می‌شود.</p>
                 </main>
                 <footer class="nex-channel-edit-footer">
@@ -422,7 +438,7 @@
             <div class="context-item" onclick="handleMsgAction('pin')"><i class="fas fa-thumbtack"></i> سنجاق کردن</div>
             <div class="context-item" onclick="handleMsgAction('copy')"><i class="fas fa-copy"></i> کپی کردن متن</div>
             <div class="context-item" onclick="handleMsgAction('forward')"><i class="fas fa-share"></i> بازارسال</div>
-            <div class="context-item" onclick="handleMsgAction('copy-id')"><i class="fas fa-hashtag"></i> کپی کردن شناسه پیام</div>
+            <div class="context-item" id="nexCopyMessageIdItem" hidden onclick="handleMsgAction('copy-id')"><i class="fas fa-hashtag"></i> کپی کردن شناسه پیام</div>
             <div class="context-item" onclick="handleMsgAction('edit')"><i class="fas fa-pen"></i> ویرایش</div>
             <div class="context-item" style="color: #ff3b30;" onclick="handleMsgAction('delete')"><i class="fas fa-trash"></i> حذف پیام</div>
         </div>
@@ -447,7 +463,7 @@
     <script src="script.js?v=20261231-37"></script>
     <script src="group-create.js?v=20261231-3"></script>
     <script src="channel-create.js?v=20261231-2"></script>
-    <script src="channel-edit.js?v=20261231-6"></script>
+    <script src="channel-edit.js?v=20261231-7"></script>
     <script src="chat-profile.js?v=20261231-5"></script>
 </body>
   </html>
