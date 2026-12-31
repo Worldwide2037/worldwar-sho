@@ -63,6 +63,7 @@
         try { localStorage.setItem('nexChannels', JSON.stringify(channels)); }
         catch (_) { alert('ذخیره تغییرات انجام نشد؛ فضای ذخیره‌سازی کافی نیست.'); return; }
         currentKey = name;
+        window.refreshNexChatProfileAfterEdit?.(name);
         const title = $('chatRoomTitle');
         if (title) title.textContent = name;
         const subtitle = $('chatRoomSubtitle');
