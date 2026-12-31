@@ -1250,3 +1250,9 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .nex-channel-comments-button:active{
     background:rgba(110,150,220,.16);
 }
+
+.nex-channel-post-extras{
+    width:min(80%,480px);
+    max-width:80%;
+    align-self:flex-start;
+}
