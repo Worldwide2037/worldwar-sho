@@ -853,6 +853,10 @@ async function openChat(name, type) {
 
             } else {
                 msgs.forEach(message => {
+                    if (message.sender === 'system' && type === 'group') {
+                        renderNexSystemMessage(message.text, chatBox, message.timestamp);
+                        return;
+                    }
                     const renderedMessage = renderMessage(
                         message.text, message.sender, chatBox, message.timestamp,
                         message.status || 'sent', message.id, message.editedAt, message.replyTo
@@ -1079,6 +1083,17 @@ document.addEventListener('click', event => {
     openUsernameChat(link.dataset.username);
 });
 
+
+function renderNexSystemMessage(text, container = chatBox, timestamp = Date.now()) {
+    if (!container) return null;
+    const item = document.createElement('div');
+    item.className = 'nex-system-message';
+    item.textContent = String(text || '');
+    item.dataset.systemTimestamp = String(timestamp);
+    container.appendChild(item);
+    return item;
+}
+window.renderNexSystemMessage = renderNexSystemMessage;
 
 function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null, replyTo = null) {
     const msg = document.createElement('div');
