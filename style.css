@@ -128,6 +128,28 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .msg-received { background-color: var(--card-bg); align-self: flex-start; color: var(--text-color); border-bottom-right-radius: 4px; }
 .msg-sent { background: linear-gradient(135deg, var(--accent-color), #005bb5); align-self: flex-end; color: #fff; border-bottom-left-radius: 4px; }
 
+.message-text {
+    display: block;
+    white-space: pre-wrap;
+}
+.message-time {
+    display: block;
+    margin-top: 4px;
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: end;
+    direction: ltr;
+    opacity: 0.68;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+}
+.msg-sent .message-time {
+    color: rgba(255, 255, 255, 0.82);
+}
+.msg-received .message-time {
+    color: var(--text-secondary);
+}
+
 .chat-input-area { padding: 10px 15px; background-color: transparent; padding-bottom: max(15px, env(safe-area-inset-bottom)); z-index: 30; }
  .botfather-first-start {
     width: 112px;
