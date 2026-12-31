@@ -45,6 +45,70 @@
 
     }
 
+    function readPins() {
+        try { return JSON.parse(localStorage.getItem('nexChannelPins') || '{}'); }
+        catch (_) { return {}; }
+    }
+
+    function pinMessage(channelName, message) {
+        if (!channelName || !message?.id) return false;
+        const pins = readPins();
+        pins[channelName] = {
+            id: String(message.id),
+            text: String(message.text || '').slice(0, 500),
+            sender: String(message.sender || 'کاربر'),
+            timestamp: Number(message.timestamp) || Date.now()
+        };
+        try { localStorage.setItem('nexChannelPins', JSON.stringify(pins)); return true; }
+        catch (error) { console.warn('ذخیره پیام سنجاق‌شده انجام نشد:', error); return false; }
+    }
+
+    function unpinMessage(channelName) {
+        const pins = readPins();
+        if (!pins[channelName]) return false;
+        delete pins[channelName];
+        try { localStorage.setItem('nexChannelPins', JSON.stringify(pins)); return true; }
+        catch (error) { console.warn('لغو سنجاق پیام انجام نشد:', error); return false; }
+    }
+
+    function renderPinnedBanner(channelName, messages) {
+        const old = document.getElementById('nexChannelPinnedBanner');
+        old?.remove();
+        const pinned = readPins()[channelName];
+        if (!pinned) return;
+        const message = (Array.isArray(messages) ? messages : []).find(item => String(item?.id) === pinned.id);
+        if (!message) return;
+        const banner = document.createElement('button');
+        banner.type = 'button';
+        banner.id = 'nexChannelPinnedBanner';
+        banner.className = 'nex-channel-pinned-banner';
+        const icon = document.createElement('i');
+        icon.className = 'fas fa-thumbtack';
+        const copy = document.createElement('span');
+        copy.className = 'nex-channel-pinned-copy';
+        const heading = document.createElement('strong');
+        heading.textContent = 'پست سنجاق‌شده';
+        const preview = document.createElement('small');
+        preview.textContent = String(message.text || pinned.text || 'پیام سنجاق‌شده').slice(0, 110);
+        copy.append(heading, preview);
+        const close = document.createElement('span');
+        close.className = 'nex-channel-pinned-unpin';
+        close.textContent = '×';
+        close.setAttribute('aria-label', 'لغو سنجاق');
+        close.addEventListener('click', event => {
+            event.stopPropagation();
+            if (unpinMessage(channelName)) banner.remove();
+        });
+        banner.append(icon, copy, close);
+        banner.addEventListener('click', () => {
+            const target = [...document.querySelectorAll('#chatBox .message')].find(item => String(item.dataset.messageId || '') === pinned.id);
+            target?.scrollIntoView({behavior:'smooth',block:'center'});
+            target?.classList.add('nex-reply-highlight');
+            if (target) window.setTimeout(() => target.classList.remove('nex-reply-highlight'), 1100);
+        });
+        document.getElementById('chatBox')?.prepend(banner);
+    }
+
     function restoreChats(channels, addChatToList) {
         Object.values(channels || {}).forEach(channel => {
             if (!channel?.name) return;
@@ -65,5 +129,5 @@
         });
     }
 
-    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats };
+    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner };
 })();
