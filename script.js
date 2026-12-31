@@ -636,9 +636,124 @@ const chatInputArea = document.getElementById('chatInputArea');
 
 let currentChatType = 'normal';
 let openChatRequestId = 0;
+let nexEditingMessage = null;
+
+function ensureNexEditPanel() {
+    let panel = document.getElementById('nexEditPanel');
+    if (panel) return panel;
+
+    const inputContainer = document.getElementById('chatInputContainer');
+    if (!inputContainer || !chatInputArea) return null;
+
+    panel = document.createElement('div');
+    panel.id = 'nexEditPanel';
+    panel.className = 'nex-edit-panel';
+    panel.hidden = true;
+
+    const accent = document.createElement('span');
+    accent.className = 'nex-edit-accent';
+
+    const content = document.createElement('div');
+    content.className = 'nex-edit-content';
+
+    const heading = document.createElement('strong');
+    heading.className = 'nex-edit-heading';
+    heading.textContent = 'در حال ویرایش پیام';
+
+    const preview = document.createElement('span');
+    preview.className = 'nex-edit-preview';
+    preview.id = 'nexEditPreview';
+
+    content.appendChild(heading);
+    content.appendChild(preview);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'nex-edit-close';
+    close.setAttribute('aria-label', 'لغو ویرایش');
+    close.innerHTML = '<i class="fas fa-times"></i>';
+    close.addEventListener('click', cancelNexMessageEdit);
+
+    panel.appendChild(accent);
+    panel.appendChild(content);
+    panel.appendChild(close);
+    chatInputArea.insertBefore(panel, inputContainer);
+    return panel;
+}
+
+function startNexMessageEdit(messageElement) {
+    if (!messageElement || !messageElement.classList.contains('msg-sent')) {
+        alert('فقط پیام‌های خودت قابل ویرایش هستند.');
+        return;
+    }
+    const messageId = Number(messageElement.dataset.messageId);
+    const originalText = messageElement._nexForwardText;
+    if (!messageId || typeof originalText !== 'string' || originalText.startsWith('data:audio/')) {
+        alert('این پیام قابل ویرایش نیست.');
+        return;
+    }
+    if (currentChatType === 'nex') return;
+
+    const panel = ensureNexEditPanel();
+    if (!panel) return;
+
+    nexEditingMessage = { element: messageElement, id: messageId };
+    const preview = document.getElementById('nexEditPreview');
+    if (preview) preview.textContent = originalText;
+    panel.hidden = false;
+
+    messageInput.value = originalText;
+    messageInput.dispatchEvent(new Event('input', { bubbles: true }));
+    sendBtn.style.display = 'flex';
+    micBtn.style.display = 'none';
+    const icon = sendBtn.querySelector('i');
+    if (icon) icon.className = 'fas fa-check';
+    messageInput.focus();
+}
+
+function cancelNexMessageEdit() {
+    nexEditingMessage = null;
+    const panel = document.getElementById('nexEditPanel');
+    if (panel) panel.hidden = true;
+    messageInput.value = '';
+    messageInput.dispatchEvent(new Event('input', { bubbles: true }));
+    const icon = sendBtn?.querySelector('i');
+    if (icon) icon.className = 'fas fa-paper-plane';
+}
+
+async function saveNexMessageEdit(updatedText) {
+    if (!nexEditingMessage) return false;
+    const edit = nexEditingMessage;
+    try {
+        if (!window.DB?.updateMessageText) throw new Error('امکان ویرایش در دیتابیس در دسترس نیست.');
+        await window.DB.updateMessageText(edit.id, updatedText);
+        const element = edit.element;
+        const textNode = element.querySelector('.message-text');
+        if (textNode) textNode.textContent = updatedText;
+        element._nexForwardText = updatedText;
+
+        const meta = element.querySelector('.message-meta');
+        if (meta && !meta.querySelector('.message-edited-label')) {
+            const edited = document.createElement('span');
+            edited.className = 'message-edited-label';
+            edited.textContent = 'ویرایش شده';
+            meta.insertBefore(edited, meta.firstChild);
+        }
+
+        const chatName = chatTitle.textContent;
+        updateChatPreview(chatName, 'me', updatedText, Date.now(), currentChatType);
+        cancelNexMessageEdit();
+        return true;
+    } catch (error) {
+        console.error('خطا در ویرایش پیام:', error);
+        alert('ویرایش پیام انجام نشد. لطفاً دوباره تلاش کن.');
+        return false;
+    }
+}
 
 
 async function openChat(name, type) {
+    cancelNexMessageEdit();
     currentChatType = type;
 
     const inputContainer = document.getElementById('chatInputContainer');
@@ -768,7 +883,7 @@ async function openChat(name, type) {
                 msgs.forEach(message => {
                     const renderedMessage = renderMessage(
                         message.text, message.sender, chatBox, message.timestamp,
-                        message.status || 'sent', message.id
+                        message.status || 'sent', message.id, message.editedAt
                     );
                     if (message.sender === 'me' && type === 'botfather' && message.status !== 'read') {
                         scheduleBotFatherRead(message.id, renderedMessage);
@@ -839,6 +954,11 @@ async function sendMessage() {
 
     if (!text || currentChat === 'تیم NEX') return;
 
+    if (nexEditingMessage) {
+        await saveNexMessageEdit(text);
+        return;
+    }
+
     if (currentChatType === 'botfather') {
         messageInput.value = '';
         sendBtn.style.display = 'none';
@@ -864,8 +984,9 @@ async function sendMessage() {
 
     const timestamp = Date.now();
 
+    let savedMessageId;
     try {
-        await saveChatMessage(chatId, text, 'me');
+        savedMessageId = await saveChatMessage(chatId, text, 'me');
 
     } catch (error) {
         console.error('خطا در ذخیره پیام:', error);
@@ -875,7 +996,7 @@ async function sendMessage() {
         return;
     }
 
-    renderMessage(text, 'me', chatBox, timestamp);
+    renderMessage(text, 'me', chatBox, timestamp, 'sent', savedMessageId);
 
     // به‌روزرسانی پیش‌نمایش آخرین پیام
     updateChatPreview(
@@ -982,7 +1103,7 @@ document.addEventListener('click', event => {
 });
 
 
-function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null) {
+function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null) {
     const msg = document.createElement('div');
     msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
     let messageText;
@@ -1004,6 +1125,12 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     time.className = 'message-time';
     time.textContent = formatChatTime(timestamp) || formatChatTime(Date.now());
     meta.appendChild(time);
+    if (editedAt) {
+        const edited = document.createElement('span');
+        edited.className = 'message-edited-label';
+        edited.textContent = 'ویرایش شده';
+        meta.insertBefore(edited, time);
+    }
     if (sender === 'me' && (currentChatType === 'botfather' || currentChatType === 'nex')) {
         const receipt = document.createElement('span');
         receipt.className = 'message-status';
@@ -1016,6 +1143,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     }
     msg.appendChild(messageText);
     msg.appendChild(meta);
+    msg.dataset.messageId = messageId || '';
     msg._nexForwardText = text;
     msg._nexForwardSender = sender;
     attachMessageEvents(msg);
@@ -1137,6 +1265,12 @@ function renderBotFatherCommand(message) {
     command.appendChild(commandText);
     command.appendChild(meta);
     command.dataset.messageId = message.id || '';
+    if (message.editedAt) {
+        const edited = document.createElement('span');
+        edited.className = 'message-edited-label';
+        edited.textContent = 'ویرایش شده';
+        meta.insertBefore(edited, time);
+    }
     command.addEventListener('click', event => {
         if (!event.target.closest('.message-forward-button')) sendBotFatherStart();
     });
@@ -1638,6 +1772,9 @@ function handleMsgAction(action) {
     if (action === 'delete' && currentSelectedMessage) {
         animateMessagePowderDelete(currentSelectedMessage);
 
+    } else if (action === 'edit' && currentSelectedMessage) {
+        startNexMessageEdit(currentSelectedMessage);
+
     } else if (action === 'copy' && currentSelectedMessage) {
         const messageText = currentSelectedMessage.querySelector('.message-text');
         const textToCopy = messageText
@@ -1648,7 +1785,7 @@ function handleMsgAction(action) {
             navigator.clipboard.writeText(textToCopy);
         }
 
-    } else {
+    } else if (action !== 'edit') {
         alert(`اکشن ${action} انتخاب شد.`);
     }
 
