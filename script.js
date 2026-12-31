@@ -381,14 +381,15 @@ let activeChatFolder = 'all';
 
 function getChatFolderType(item) {
     if (!item) return 'personal';
-    if (item.dataset.chatType) return item.dataset.chatType;
-
     const title = item.querySelector('.chat-info h4')?.textContent.trim() || '';
     const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+    const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
 
-    if (groups[title]) return 'group';
-    if (item.querySelector('.chat-bot-type-badge')) return 'bot';
-    return 'personal';
+    // داده ذخیره‌شده مرجع اصلی نوع گفتگو است؛ پوشه‌ها با هم قاطی نمی‌شوند.
+    if (channels[title]) { item.dataset.chatType = 'channel'; return 'channel'; }
+    if (groups[title]) { item.dataset.chatType = 'group'; return 'group'; }
+    if (item.querySelector('.chat-bot-type-badge')) { item.dataset.chatType = 'bot'; return 'bot'; }
+    return item.dataset.chatType || 'personal';
 }
 
 function setChatFolder(folder) {
@@ -412,16 +413,13 @@ function setChatFolder(folder) {
     });
 }
 
-function findChatListItem(name) {
+function findChatListItem(name, type = '') {
     const chatList = document.getElementById('mainChatList');
-
     if (!chatList) return null;
-
     return [...chatList.querySelectorAll('.chat-item')].find(item => {
         const title = item.querySelector('.chat-info h4');
-
-        return title &&
-            title.textContent.trim() === String(name);
+        if (!title || title.textContent.trim() !== String(name)) return false;
+        return !type || getChatFolderType(item) === type;
     });
 }
 
@@ -448,7 +446,7 @@ function updateChatPreview(
     timestamp = Date.now(),
     type = 'normal'
 ) {
-    let chatItem = findChatListItem(name);
+    let chatItem = findChatListItem(name, type);
 
     if (!chatItem) {
         chatItem = addChatToList(name, type);
@@ -493,7 +491,10 @@ function addChatToList(name, type, memberCount = '') {
     if (!chatList) return null;
 
     // جلوگیری از ساخت گفتگوی تکراری
-    const existing = findChatListItem(name);
+    const normalizedType = type === 'group' || type === 'channel'
+        ? type
+        : (type === 'botfather' || type === 'nex' || type === 'bot' ? 'bot' : 'personal');
+    const existing = findChatListItem(name, normalizedType);
 
     if (existing) return existing;
 
@@ -1981,30 +1982,19 @@ function createContextMenu(items) {
 
 
 function showDeleteChatMenu(x, y, chatElement, chatName) {
+    const protectedType = getChatFolderType(chatElement);
+    if (protectedType === 'group' || protectedType === 'channel') {
+        alert('گروه‌ها و کانال‌ها از فهرست گفتگوها قابل حذف نیستند.');
+        return;
+    }
     const menu = createContextMenu([
         {
             label: 'حذف گفتگو',
             icon: 'fa-trash',
-
             action: () => {
-                if (
-                    confirm('آیا از حذف این گفتگو مطمئن هستید؟')
-                ) {
+                if (confirm('آیا از حذف این گفتگو مطمئن هستید؟')) {
                     chatElement.remove();
-
-                    const groups =
-                        JSON.parse(localStorage.getItem('nexGroups')) || {};
-
-                    if (groups[chatName]) {
-                        delete groups[chatName];
-
-                        localStorage.setItem(
-                            'nexGroups',
-                            JSON.stringify(groups)
-                        );
-                    }
                 }
-
                 menu.remove();
             }
         }
@@ -2133,16 +2123,37 @@ async function refreshChatPreviews() {
         console.error('خطا در بازیابی فهرست BOTFATHER:', error);
     }
 
-    // بازیابی گروه‌های ذخیره‌شده
-    const groups =
-        JSON.parse(localStorage.getItem('nexGroups')) || {};
+    // بازیابی گروه‌ها و کانال‌ها از ذخیره‌سازی پایدار
+    const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+    const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
 
     Object.values(groups).forEach(group => {
-        addChatToList(
-            group.name,
-            'group',
-            group.members.length + 1
-        );
+        if (!group?.name) return;
+        const item = addChatToList(group.name, 'group', (group.members || []).length + 1);
+        if (item) {
+            item.dataset.chatType = 'group';
+            const preview = item.querySelector('.chat-info p');
+            if (preview && !preview.textContent.trim()) preview.textContent = 'گروه';
+        }
+    });
+
+    Object.values(channels).forEach(channel => {
+        if (!channel?.name) return;
+        const item = addChatToList(channel.name, 'channel');
+        if (item) {
+            item.dataset.chatType = 'channel';
+            const preview = item.querySelector('.chat-info p');
+            if (preview && (!preview.textContent.trim() || preview.textContent === 'چت شخصی')) {
+                preview.textContent = channel.type === 'public' ? 'کانال عمومی' : 'کانال خصوصی';
+            }
+            const avatar = item.querySelector('.chat-avatar');
+            if (avatar && channel.photo) {
+                avatar.innerHTML = '';
+                avatar.style.backgroundImage = 'url("' + channel.photo + '")';
+                avatar.style.backgroundSize = 'cover';
+                avatar.style.backgroundPosition = 'center';
+            }
+        }
     });
 
     // اعمال پوشه انتخاب‌شده پس از بازیابی گفتگوها
@@ -2166,7 +2177,7 @@ async function refreshChatPreviews() {
         const type =
             name === 'پیام‌های ذخیره شده'
                 ? 'saved'
-                : (groups[name] ? 'group' : (item.dataset.chatType === 'bot' ? 'botfather' : 'normal'));
+                : (channels[name] ? 'channel' : (groups[name] ? 'group' : (item.dataset.chatType === 'bot' ? 'botfather' : 'normal')));
 
         const chatId =
             type === 'saved' ? 'saved' : name;
