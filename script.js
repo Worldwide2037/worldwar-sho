@@ -94,8 +94,8 @@ function renderChatSearchResults(query) {
         const avatar = item.querySelector('.chat-avatar');
         const icon = avatar?.querySelector('i')?.className || 'fas fa-user';
         const groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
-        const type = title === 'تیم NEX'
-            ? 'nex'
+        const type = item.dataset.chatType === 'bot'
+            ? (title === 'تیم NEX' ? 'nex' : 'botfather')
             : (title === 'پیام‌های ذخیره شده'
                 ? 'saved'
                 : (groups[title] ? 'group' : 'normal'));
@@ -173,6 +173,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (input) {
         input.addEventListener('input', () => {
             renderChatSearchResults(input.value);
+        });
+    }
+
+    const folderTabs = document.getElementById('chatFolderTabs');
+    if (folderTabs) {
+        folderTabs.addEventListener('click', event => {
+            const button = event.target.closest('[data-folder]');
+            if (button) setChatFolder(button.dataset.folder);
         });
     }
 
@@ -369,6 +377,41 @@ function scheduleBotFatherRead(messageId, element) {
 
 // --- 5. مدیریت فهرست گفتگوها ---
 
+let activeChatFolder = 'all';
+
+function getChatFolderType(item) {
+    if (!item) return 'personal';
+    if (item.dataset.chatType) return item.dataset.chatType;
+
+    const title = item.querySelector('.chat-info h4')?.textContent.trim() || '';
+    const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+
+    if (groups[title]) return 'group';
+    if (item.querySelector('.chat-bot-type-badge')) return 'bot';
+    return 'personal';
+}
+
+function setChatFolder(folder) {
+    const allowedFolders = ['all', 'group', 'channel', 'bot'];
+    activeChatFolder = allowedFolders.includes(folder) ? folder : 'all';
+
+    const chatList = document.getElementById('mainChatList');
+    if (chatList) {
+        chatList.querySelectorAll('.chat-item').forEach(item => {
+            const type = getChatFolderType(item);
+            item.hidden = activeChatFolder !== 'all' && type !== activeChatFolder;
+        });
+    }
+
+    document.querySelectorAll('#chatFolderTabs [data-folder]').forEach(button => {
+        const selected = button.dataset.folder === activeChatFolder;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-selected', selected ? 'true' : 'false');
+        if (selected) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+    });
+}
+
 function findChatListItem(name) {
     const chatList = document.getElementById('mainChatList');
 
@@ -455,6 +498,9 @@ function addChatToList(name, type, memberCount = '') {
     const newChat = document.createElement('div');
 
     newChat.className = 'chat-item';
+    newChat.dataset.chatType = type === 'group' || type === 'channel'
+        ? type
+        : (type === 'botfather' || type === 'nex' || type === 'bot' ? 'bot' : 'personal');
 
     newChat.onclick = () => {
         openChat(name, type);
@@ -1509,6 +1555,9 @@ async function refreshChatPreviews() {
         );
     });
 
+    // اعمال پوشه انتخاب‌شده پس از بازیابی گفتگوها
+    setChatFolder(activeChatFolder);
+
     // بازیابی آخرین پیام گفتگوها
     const chatItems = [
         ...chatList.querySelectorAll('.chat-item')
@@ -1527,7 +1576,7 @@ async function refreshChatPreviews() {
         const type =
             name === 'پیام‌های ذخیره شده'
                 ? 'saved'
-                : (groups[name] ? 'group' : 'normal');
+                : (groups[name] ? 'group' : (item.dataset.chatType === 'bot' ? 'botfather' : 'normal'));
 
         const chatId =
             type === 'saved' ? 'saved' : name;
