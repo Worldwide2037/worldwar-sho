@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="profile.css?v=20261231-1">
     <link rel="stylesheet" href="services.css?v=20261231-1">
     <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">
+    <link rel="stylesheet" href="channel-create.css?v=20261231-1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/jpeg" href="./icon.png.jpg" sizes="750x806">
@@ -277,6 +278,48 @@
             </main>
         </section>
 
+
+        <!-- فرایند سه‌مرحله‌ای ساخت کانال، مستقل از کادر پیام -->
+        <section class="nex-channel-overlay" id="nexChannelCreate" aria-hidden="true">
+            <div class="nex-channel-card" role="dialog" aria-modal="true" aria-labelledby="nexChannelTitle">
+                <header class="nex-channel-header">
+                    <button type="button" id="nexChannelBack" aria-label="بازگشت"><i class="fas fa-arrow-right"></i></button>
+                    <div class="nex-channel-header-copy"><h2 id="nexChannelTitle">اطلاعات کانال</h2><span>ساخت کانال جدید در NEX</span></div>
+                    <span class="nex-channel-step-count" id="nexChannelStepLabel">۱ از ۳</span>
+                    <button type="button" id="nexChannelClose" aria-label="بستن"><i class="fas fa-times"></i></button>
+                </header>
+                <div class="nex-channel-progress"><span id="nexChannelProgress"></span></div>
+                <main class="nex-channel-body">
+                    <section class="nex-channel-step" data-step="1">
+                        <div class="nex-channel-photo-wrap">
+                            <label class="nex-channel-photo-button" id="nexChannelPhotoPreview" for="nexChannelPhotoInput"><i class="fas fa-camera"></i><span>افزودن عکس</span></label>
+                            <input id="nexChannelPhotoInput" type="file" accept="image/*" hidden>
+                        </div>
+                        <label class="nex-channel-field"><span>نام کانال</span><input id="nexChannelName" type="text" maxlength="128" placeholder="نام کانال را وارد کنید" autocomplete="off"><small class="nex-channel-hint">نامی انتخاب کنید که اعضا کانال را با آن بشناسند.</small></label>
+                        <label class="nex-channel-field"><span>توضیحات</span><textarea id="nexChannelDescription" maxlength="255" placeholder="توضیح کوتاهی درباره کانال بنویسید..."></textarea><small class="nex-channel-hint">این بخش اختیاری است و می‌توانید بعداً آن را تغییر دهید.</small></label>
+                    </section>
+                    <section class="nex-channel-step" data-step="2" hidden>
+                        <h3 class="nex-channel-type-title">چه کسانی می‌توانند کانال شما را ببینند؟</h3>
+                        <p class="nex-channel-type-description">نوع کانال را انتخاب کنید. این انتخاب مشخص می‌کند دیگران چگونه می‌توانند به کانال شما بپیوندند.</p>
+                        <button type="button" class="nex-channel-type-option selected" id="nexChannelPublicOption" aria-pressed="true"><span class="nex-channel-type-icon"><i class="fas fa-globe"></i></span><span class="nex-channel-type-copy"><strong>کانال عمومی</strong><small>همه می‌توانند کانال را در جستجو پیدا کنند و با شناسه آن وارد شوند.</small></span><span class="nex-channel-radio"></span></button>
+                        <button type="button" class="nex-channel-type-option" id="nexChannelPrivateOption" aria-pressed="false"><span class="nex-channel-type-icon"><i class="fas fa-lock"></i></span><span class="nex-channel-type-copy"><strong>کانال خصوصی</strong><small>فقط افرادی که لینک دعوت را دارند می‌توانند به کانال بپیوندند.</small></span><span class="nex-channel-radio"></span></button>
+                        <div class="nex-channel-public-link" id="nexChannelPublicLink">
+                            <label class="nex-channel-field"><span>شناسه کانال</span><div class="nex-channel-username-wrap"><span class="nex-channel-username-prefix">nex.app/</span><input id="nexChannelUsername" type="text" maxlength="32" placeholder="channelname" dir="ltr" autocomplete="off"></div><small class="nex-channel-hint">حداقل ۵ و حداکثر ۳۲ نویسه؛ فقط حروف انگلیسی، عدد و زیرخط.</small><small class="nex-channel-field-status" id="nexChannelUsernameStatus"></small></label>
+                        </div>
+                        <div class="nex-channel-private-info" id="nexChannelPrivateInfo" hidden><strong>کانال خصوصی</strong>در نسخه فعلی NEX لینک دعوت واقعی هنوز فعال نیست؛ پس از راه‌اندازی سرویس حساب‌ها و لینک‌ها، لینک اختصاصی ساخته می‌شود.</div>
+                    </section>
+                    <section class="nex-channel-step" data-step="3" hidden>
+                        <h3 class="nex-channel-type-title">افزودن اعضا</h3>
+                        <p class="nex-channel-type-description">می‌توانید مخاطبان را به کانال دعوت کنید یا این مرحله را رد کنید.</p>
+                        <div class="nex-channel-members" id="nexChannelMembers"></div>
+                    </section>
+                </main>
+                <footer class="nex-channel-footer">
+                    <button type="button" id="nexChannelNext" class="nex-channel-primary"><span>ادامه</span><i class="fas fa-arrow-left"></i></button>
+                </footer>
+            </div>
+        </section>
+
         <!-- منوی لمس طولانی روی پیام‌ها (Context Menu) -->
         <div class="context-menu" id="messageContextMenu">
             <div class="context-item" onclick="handleMsgAction('reply')"><i class="fas fa-reply"></i> پاسخ</div>
@@ -306,5 +349,6 @@
     <script src="botfather-profile.js?v=20261231-3"></script>
     <script src="nex-team-profile.js?v=20261231-1"></script>
     <script src="script.js?v=20261231-35"></script>
+    <script src="channel-create.js?v=20261231-1"></script>
 </body>
   </html>
