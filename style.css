@@ -697,3 +697,29 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 
 
 /* --- پروفایل قابل ویرایش NEX --- */
+
+
+/* --- افکت پودر شدن پیام هنگام حذف --- */
+.message.powder-deleting {
+    pointer-events: none;
+    animation: nex-message-powder 620ms cubic-bezier(.2,.65,.25,1) forwards;
+    transform-origin: center center;
+}
+.message-powder-particle {
+    position: fixed;
+    z-index: 5000;
+    display: block;
+    border-radius: 1px;
+    pointer-events: none;
+    box-shadow: 0 0 5px rgba(110, 190, 255, 0.22);
+    will-change: transform, opacity;
+}
+@keyframes nex-message-powder {
+    0% { opacity: 1; filter: blur(0); transform: scale(1) rotate(0); }
+    35% { opacity: .82; filter: blur(1px); transform: scale(.97) rotate(-1deg); }
+    100% { opacity: 0; filter: blur(7px); transform: scale(.72) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .message.powder-deleting { animation-duration: 180ms; }
+    .message-powder-particle { display: none; }
+}
