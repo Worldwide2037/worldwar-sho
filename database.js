@@ -1,6 +1,6 @@
 
 const DB_NAME = 'NexDatabase';
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 
 let db = null;
 let dbPromise = null;
@@ -152,20 +152,20 @@ async function getMessages(chatId) {
         const request = index.getAll(
             IDBKeyRange.only(String(chatId))
         );
+        let messages = [];
 
         request.onsuccess = () => {
-            const messages = request.result || [];
-
-            messages.sort((a, b) => {
-                return a.timestamp - b.timestamp;
-            });
-
-            resolve(messages);
+            messages = request.result || [];
+            messages.sort((a, b) => Number(a.timestamp || 0) - Number(b.timestamp || 0));
         };
 
         request.onerror = () => {
             reject(request.error || new Error('خطا در دریافت پیام‌ها'));
         };
+
+        transaction.oncomplete = () => resolve(messages);
+        transaction.onerror = () => reject(transaction.error || new Error('تراکنش دریافت پیام ناموفق بود.'));
+        transaction.onabort = () => reject(transaction.error || new Error('تراکنش دریافت پیام لغو شد.'));
     });
 }
 
