@@ -564,8 +564,12 @@ async function openChat(name, type) {
 
     const inputContainer = document.getElementById('chatInputContainer');
     const firstStartButton = document.getElementById('botFatherFirstStart');
+    const botKeyboard = document.getElementById('botFatherKeyboard');
+    const botKeyboardToggle = document.getElementById('botFatherKeyboardToggle');
     if (inputContainer) inputContainer.style.display = 'flex';
     if (firstStartButton) firstStartButton.style.display = 'none';
+    if (botKeyboard) botKeyboard.style.display = 'none';
+    if (botKeyboardToggle) botKeyboardToggle.style.display = type === 'botfather' ? 'flex' : 'none';
 
     const requestId = ++openChatRequestId;
 
@@ -807,7 +811,9 @@ function showBotFatherFirstStartButton() {
     const area = document.getElementById('chatInputArea');
     const inputContainer = document.getElementById('chatInputContainer');
     const keyboard = document.getElementById('botFatherKeyboard');
+    const keyboardToggle = document.getElementById('botFatherKeyboardToggle');
     if (keyboard) keyboard.style.display = 'none';
+    if (keyboardToggle) keyboardToggle.style.display = 'none';
     if (!area || !inputContainer) return;
 
     let button = document.getElementById('botFatherFirstStart');
@@ -827,15 +833,48 @@ function showBotFatherFirstStartButton() {
 
 function showBotFatherKeyboard() {
     const keyboard = document.getElementById('botFatherKeyboard');
-    if (keyboard && currentChatType === 'botfather') keyboard.style.display = 'grid';
+    const toggle = document.getElementById('botFatherKeyboardToggle');
+    if (currentChatType !== 'botfather') return;
+    if (keyboard) keyboard.style.display = 'none';
+    if (toggle) toggle.style.display = 'flex';
+}
+
+function toggleBotFatherKeyboard() {
+    if (currentChatType !== 'botfather') return;
+    const keyboard = document.getElementById('botFatherKeyboard');
+    const toggle = document.getElementById('botFatherKeyboardToggle');
+    const input = document.getElementById('messageInput');
+    const emojiPanel = document.getElementById('emojiPanel');
+    if (!keyboard || !toggle) return;
+
+    const isOpen = keyboard.style.display === 'grid';
+    if (isOpen) {
+        keyboard.style.display = 'none';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'نمایش کیبورد ربات');
+        if (input) input.focus();
+    } else {
+        if (emojiPanel) emojiPanel.classList.remove('show');
+        if (input) input.blur();
+        keyboard.style.display = 'grid';
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'بستن کیبورد ربات');
+    }
 }
 
 function selectBotFatherMenuOption(label) {
     if (currentChatType !== 'botfather') return;
     const input = document.getElementById('messageInput');
+    const keyboard = document.getElementById('botFatherKeyboard');
+    const toggle = document.getElementById('botFatherKeyboardToggle');
     if (!input) return;
     input.value = label;
     input.dispatchEvent(new Event('input', { bubbles: true }));
+    if (keyboard) keyboard.style.display = 'none';
+    if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'نمایش کیبورد ربات');
+    }
     input.focus();
 }
 
@@ -931,7 +970,9 @@ async function clearCurrentChatHistory() {
             const input = document.getElementById('messageInput');
             if (input) input.value = '';
             const keyboard = document.getElementById('botFatherKeyboard');
+            const keyboardToggle = document.getElementById('botFatherKeyboardToggle');
             if (keyboard) keyboard.style.display = 'none';
+            if (keyboardToggle) keyboardToggle.style.display = 'none';
             const item = findChatListItem('BOTFATHER');
             if (item) item.remove();
             showBotFatherFirstStartButton();
