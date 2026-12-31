@@ -1937,6 +1937,40 @@ function handleMsgAction(action) {
             navigator.clipboard.writeText(textToCopy);
         }
 
+    } else if (action === 'copy-id' && currentSelectedMessage) {
+        const messageId = String(currentSelectedMessage.dataset.messageId || '').trim();
+
+        if (!messageId) {
+            alert('شناسه این پیام در دسترس نیست.');
+        } else {
+            const fallbackCopy = () => {
+                const field = document.createElement('textarea');
+                field.value = messageId;
+                field.setAttribute('readonly', '');
+                field.style.position = 'fixed';
+                field.style.opacity = '0';
+                document.body.appendChild(field);
+                field.select();
+                let copied = false;
+                try {
+                    copied = document.execCommand('copy');
+                } catch (error) {
+                    copied = false;
+                }
+                field.remove();
+                if (copied) alert('شناسه پیام کپی شد.');
+                else alert('کپی شناسه پیام انجام نشد.');
+            };
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(messageId)
+                    .then(() => alert('شناسه پیام کپی شد.'))
+                    .catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
+        }
+
     } else if (action !== 'edit' && action !== 'reply') {
         alert(`اکشن ${action} انتخاب شد.`);
     }
