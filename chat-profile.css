@@ -92,3 +92,9 @@
 .nex-group-edit-card>footer{position:sticky;bottom:0;padding:14px 20px max(14px,env(safe-area-inset-bottom));background:var(--glass-bg,rgba(12,25,42,.96));backdrop-filter:blur(20px)}
 .nex-group-edit-card>footer button{min-height:48px;border-radius:14px;font-size:13px}
 @media(min-width:700px){.nex-group-edit-overlay{align-items:center;padding:24px}.nex-group-edit-card{height:min(820px,calc(100dvh - 48px));max-height:calc(100dvh - 48px);border:1px solid rgba(135,185,240,.18);border-radius:24px}.nex-group-edit-card>header{border-radius:24px 24px 0 0}}
+
+.nex-chat-member-search{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:11px 13px;border:1px solid var(--border-color,rgba(255,255,255,.1));border-radius:12px;color:var(--text-secondary);background:rgba(120,150,190,.07)}
+.nex-chat-member-search input{width:100%;border:0;outline:0;color:var(--text-color);background:transparent;font:inherit;font-size:12px}
+.nex-chat-member-admin-actions{display:flex;align-items:center;gap:6px;margin-inline-start:auto}
+.nex-chat-member-admin-actions button{padding:7px 9px;border:1px solid rgba(65,155,255,.24);border-radius:9px;color:#8bcaff;background:rgba(55,140,230,.1);font:inherit;font-size:10px;white-space:nowrap}
+.nex-chat-member-admin-actions button.is-danger{border-color:rgba(240,90,105,.22);color:#ff9aa5;background:rgba(220,65,80,.09)}
