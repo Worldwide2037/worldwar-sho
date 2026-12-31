@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="style.css?v=20261231-31">
     <link rel="stylesheet" href="profile.css?v=20261231-1">
     <link rel="stylesheet" href="services.css?v=20261231-1">
+    <link rel="stylesheet" href="botfather-profile.css?v=20261231-1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/jpeg" href="./icon.png.jpg" sizes="750x806">
@@ -133,7 +134,7 @@
                 <button class="glass-btn" onclick="toggleChatMenu(event)"><i class="fas fa-ellipsis-v"></i></button>
                 
                 <!-- آواتار و اسم (وسط) -->
-                <div class="chat-header-info glass-pill">
+                <div class="chat-header-info glass-pill" role="button" tabindex="0" aria-label="مشاهده اطلاعات BOTFATHER" onclick="openBotFatherProfile()">
                     <div class="chat-header-avatar" id="chatHeaderAvatar"><i class="fas fa-user"></i></div>
                     <div class="chat-header-text">
                         <div class="chat-title-row">
@@ -224,6 +225,26 @@
             </main>
         </section>
 
+        <!-- صفحه اطلاعات BOTFATHER -->
+        <section class="bot-profile-page" id="botFatherProfilePage" aria-hidden="true">
+            <header class="bot-profile-header">
+                <h2>اطلاعات ربات</h2>
+                <button type="button" class="bot-profile-close" onclick="closeBotFatherProfile()" aria-label="بستن"><i class="fas fa-times"></i></button>
+            </header>
+            <main class="bot-profile-content">
+                <div class="bot-profile-identity">
+                    <div class="bot-profile-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="bot-profile-name-row"><h3>BOTFATHER</h3><span class="bot-profile-verified" aria-label="تأییدشده"><i class="fas fa-check"></i></span></div>
+                    <div class="bot-profile-username">@BOTFATHER</div>
+                </div>
+                <p class="bot-profile-description">ربات مدیریت و ساخت ربات‌ها در پیام‌رسان NEX.</p>
+                <div class="bot-profile-details">
+                    <div class="bot-profile-detail"><span>نوع حساب</span><strong>ربات</strong></div>
+                    <div class="bot-profile-detail"><span>شناسه</span><strong>@BOTFATHER</strong></div>
+                </div>
+            </main>
+        </section>
+
         <!-- منوی لمس طولانی روی پیام‌ها (Context Menu) -->
         <div class="context-menu" id="messageContextMenu">
             <div class="context-item" onclick="handleMsgAction('reply')"><i class="fas fa-reply"></i> پاسخ</div>
@@ -249,6 +270,7 @@
     <script src="database.js?v=20261231-19"></script>
     <script src="emoji.js?v=20261231-17"></script>
     <script src="profile.js?v=20261231-1"></script>
-    <script src="services.js?v=20261231-1"></script>\n    <script src="script.js?v=20261231-29"></script>
+    <script src="services.js?v=20261231-1"></script>
+    <script src="botfather-profile.js?v=20261231-1"></script>\n    <script src="script.js?v=20261231-29"></script>
 </body>
   </html>
