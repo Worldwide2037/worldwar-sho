@@ -702,7 +702,7 @@ async function openChat(name, type) {
             avatarDiv.innerHTML =
                 '<i class="fas fa-user"></i>';
 
-            subtitle.textContent = type === 'nex' ? '@NEX' : 'آنلاین';
+            subtitle.textContent = type === 'nex' ? 'ربات' : 'آنلاین';
         }
     }
 
