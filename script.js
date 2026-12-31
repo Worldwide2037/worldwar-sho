@@ -160,7 +160,8 @@ function renderChatSearchResults(query) {
         botFatherRow.appendChild(botFatherAvatar);
         botFatherRow.appendChild(botFatherInfo);
         botFatherRow.addEventListener('click', () => {
-            window.open('https://t.me/BotFather', '_blank', 'noopener,noreferrer');
+            closeChatSearch();
+            openBotFatherPage();
         });
         results.appendChild(botFatherRow);
     }
@@ -179,6 +180,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (event.key === 'Escape') closeChatSearch();
     });
 });
+
+
+// --- صفحه داخلی BOTFATHER ---
+
+function openBotFatherPage() {
+    const screen = document.getElementById('botFatherScreen');
+    if (!screen) return;
+
+    screen.classList.add('open');
+    screen.setAttribute('aria-hidden', 'false');
+}
+
+function closeBotFatherPage() {
+    const screen = document.getElementById('botFatherScreen');
+    if (!screen) return;
+
+    screen.classList.remove('open');
+    screen.setAttribute('aria-hidden', 'true');
+}
 
 
 // --- 2. تغییر تم ---
