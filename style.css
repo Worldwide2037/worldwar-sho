@@ -707,3 +707,29 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     background: var(--accent-color);
 }
 .chat-item[hidden] { display: none !important; }
+
+
+/* --- پروفایل قابل ویرایش NEX --- */
+.profile-avatar-button { position: relative; border: 0; padding: 0; cursor: pointer; overflow: hidden; }
+.profile-avatar-button img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.profile-avatar-edit { position: absolute; right: 0; bottom: 0; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #101b2a; border: 2px solid var(--card-bg); color: #fff; font-size: 13px; }
+.profile-username { color: var(--accent-color); font-size: 14px; direction: ltr; margin-top: 2px; }
+.profile-bio { color: var(--text-secondary); font-size: 13px; text-align: center; margin: 8px 20px 12px; max-width: 90%; }
+.profile-edit-button { border: 1px solid var(--border-color); background: var(--bg-color); color: var(--text-color); border-radius: 10px; padding: 9px 16px; font: inherit; font-size: 13px; cursor: pointer; }
+.profile-editor-overlay { display: none; position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.68); align-items: center; justify-content: center; padding: 18px; }
+.profile-editor-overlay.show { display: flex; }
+.profile-editor-card { width: min(100%, 420px); max-height: 90vh; overflow-y: auto; background: var(--card-bg); color: var(--text-color); border: 1px solid var(--border-color); border-radius: 18px; padding: 20px; box-shadow: 0 18px 55px rgba(0,0,0,.35); }
+.profile-editor-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.profile-editor-heading h3 { margin: 0; font-size: 17px; }
+.profile-editor-heading button { border: 0; background: transparent; color: var(--text-color); font-size: 18px; padding: 5px; }
+.profile-field { display: flex; flex-direction: column; gap: 7px; margin: 13px 0; font-size: 13px; color: var(--text-color); }
+.profile-field input, .profile-field textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-color); color: var(--text-color); padding: 11px 12px; font: inherit; font-size: 14px; outline: none; }
+.profile-field input:focus, .profile-field textarea:focus { border-color: var(--accent-color); }
+.profile-field small, .profile-local-note { color: var(--text-secondary); font-size: 11px; }
+.profile-username-input { display: flex; align-items: center; gap: 7px; direction: ltr; border: 1px solid var(--border-color); border-radius: 10px; padding-left: 10px; background: var(--bg-color); color: var(--text-secondary); }
+.profile-username-input input { border: 0; background: transparent; }
+.profile-editor-actions { display: flex; gap: 10px; margin-top: 18px; }
+.profile-editor-actions button { flex: 1; border: 0; border-radius: 10px; padding: 11px; font: inherit; cursor: pointer; }
+.profile-cancel-button { background: var(--bg-color); color: var(--text-color); }
+.profile-save-button { background: var(--accent-color); color: #fff; }
+.profile-local-note { text-align: center; margin: 12px 0 0; }
