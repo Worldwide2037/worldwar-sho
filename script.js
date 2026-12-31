@@ -1332,12 +1332,55 @@ function attachMessageEvents(messageElement) {
 }
 
 
+function animateMessagePowderDelete(messageElement) {
+    if (!messageElement || messageElement.classList.contains('powder-deleting')) return;
+
+    const rect = messageElement.getBoundingClientRect();
+    const sent = messageElement.classList.contains('msg-sent');
+    const particleColors = sent
+        ? ['#8bcaff', '#4b9fff', '#d8efff', '#176bd1']
+        : ['#aebdce', '#d8e0e9', '#71839a', '#eef3f8'];
+    const particleCount = 34;
+
+    messageElement.classList.add('powder-deleting');
+
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('span');
+        const size = 3 + Math.random() * 4;
+        const startX = rect.left + Math.random() * rect.width;
+        const startY = rect.top + Math.random() * rect.height;
+        const driftX = (Math.random() - 0.5) * 150;
+        const driftY = (Math.random() - 0.65) * 135;
+
+        particle.className = 'message-powder-particle';
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = startX + 'px';
+        particle.style.top = startY + 'px';
+        particle.style.background = particleColors[i % particleColors.length];
+        document.body.appendChild(particle);
+
+        const animation = particle.animate([
+            { transform: 'translate3d(0,0,0) scale(1)', opacity: 0.95 },
+            { transform: `translate3d(${driftX}px,${driftY}px,0) scale(0.15)`, opacity: 0 }
+        ], {
+            duration: 520 + Math.random() * 260,
+            easing: 'cubic-bezier(.18,.65,.3,1)',
+            fill: 'forwards'
+        });
+        animation.onfinish = () => particle.remove();
+    }
+
+    window.setTimeout(() => messageElement.remove(), 620);
+}
+
+
 function handleMsgAction(action) {
     const menu =
         document.getElementById('messageContextMenu');
 
     if (action === 'delete' && currentSelectedMessage) {
-        currentSelectedMessage.remove();
+        animateMessagePowderDelete(currentSelectedMessage);
 
     } else if (action === 'copy' && currentSelectedMessage) {
         const messageText = currentSelectedMessage.querySelector('.message-text');
