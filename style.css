@@ -43,7 +43,7 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .chat-avatar { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-left: 15px; color: white; flex-shrink: 0; background: var(--accent-color); }
 .chat-info { flex-grow: 1; overflow: hidden; }
 .chat-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 5px; }
-.chat-name-group { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.chat-name-group { display: inline-flex; flex-direction: row; direction: rtl; align-items: center; gap: 6px; min-width: 0; }
 .chat-name-group h4 { min-width: 0; font-size: 16px; color: var(--text-color); }
 .chat-time { flex: 0 0 auto; font-size: 12px; color: var(--text-secondary); }
 .chat-info p { font-size: 14px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -427,8 +427,10 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 /* نشان تأیید آبی BOTFATHER */
 .chat-title-row {
     display: flex;
+    flex-direction: row;
+    direction: rtl;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     min-width: 0;
 }
 .chat-title-row h4 {
@@ -490,17 +492,23 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 
 /* نشان سیستمی نوع حساب ربات */
 .chat-bot-type-badge {
-    width: 17px;
-    height: 17px;
-    flex: 0 0 17px;
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(88, 171, 255, 0.38);
-    border-radius: 50%;
-    background: rgba(42, 145, 235, 0.13);
-    color: #65baff;
-    font-size: 9px;
+    border: 1px solid rgba(92, 184, 255, 0.58);
+    border-radius: 7px;
+    background: linear-gradient(145deg, rgba(36, 158, 255, 0.24), rgba(16, 91, 180, 0.18));
+    color: #83d0ff;
+    font-size: 12px;
     line-height: 1;
+    box-shadow: 0 2px 9px rgba(22, 137, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.chat-bot-type-badge i {
+    display: block;
+    line-height: 1;
+    transform: translateY(-0.3px);
 }
 .chat-title-row .chat-bot-type-badge { margin-inline-start: 1px; }
