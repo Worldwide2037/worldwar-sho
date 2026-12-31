@@ -20,20 +20,37 @@
   const avatar=$('nexChatProfileAvatar');avatar.innerHTML=d.photo?'':'<i class="fas '+(activeType==='channel'?'fa-bullhorn':'fa-users')+'"></i>';
   if(d.photo){const img=document.createElement('img');img.src=d.photo;img.alt='تصویر '+name;avatar.appendChild(img);}
   $('nexChatMembersTitle').textContent='اعضا ('+(members.length+1)+')';
-  const list=$('nexChatProfileMembers');list.innerHTML='';
-  [{name:'شما',role:'مدیر'},...members.map(n=>({name:String(n),role:'عضو'}))].forEach(m=>{
-   const row=document.createElement('div');row.className='nex-chat-profile-member';
-   const av=document.createElement('span');av.className='nex-chat-profile-member-avatar';av.textContent=m.name.slice(0,1)||'?';
-   const copy=document.createElement('div');copy.className='nex-chat-profile-member-copy';
-   const strong=document.createElement('strong');strong.textContent=m.name;
-   const small=document.createElement('small');small.textContent=m.role;copy.append(strong,small);row.append(av,copy);list.appendChild(row);
-  });
+  renderGroupMembers();
+
   const settings=parseStore('nexChatNotificationSettings'),muted=!!settings[activeType+':'+activeName],actions=$('nexChatProfileActions');actions.innerHTML='';
   const action=(icon,label,fn)=>{const b=document.createElement('button');b.type='button';b.className='nex-chat-profile-action';b.innerHTML='<i class="fas '+icon+'"></i><span>'+label+'</span>';b.addEventListener('click',fn);actions.appendChild(b);};
   action(muted?'fa-bell':'fa-bell-slash',muted?'فعال‌کردن اعلان':'بی‌صدا کردن',toggleNotifications);
   action('fa-link','کپی شناسه',copyIdentifier);action('fa-user-plus','افزودن عضو',openMemberPicker);
   $('nexChatProfileEdit').onclick=activeType==='channel'?()=>window.openNexChannelEdit?.(activeName):openGroupEditor;
   $('nexChatProfile').classList.add('open');$('nexChatProfile').setAttribute('aria-hidden','false');renderTab('media');
+ }
+ function renderGroupMembers(){
+  const list=$('nexChatProfileMembers');if(!list)return;list.innerHTML='';
+  const data=readCurrent(),members=memberNames(data),admins=Array.isArray(data.admins)?data.admins:[];
+  const query=String($('nexChatMemberSearch')?.value||'').trim().toLocaleLowerCase();
+  const rows=[{name:'شما',role:'مالک گروه',owner:true},...members.map(name=>({name:String(name),role:admins.includes(name)?'مدیر':'عضو'}))].filter(m=>m.name.toLocaleLowerCase().includes(query));
+  if(!rows.length){const empty=document.createElement('div');empty.className='nex-chat-profile-empty';empty.textContent='عضوی با این نام پیدا نشد.';list.appendChild(empty);return;}
+  rows.forEach(m=>{
+   const row=document.createElement('div');row.className='nex-chat-profile-member';
+   const av=document.createElement('span');av.className='nex-chat-profile-member-avatar';av.textContent=m.name.slice(0,1)||'?';
+   const copy=document.createElement('div');copy.className='nex-chat-profile-member-copy';
+   const strong=document.createElement('strong');strong.textContent=m.name;
+   const small=document.createElement('small');small.textContent=m.role;copy.append(strong,small);row.append(av,copy);
+   if(activeType==='group'&&!m.owner){
+    const controls=document.createElement('div');controls.className='nex-chat-member-admin-actions';
+    const admin=document.createElement('button');admin.type='button';admin.textContent=admins.includes(m.name)?'لغو مدیریت':'مدیر کردن';
+    admin.addEventListener('click',()=>{const d=readCurrent(),a=Array.isArray(d.admins)?d.admins:[];d.admins=a.includes(m.name)?a.filter(x=>x!==m.name):[...a,m.name];writeCurrent(d);renderGroupMembers();});
+    const remove=document.createElement('button');remove.type='button';remove.className='is-danger';remove.textContent='حذف';
+    remove.addEventListener('click',()=>{if(!confirm('این عضو از گروه حذف شود؟'))return;const d=readCurrent();d.members=memberNames(d).filter(x=>x!==m.name);d.admins=(Array.isArray(d.admins)?d.admins:[]).filter(x=>x!==m.name);writeCurrent(d);showPage();});
+    controls.append(admin,remove);row.appendChild(controls);
+   }
+   list.appendChild(row);
+  });
  }
  function closePage(){$('nexChatProfile').classList.remove('open');$('nexChatProfile').setAttribute('aria-hidden','true');}
  function toggleNotifications(){const key=activeType+':'+activeName,all=parseStore('nexChatNotificationSettings');all[key]=!all[key];localStorage.setItem('nexChatNotificationSettings',JSON.stringify(all));showPage();}
@@ -82,6 +99,7 @@
   $('nexChatProfileMenu')?.addEventListener('click',e=>{const action=e.target.closest('button')?.dataset.action;if(!action)return;$('nexChatProfileMenu').hidden=true;if(action==='copy')copyIdentifier();if(action==='edit')$('nexChatProfileEdit').click();});
   document.addEventListener('click',e=>{if(!e.target.closest('#nexChatProfileMore')&&!e.target.closest('#nexChatProfileMenu')&&$('nexChatProfileMenu'))$('nexChatProfileMenu').hidden=true;});
   $('nexChatAddMember')?.addEventListener('click',openMemberPicker);
+  $('nexChatMemberSearch')?.addEventListener('input',renderGroupMembers);
   $('nexChatMembersPickerClose')?.addEventListener('click',closeMemberPicker);
   $('nexChatMembersPickerSave')?.addEventListener('click',saveMembers);
   $('nexGroupEditClose')?.addEventListener('click',closeGroupEditor);
