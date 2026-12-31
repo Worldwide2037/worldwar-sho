@@ -431,14 +431,14 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .chat-title-row {
     display: flex;
     flex-direction: row;
-    direction: ltr;
+    direction: rtl;
     align-items: center;
     gap: 6px;
     min-width: 0;
 }
-.chat-title-row .chat-verified-badge { order: 1; }
+.chat-title-row .chat-bot-type-badge { order: 1; }
 .chat-title-row h4 { order: 2; min-width: 0; direction: rtl; }
-.chat-title-row .chat-bot-type-badge { order: 3; }
+.chat-title-row .chat-verified-badge { order: 3; }
 .chat-verified-badge {
     width: 15px;
     height: 15px;
