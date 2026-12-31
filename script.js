@@ -1,89 +1,390 @@
+
+/* ==========================================
+   NEX - Main Application
+   Updated: Chat Preview + Database Compatibility
+========================================== */
+
+
 // --- 1. مدیریت تب‌ها ---
+
 function switchTab(tabName) {
-    document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
-    document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
-    
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+        pane.classList.remove('active');
+    });
+
+    document.querySelectorAll('.nav-item').forEach(nav => {
+        nav.classList.remove('active');
+    });
+
     const targetTab = document.getElementById('tab-' + tabName);
     const targetNav = document.getElementById('nav-' + tabName);
-    
+
     if (targetTab && targetNav) {
         targetTab.classList.add('active');
         targetNav.classList.add('active');
     }
 
     const headerTitle = document.getElementById('mainHeaderTitle');
+
     if (headerTitle) {
-        headerTitle.style.visibility = tabName === 'chats' ? 'visible' : 'hidden';
+        headerTitle.style.visibility =
+            tabName === 'chats' ? 'visible' : 'hidden';
     }
 }
+
 
 // --- 2. تغییر تم ---
+
 function toggleTheme() {
     const body = document.body;
+
     body.classList.toggle('light-theme');
-    if (body.classList.contains('light-theme')) {
-        localStorage.setItem('nexTheme', 'light');
-    } else {
-        localStorage.setItem('nexTheme', 'dark');
+
+    localStorage.setItem(
+        'nexTheme',
+        body.classList.contains('light-theme') ? 'light' : 'dark'
+    );
+}
+
+
+// --- 3. ساخت گروه ---
+
+let currentGroupType = 'public';
+
+function createNewChat(type) {
+    if (type === 'channel') {
+        return alert('ساخت کانال فعلاً در دسترس نیست.');
+    }
+
+    const modal = document.getElementById('createGroupModal');
+
+    if (!modal) return;
+
+    modal.classList.add('show');
+
+    document.getElementById('groupNameInput').value = '';
+    document.getElementById('groupLinkInput').value = '';
+
+    document.querySelectorAll('.member-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+
+    selectGroupType('public');
+}
+
+
+function closeCreateGroupModal() {
+    const modal = document.getElementById('createGroupModal');
+
+    if (modal) {
+        modal.classList.remove('show');
     }
 }
 
-// --- 3. ساخت گروه (بدون تغییر) ---
-function createNewChat(type) {
-    if (type === 'channel') return alert('ساخت کانال فعلاً در دسترس نیست.');
-    document.getElementById('createGroupModal').classList.add('show');
-    document.getElementById('groupNameInput').value = '';
-    document.getElementById('groupLinkInput').value = '';
-    document.querySelectorAll('.member-checkbox').forEach(cb => cb.checked = false);
-    selectGroupType('public');
-}
-function closeCreateGroupModal() { document.getElementById('createGroupModal').classList.remove('show'); }
-let currentGroupType = 'public';
+
 function selectGroupType(type) {
     currentGroupType = type;
-    document.getElementById('typePublic').classList.toggle('active', type === 'public');
-    document.getElementById('typePrivate').classList.toggle('active', type === 'private');
-    document.getElementById('publicLinkSection').style.display = type === 'public' ? 'block' : 'none';
+
+    const publicButton = document.getElementById('typePublic');
+    const privateButton = document.getElementById('typePrivate');
+    const publicSection = document.getElementById('publicLinkSection');
+
+    if (publicButton) {
+        publicButton.classList.toggle('active', type === 'public');
+    }
+
+    if (privateButton) {
+        privateButton.classList.toggle('active', type === 'private');
+    }
+
+    if (publicSection) {
+        publicSection.style.display =
+            type === 'public' ? 'block' : 'none';
+    }
 }
+
+
 function submitCreateGroup() {
-    const name = document.getElementById('groupNameInput').value.trim();
-    const link = document.getElementById('groupLinkInput').value.trim();
+    const nameInput = document.getElementById('groupNameInput');
+    const linkInput = document.getElementById('groupLinkInput');
+
+    const name = nameInput.value.trim();
+    const link = linkInput.value.trim();
+
     const selectedMembers = [];
-    document.querySelectorAll('.member-checkbox:checked').forEach(cb => selectedMembers.push(cb.value));
-    if (name === '') return alert('لطفاً اسم گروه را وارد کنید.');
+
+    document.querySelectorAll('.member-checkbox:checked').forEach(cb => {
+        selectedMembers.push(cb.value);
+    });
+
+    if (!name) {
+        return alert('لطفاً اسم گروه را وارد کنید.');
+    }
 
     const groupInfo = {
-        name: name, type: currentGroupType,
-        link: currentGroupType === 'public' ? (link || name.toLowerCase().replace(/\s+/g, '_')) : '',
-        members: selectedMembers, description: 'گروه جدیدی ایجاد شد.'
+        name: name,
+        type: currentGroupType,
+        link: currentGroupType === 'public'
+            ? (link || name.toLowerCase().replace(/\s+/g, '_'))
+            : '',
+        members: selectedMembers,
+        description: 'گروه جدیدی ایجاد شد.'
     };
-    let groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
-    groups[name] = groupInfo;
-    localStorage.setItem('nexGroups', JSON.stringify(groups));
 
-    addChatToList(name, 'group', selectedMembers.length + 1);
+    const groups =
+        JSON.parse(localStorage.getItem('nexGroups')) || {};
+
+    groups[name] = groupInfo;
+
+    localStorage.setItem(
+        'nexGroups',
+        JSON.stringify(groups)
+    );
+
+    addChatToList(
+        name,
+        'group',
+        selectedMembers.length + 1
+    );
+
     closeCreateGroupModal();
     switchTab('chats');
 }
 
-// --- 4. مدیریت لیست چت‌ها ---
-function addChatToList(name, type, memberCount = '') {
-    const chatList = document.getElementById('mainChatList');
-    const newChat = document.createElement('div');
-    newChat.className = 'chat-item';
-    newChat.onclick = () => { openChat(name, type); if(type === 'group') loadGroupInfo(name); };
-    
-    let touchTimer;
-    newChat.addEventListener('touchstart', (e) => { touchTimer = setTimeout(() => { e.preventDefault(); showDeleteChatMenu(e.touches[0].clientX, e.touches[0].clientY, newChat, name); }, 600); });
-    newChat.addEventListener('touchend', () => clearTimeout(touchTimer));
 
-    const icon = type === 'group' ? 'fa-users' : (type === 'saved' ? 'fa-bookmark' : 'fa-user');
-    const bg = type === 'group' ? 'bg-blue' : (type === 'saved' ? 'bg-green' : 'bg-purple');
-    newChat.innerHTML = `<div class="chat-avatar ${bg}"><i class="fas ${icon}"></i></div><div class="chat-info"><div class="chat-top"><h4>${name}</h4><span class="chat-time">اکنون</span></div><p>${type === 'group' ? `گروه (${memberCount} عضو)` : 'چت شخصی'}</p></div>`;
-    chatList.prepend(newChat);
+// --- 4. ابزارهای دیتابیس ---
+// سازگار با نسخه قدیمی و نسخه جدید database.js
+
+async function getChatMessages(chatId) {
+    // نسخه جدید دیتابیس
+    if (
+        window.DB &&
+        typeof window.DB.getMessages === 'function'
+    ) {
+        return await window.DB.getMessages(chatId);
+    }
+
+    // نسخه قدیمی دیتابیس
+    if (typeof window.initDatabase === 'function') {
+        await window.initDatabase();
+    }
+
+    if (typeof window.getMessages === 'function') {
+        return await window.getMessages(chatId);
+    }
+
+    throw new Error('تابع دریافت پیام در دیتابیس پیدا نشد.');
 }
 
-// --- 5. مدیریت محیط چت ---
+
+async function saveChatMessage(chatId, text, sender) {
+    // نسخه جدید دیتابیس
+    if (
+        window.DB &&
+        typeof window.DB.saveMessage === 'function'
+    ) {
+        return await window.DB.saveMessage(
+            chatId,
+            text,
+            sender
+        );
+    }
+
+    // نسخه قدیمی دیتابیس
+    if (typeof window.initDatabase === 'function') {
+        await window.initDatabase();
+    }
+
+    if (typeof window.saveMessage === 'function') {
+        return await window.saveMessage(
+            chatId,
+            text,
+            sender
+        );
+    }
+
+    throw new Error('تابع ذخیره پیام در دیتابیس پیدا نشد.');
+}
+
+
+// --- 5. مدیریت فهرست گفتگوها ---
+
+function findChatListItem(name) {
+    const chatList = document.getElementById('mainChatList');
+
+    if (!chatList) return null;
+
+    return [...chatList.querySelectorAll('.chat-item')].find(item => {
+        const title = item.querySelector('.chat-info h4');
+
+        return title &&
+            title.textContent.trim() === String(name);
+    });
+}
+
+
+function formatChatTime(timestamp) {
+    if (!timestamp) return '';
+
+    const date = new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    return date.toLocaleTimeString('fa-IR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+}
+
+
+// نمایش آخرین پیام همراه نام فرستنده
+function updateChatPreview(
+    name,
+    sender,
+    text,
+    timestamp = Date.now(),
+    type = 'normal'
+) {
+    let chatItem = findChatListItem(name);
+
+    if (!chatItem) {
+        chatItem = addChatToList(name, type);
+    }
+
+    if (!chatItem) return;
+
+    const preview = chatItem.querySelector('.chat-info p');
+
+    if (preview) {
+        const senderName =
+            sender === 'me' || sender === 'شما'
+                ? 'شما'
+                : String(sender || name);
+
+        preview.textContent =
+            `${senderName}: ${String(text || '')}`;
+    }
+
+    const timeElement = chatItem.querySelector('.chat-time');
+
+    if (timeElement) {
+        timeElement.textContent =
+            formatChatTime(timestamp) || 'اکنون';
+    }
+
+    // انتقال گفتگوی دارای پیام جدید به ابتدای فهرست
+    const chatList = document.getElementById('mainChatList');
+
+    if (chatList && chatItem.parentElement === chatList) {
+        chatList.prepend(chatItem);
+    }
+}
+
+
+// ساخت یک گفتگو در فهرست
+function addChatToList(name, type, memberCount = '') {
+    const chatList = document.getElementById('mainChatList');
+
+    if (!chatList) return null;
+
+    // جلوگیری از ساخت گفتگوی تکراری
+    const existing = findChatListItem(name);
+
+    if (existing) return existing;
+
+    const newChat = document.createElement('div');
+
+    newChat.className = 'chat-item';
+
+    newChat.onclick = () => {
+        openChat(name, type);
+
+        if (type === 'group') {
+            loadGroupInfo(name);
+        }
+    };
+
+    let touchTimer;
+
+    newChat.addEventListener('touchstart', e => {
+        touchTimer = setTimeout(() => {
+            if (!e.touches.length) return;
+
+            const touch = e.touches[0];
+
+            showDeleteChatMenu(
+                touch.clientX,
+                touch.clientY,
+                newChat,
+                name
+            );
+        }, 600);
+    });
+
+    newChat.addEventListener('touchend', () => {
+        clearTimeout(touchTimer);
+    });
+
+    newChat.addEventListener('touchmove', () => {
+        clearTimeout(touchTimer);
+    });
+
+    newChat.addEventListener('touchcancel', () => {
+        clearTimeout(touchTimer);
+    });
+
+    const icon = type === 'group'
+        ? 'fa-users'
+        : (type === 'saved' ? 'fa-bookmark' : 'fa-user');
+
+    const bg = type === 'group'
+        ? 'bg-blue'
+        : (type === 'saved' ? 'bg-green' : 'bg-purple');
+
+    const avatar = document.createElement('div');
+    avatar.className = `chat-avatar ${bg}`;
+
+    const avatarIcon = document.createElement('i');
+    avatarIcon.className = `fas ${icon}`;
+
+    avatar.appendChild(avatarIcon);
+
+    const info = document.createElement('div');
+    info.className = 'chat-info';
+
+    const top = document.createElement('div');
+    top.className = 'chat-top';
+
+    const title = document.createElement('h4');
+    title.textContent = name;
+
+    const time = document.createElement('span');
+    time.className = 'chat-time';
+    time.textContent = 'اکنون';
+
+    const preview = document.createElement('p');
+
+    preview.textContent = type === 'group'
+        ? `گروه (${memberCount} عضو)`
+        : 'چت شخصی';
+
+    top.appendChild(title);
+    top.appendChild(time);
+
+    info.appendChild(top);
+    info.appendChild(preview);
+
+    newChat.appendChild(avatar);
+    newChat.appendChild(info);
+
+    chatList.prepend(newChat);
+
+    return newChat;
+}
+
+
+// --- 6. مدیریت محیط چت ---
+
 const chatRoom = document.getElementById('chatRoom');
 const chatBox = document.getElementById('chatBox');
 const chatTitle = document.getElementById('chatRoomTitle');
@@ -92,223 +393,602 @@ const sendBtn = document.getElementById('sendBtn');
 const micBtn = document.getElementById('micBtn');
 const chatInputArea = document.getElementById('chatInputArea');
 
-async function openChat(name, type) {
-    chatTitle.textContent = name;
-    chatRoom.classList.add('active-chat');
-    chatRoom.style.display = 'flex'; // اطمینان از نمایش
-    setTimeout(() => { chatRoom.style.transform = 'translateY(0)'; chatRoom.style.opacity = '1'; }, 10);
-    chatBox.innerHTML = ''; 
+let currentChatType = 'normal';
+let openChatRequestId = 0;
 
-    const avatarDiv = document.getElementById('chatHeaderAvatar');
-    const subtitle = document.getElementById('chatRoomSubtitle');
-    
+
+async function openChat(name, type) {
+    currentChatType = type;
+
+    const requestId = ++openChatRequestId;
+
+    chatTitle.textContent = name;
+
+    chatRoom.classList.add('active-chat');
+    chatRoom.style.display = 'flex';
+
+    setTimeout(() => {
+        if (requestId !== openChatRequestId) return;
+
+        chatRoom.style.transform = 'translateY(0)';
+        chatRoom.style.opacity = '1';
+    }, 10);
+
+    chatBox.innerHTML = '';
+
+    const avatarDiv =
+        document.getElementById('chatHeaderAvatar');
+
+    const subtitle =
+        document.getElementById('chatRoomSubtitle');
+
     if (avatarDiv && subtitle) {
         if (type === 'group' || type === 'channel') {
-            avatarDiv.innerHTML = '<i class="fas fa-users"></i>';
-            let groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
+            avatarDiv.innerHTML =
+                '<i class="fas fa-users"></i>';
+
+            const groups =
+                JSON.parse(localStorage.getItem('nexGroups')) || {};
+
             if (groups[name]) {
-                subtitle.textContent = `مشترک ${groups[name].members.length + 1}`;
+                subtitle.textContent =
+                    `مشترک ${groups[name].members.length + 1}`;
             } else {
                 subtitle.textContent = 'گروه';
             }
+
         } else if (type === 'saved') {
-            avatarDiv.innerHTML = '<i class="fas fa-bookmark"></i>';
+            avatarDiv.innerHTML =
+                '<i class="fas fa-bookmark"></i>';
+
             subtitle.textContent = 'ذخیره شده';
+
         } else {
-            avatarDiv.innerHTML = '<i class="fas fa-user"></i>';
+            avatarDiv.innerHTML =
+                '<i class="fas fa-user"></i>';
+
             subtitle.textContent = 'آنلاین';
         }
     }
 
     if (type === 'nex') {
-        if (chatInputArea) chatInputArea.style.display = 'none'; 
-        chatBox.innerHTML = `<div class="message msg-received" style="background: #0078ff; color: white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>`;
+        if (chatInputArea) {
+            chatInputArea.style.display = 'none';
+        }
+
+        chatBox.innerHTML =
+            '<div class="message msg-received" style="background:#0078ff;color:white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>';
+
     } else {
-        if (chatInputArea) chatInputArea.style.display = 'block'; 
-        
-        if (typeof DB !== 'undefined') {
-            const chatId = name === 'پیام‌های ذخیره شده' ? 'saved' : name;
-            try {
-                const msgs = await DB.getMessages(chatId);
-                if (msgs.length === 0) {
-                    chatBox.innerHTML = `<div class="message msg-received" style="text-align:center; background:transparent; color:#7f91a4;">هنوز پیامی ارسال نشده.</div>`;
-                } else {
-                    msgs.forEach(m => renderMessage(m.text, m.sender, chatBox));
-                }
-            } catch (error) {
-                console.error("خطا در خواندن دیتابیس:", error);
+        if (chatInputArea) {
+            chatInputArea.style.display = 'block';
+        }
+
+        const chatId =
+            name === 'پیام‌های ذخیره شده' ? 'saved' : name;
+
+        try {
+            const msgs = await getChatMessages(chatId);
+
+            // جلوگیری از نمایش پیام‌های گفتگوی قبلی
+            if (requestId !== openChatRequestId) return;
+
+            if (!msgs || msgs.length === 0) {
+                chatBox.innerHTML =
+                    '<div class="message msg-received" style="text-align:center;background:transparent;color:#7f91a4;">هنوز پیامی ارسال نشده.</div>';
+
+            } else {
+                msgs.forEach(message => {
+                    renderMessage(
+                        message.text,
+                        message.sender,
+                        chatBox
+                    );
+                });
+
+                // به‌روزرسانی آخرین پیام در فهرست
+                const lastMessage = msgs[msgs.length - 1];
+
+                updateChatPreview(
+                    name,
+                    lastMessage.sender,
+                    lastMessage.text,
+                    lastMessage.timestamp,
+                    type
+                );
+            }
+
+        } catch (error) {
+            console.error('خطا در خواندن دیتابیس:', error);
+
+            if (requestId === openChatRequestId) {
+                chatBox.innerHTML =
+                    '<div class="message msg-received">خطا در دریافت پیام‌ها.</div>';
             }
         }
     }
-    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (requestId === openChatRequestId) {
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
 }
 
-function closeChat() { 
+
+function closeChat() {
+    ++openChatRequestId;
+
     chatRoom.classList.remove('active-chat');
+
     chatRoom.style.transform = 'translateY(100%)';
     chatRoom.style.opacity = '0';
-    setTimeout(() => { chatRoom.style.display = 'none'; }, 300); // بعد از انیمیشن مخفی شود
-    if (chatInputArea) chatInputArea.style.display = 'block'; 
+
+    setTimeout(() => {
+        chatRoom.style.display = 'none';
+    }, 300);
+
+    if (chatInputArea) {
+        chatInputArea.style.display = 'block';
+    }
 }
 
-// --- 6. ارسال پیام ---
-messageInput.addEventListener('input', function() {
-    const hasText = this.value.trim().length > 0;
-    sendBtn.style.display = hasText ? 'flex' : 'none';
-    micBtn.style.display = hasText ? 'none' : 'flex';
-});
+
+// --- 7. ارسال پیام ---
+
+if (messageInput && sendBtn && micBtn) {
+    messageInput.addEventListener('input', function() {
+        const hasText = this.value.trim().length > 0;
+
+        sendBtn.style.display = hasText ? 'flex' : 'none';
+        micBtn.style.display = hasText ? 'none' : 'flex';
+    });
+}
+
 
 async function sendMessage() {
     const text = messageInput.value.trim();
     const currentChat = chatTitle.textContent;
-    
-    if (text === '' || currentChat === 'تیم NEX') return;
 
-    if (typeof DB !== 'undefined') {
-        const chatId = currentChat === 'پیام‌های ذخیره شده' ? 'saved' : currentChat;
-        try {
-            await DB.saveMessage(chatId, text, 'me');
-        } catch (error) {
-            console.error("خطا در ذخیره در دیتابیس:", error);
-        }
+    if (!text || currentChat === 'تیم NEX') return;
+
+    const chatId =
+        currentChat === 'پیام‌های ذخیره شده'
+            ? 'saved'
+            : currentChat;
+
+    const timestamp = Date.now();
+
+    try {
+        await saveChatMessage(chatId, text, 'me');
+
+    } catch (error) {
+        console.error('خطا در ذخیره پیام:', error);
+
+        alert('پیام ذخیره نشد. لطفاً دوباره تلاش کنید.');
+
+        return;
     }
 
     renderMessage(text, 'me', chatBox);
+
+    // به‌روزرسانی پیش‌نمایش آخرین پیام
+    updateChatPreview(
+        currentChat,
+        'me',
+        text,
+        timestamp,
+        currentChatType
+    );
+
     chatBox.scrollTop = chatBox.scrollHeight;
+
     messageInput.value = '';
+
     sendBtn.style.display = 'none';
     micBtn.style.display = 'flex';
 }
 
+
 function renderMessage(text, sender, container) {
     const msg = document.createElement('div');
-    msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
+
+    msg.classList.add(
+        'message',
+        sender === 'me' ? 'msg-sent' : 'msg-received'
+    );
+
     msg.textContent = text;
-    
-    // فعال کردن منوی لمس طولانی برای این پیام
+
     attachMessageEvents(msg);
-    
+
     container.appendChild(msg);
 }
 
-sendBtn.addEventListener('click', sendMessage);
-messageInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
 
-// --- 7. منوی سه نقطه هدر چت ---
-function toggleChatMenu(event) {
-    if(event) event.stopPropagation(); // جلوگیری از بسته شدن فوری
-    const menu = document.getElementById('headerDropdown');
-    if (menu) menu.classList.toggle('show');
+if (sendBtn) {
+    sendBtn.addEventListener('click', sendMessage);
 }
 
-document.addEventListener('click', (e) => {
+if (messageInput) {
+    messageInput.addEventListener('keypress', e => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+}
+
+
+// --- 8. منوی سه نقطه هدر چت ---
+
+function toggleChatMenu(event) {
+    if (event) {
+        event.stopPropagation();
+    }
+
     const menu = document.getElementById('headerDropdown');
-    if (menu && !menu.contains(e.target) && !e.target.closest('.chat-room-header .glass-btn')) {
+
+    if (menu) {
+        menu.classList.toggle('show');
+    }
+}
+
+
+document.addEventListener('click', e => {
+    const menu = document.getElementById('headerDropdown');
+
+    if (
+        menu &&
+        !menu.contains(e.target) &&
+        !e.target.closest('.chat-room-header .glass-btn')
+    ) {
         menu.classList.remove('show');
     }
 });
 
-// --- 8. منوی لمس طولانی روی پیام (Context Menu) ---
+
+// --- 9. منوی لمس طولانی پیام ---
+
 let currentSelectedMessage = null;
 let longPressTimer;
 
+
 function showContextMenu(x, y, element) {
-    const menu = document.getElementById('messageContextMenu');
+    const menu =
+        document.getElementById('messageContextMenu');
+
+    if (!menu) return;
+
     currentSelectedMessage = element;
-    
-    // تنظیم موقعیت منو
-    menu.style.left = Math.min(x, window.innerWidth - 210) + 'px';
-    menu.style.top = Math.min(y, window.innerHeight - 300) + 'px';
+
+    menu.style.left =
+        Math.max(5, Math.min(x, window.innerWidth - 210)) + 'px';
+
+    menu.style.top =
+        Math.max(5, Math.min(y, window.innerHeight - 300)) + 'px';
+
     menu.classList.add('show');
 
     document.addEventListener('click', function closeMenu(e) {
         if (!menu.contains(e.target)) {
             menu.classList.remove('show');
+
             document.removeEventListener('click', closeMenu);
         }
     });
 }
 
+
 function attachMessageEvents(messageElement) {
-    // برای موبایل
-    messageElement.addEventListener('touchstart', (e) => {
+    messageElement.addEventListener('touchstart', e => {
         longPressTimer = setTimeout(() => {
-            e.preventDefault();
+            if (!e.touches.length) return;
+
             const touch = e.touches[0];
-            showContextMenu(touch.clientX, touch.clientY, messageElement);
+
+            showContextMenu(
+                touch.clientX,
+                touch.clientY,
+                messageElement
+            );
         }, 500);
     });
-    messageElement.addEventListener('touchend', () => clearTimeout(longPressTimer));
-    messageElement.addEventListener('touchmove', () => clearTimeout(longPressTimer));
 
-    // برای دسکتاپ
-    messageElement.addEventListener('contextmenu', (e) => {
+    messageElement.addEventListener('touchend', () => {
+        clearTimeout(longPressTimer);
+    });
+
+    messageElement.addEventListener('touchmove', () => {
+        clearTimeout(longPressTimer);
+    });
+
+    messageElement.addEventListener('touchcancel', () => {
+        clearTimeout(longPressTimer);
+    });
+
+    messageElement.addEventListener('contextmenu', e => {
         e.preventDefault();
-        showContextMenu(e.clientX, e.clientY, messageElement);
+
+        showContextMenu(
+            e.clientX,
+            e.clientY,
+            messageElement
+        );
     });
 }
 
+
 function handleMsgAction(action) {
-    const menu = document.getElementById('messageContextMenu');
+    const menu =
+        document.getElementById('messageContextMenu');
+
     if (action === 'delete' && currentSelectedMessage) {
         currentSelectedMessage.remove();
+
     } else if (action === 'copy' && currentSelectedMessage) {
-        navigator.clipboard.writeText(currentSelectedMessage.textContent);
+        if (navigator.clipboard) {
+            navigator.clipboard.writeText(
+                currentSelectedMessage.textContent
+            );
+        }
+
     } else {
         alert(`اکشن ${action} انتخاب شد.`);
     }
-    menu.classList.remove('show');
-}
 
-// --- 9. منوهای راست کلیک لیست چت ---
-function createContextMenu(items) {
-    let menu = document.getElementById('contextMenu');
-    if (menu) menu.remove();
-    menu = document.createElement('div');
-    menu.id = 'contextMenu'; menu.className = 'context-menu';
-    items.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'context-item';
-        div.innerHTML = `<i class="fas ${item.icon}"></i> ${item.label}`;
-        div.onclick = item.action;
-        menu.appendChild(div);
-    });
-    document.body.appendChild(menu); return menu;
-}
-function showDeleteChatMenu(x, y, chatElement, chatName) {
-    const menu = createContextMenu([
-        { label: 'حذف گفتگو', icon: 'fa-trash', action: () => {
-            if(confirm('آیا از حذف این گفتگو مطمئن هستید؟')) {
-                chatElement.remove();
-                let groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
-                if(groups[chatName]) { delete groups[chatName]; localStorage.setItem('nexGroups', JSON.stringify(groups)); }
-            }
-            menu.remove();
-        }}
-    ]);
-    menu.style.left = x + 'px'; menu.style.top = y + 'px'; menu.classList.add('show');
-    document.addEventListener('click', () => menu.remove(), { once: true });
-}
-
-// --- 10. اطلاعات گروه و خروج ---
-function loadGroupInfo(groupName) {
-    const groups = JSON.parse(localStorage.getItem('nexGroups')) || {};
-    const info = groups[groupName];
-    if (info) {
-        document.getElementById('groupTitleDisplay').textContent = info.name;
-        document.getElementById('groupDescription').textContent = info.description;
-        document.getElementById('groupLinkDisplay').textContent = info.type === 'public' ? '@' + info.link : 'گروه خصوصی';
-        const membersList = document.getElementById('groupMemberList');
-        membersList.innerHTML = `<div class="member-item"><div class="member-avatar bg-blue">ش</div><div class="member-name">شما (مدیر)</div></div>`;
-        info.members.forEach(m => membersList.innerHTML += `<div class="member-item"><div class="member-avatar bg-gray">${m[0]}</div><div class="member-name">${m}</div></div>`);
-        document.getElementById('groupInfoScreen').style.display = 'flex';
+    if (menu) {
+        menu.classList.remove('show');
     }
 }
-function showGroupInfoForCurrentChat() { loadGroupInfo(chatTitle.textContent); }
-function closeGroupInfo() { document.getElementById('groupInfoScreen').style.display = 'none'; }
-function logout() { location.reload(); }
 
-document.addEventListener('DOMContentLoaded', () => {
+
+// --- 10. منوی حذف گفتگو ---
+
+function createContextMenu(items) {
+    let menu = document.getElementById('contextMenu');
+
+    if (menu) {
+        menu.remove();
+    }
+
+    menu = document.createElement('div');
+
+    menu.id = 'contextMenu';
+    menu.className = 'context-menu';
+
+    items.forEach(item => {
+        const div = document.createElement('div');
+
+        div.className = 'context-item';
+
+        const icon = document.createElement('i');
+
+        icon.className = `fas ${item.icon}`;
+
+        div.appendChild(icon);
+        div.appendChild(
+            document.createTextNode(' ' + item.label)
+        );
+
+        div.onclick = item.action;
+
+        menu.appendChild(div);
+    });
+
+    document.body.appendChild(menu);
+
+    return menu;
+}
+
+
+function showDeleteChatMenu(x, y, chatElement, chatName) {
+    const menu = createContextMenu([
+        {
+            label: 'حذف گفتگو',
+            icon: 'fa-trash',
+
+            action: () => {
+                if (
+                    confirm('آیا از حذف این گفتگو مطمئن هستید؟')
+                ) {
+                    chatElement.remove();
+
+                    const groups =
+                        JSON.parse(localStorage.getItem('nexGroups')) || {};
+
+                    if (groups[chatName]) {
+                        delete groups[chatName];
+
+                        localStorage.setItem(
+                            'nexGroups',
+                            JSON.stringify(groups)
+                        );
+                    }
+                }
+
+                menu.remove();
+            }
+        }
+    ]);
+
+    menu.style.left =
+        Math.max(5, Math.min(x, window.innerWidth - 200)) + 'px';
+
+    menu.style.top =
+        Math.max(5, Math.min(y, window.innerHeight - 150)) + 'px';
+
+    menu.classList.add('show');
+
+    document.addEventListener('click', () => {
+        if (menu.parentElement) {
+            menu.remove();
+        }
+    }, { once: true });
+}
+
+
+// --- 11. اطلاعات گروه و خروج ---
+
+function loadGroupInfo(groupName) {
+    const groups =
+        JSON.parse(localStorage.getItem('nexGroups')) || {};
+
+    const info = groups[groupName];
+
+    if (!info) return;
+
+    document.getElementById('groupTitleDisplay').textContent =
+        info.name;
+
+    document.getElementById('groupDescription').textContent =
+        info.description;
+
+    document.getElementById('groupLinkDisplay').textContent =
+        info.type === 'public'
+            ? '@' + info.link
+            : 'گروه خصوصی';
+
+    const membersList =
+        document.getElementById('groupMemberList');
+
+    membersList.innerHTML = '';
+
+    const owner = document.createElement('div');
+
+    owner.className = 'member-item';
+
+    const ownerAvatar = document.createElement('div');
+
+    ownerAvatar.className = 'member-avatar bg-blue';
+    ownerAvatar.textContent = 'ش';
+
+    const ownerName = document.createElement('div');
+
+    ownerName.className = 'member-name';
+    ownerName.textContent = 'شما (مدیر)';
+
+    owner.appendChild(ownerAvatar);
+    owner.appendChild(ownerName);
+
+    membersList.appendChild(owner);
+
+    info.members.forEach(memberName => {
+        const member = document.createElement('div');
+
+        member.className = 'member-item';
+
+        const avatar = document.createElement('div');
+
+        avatar.className = 'member-avatar bg-gray';
+        avatar.textContent = String(memberName).charAt(0);
+
+        const name = document.createElement('div');
+
+        name.className = 'member-name';
+        name.textContent = memberName;
+
+        member.appendChild(avatar);
+        member.appendChild(name);
+
+        membersList.appendChild(member);
+    });
+
+    document.getElementById('groupInfoScreen').style.display =
+        'flex';
+}
+
+
+function showGroupInfoForCurrentChat() {
+    loadGroupInfo(chatTitle.textContent);
+}
+
+
+function closeGroupInfo() {
+    document.getElementById('groupInfoScreen').style.display =
+        'none';
+}
+
+
+function logout() {
+    location.reload();
+}
+
+
+// --- 12. بازیابی پیش‌نمایش گفتگوها ---
+
+async function refreshChatPreviews() {
+    const chatList =
+        document.getElementById('mainChatList');
+
+    if (!chatList) return;
+
+    // بازیابی گروه‌های ذخیره‌شده
+    const groups =
+        JSON.parse(localStorage.getItem('nexGroups')) || {};
+
+    Object.values(groups).forEach(group => {
+        addChatToList(
+            group.name,
+            'group',
+            group.members.length + 1
+        );
+    });
+
+    // بازیابی آخرین پیام گفتگوها
+    const chatItems = [
+        ...chatList.querySelectorAll('.chat-item')
+    ];
+
+    for (const item of chatItems) {
+        const title =
+            item.querySelector('.chat-info h4');
+
+        if (!title) continue;
+
+        const name = title.textContent.trim();
+
+        if (name === 'تیم NEX') continue;
+
+        const type =
+            name === 'پیام‌های ذخیره شده'
+                ? 'saved'
+                : (groups[name] ? 'group' : 'normal');
+
+        const chatId =
+            type === 'saved' ? 'saved' : name;
+
+        try {
+            const msgs = await getChatMessages(chatId);
+
+            if (msgs && msgs.length > 0) {
+                const lastMessage = msgs[msgs.length - 1];
+
+                updateChatPreview(
+                    name,
+                    lastMessage.sender,
+                    lastMessage.text,
+                    lastMessage.timestamp,
+                    type
+                );
+            }
+
+        } catch (error) {
+            console.error(
+                `خطا در بازیابی پیام‌های ${name}:`,
+                error
+            );
+        }
+    }
+}
+
+
+// --- 13. راه‌اندازی اولیه ---
+
+document.addEventListener('DOMContentLoaded', async () => {
     const savedTheme = localStorage.getItem('nexTheme');
-    if (savedTheme === 'light') document.body.classList.add('light-theme');
+
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+    }
+
+    await refreshChatPreviews();
 });
