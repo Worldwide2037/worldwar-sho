@@ -1,0 +1,56 @@
+/* NEX group/channel full profile screens */
+.nex-chat-profile{position:fixed;inset:0;z-index:12020;display:none;flex-direction:column;color:var(--text-color);background:var(--main-bg,#0b1422)}
+.nex-chat-profile.open{display:flex}
+.nex-chat-profile-header{height:62px;flex:0 0 62px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--border-color,rgba(255,255,255,.08));background:var(--glass-bg,rgba(12,25,42,.95));backdrop-filter:blur(18px)}
+.nex-chat-profile-header h2{flex:1;margin:0;font-size:16px;font-weight:750}
+.nex-chat-profile-header button{width:40px;height:40px;border:0;border-radius:50%;color:var(--text-color);background:rgba(130,160,200,.12);font-size:16px}
+.nex-chat-profile-scroll{width:min(100%,680px);margin:0 auto;padding:0 0 34px;overflow:auto;overscroll-behavior:contain}
+.nex-chat-profile-hero{padding:30px 22px 23px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(39,137,255,.17),transparent 70%)}
+.nex-chat-profile-avatar{width:112px;height:112px;display:grid;place-items:center;overflow:hidden;margin:0 auto 15px;border:1px solid rgba(103,184,255,.35);border-radius:32px;color:#91d0ff;background:linear-gradient(145deg,rgba(47,145,255,.23),rgba(37,71,116,.16));font-size:42px;box-shadow:0 12px 38px rgba(0,0,0,.22)}
+.nex-chat-profile-avatar img{width:100%;height:100%;object-fit:cover}
+.nex-chat-profile-hero h2{margin:0;font-size:21px;font-weight:800}
+.nex-chat-profile-username{margin-top:5px;color:#83c7ff;font-size:13px;direction:ltr}
+.nex-chat-profile-hero p{max-width:480px;margin:13px auto 0;color:var(--text-secondary);font-size:13px;line-height:1.8}
+.nex-chat-profile-stats{display:flex;justify-content:center;gap:28px;margin-top:17px;color:var(--text-secondary);font-size:11px}
+.nex-chat-profile-stats strong{color:var(--text-color);font-size:15px}
+.nex-chat-profile-actions{display:flex;justify-content:center;gap:12px;padding:8px 16px 22px}
+.nex-chat-profile-action{min-width:82px;display:flex;flex-direction:column;align-items:center;gap:8px;border:0;color:var(--text-color);background:transparent;font:inherit;font-size:10px}
+.nex-chat-profile-action i{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(105,174,245,.2);border-radius:17px;color:#8acbff;background:rgba(56,137,220,.12);font-size:17px}
+.nex-chat-profile-section{margin:0 15px 14px;padding:17px;border:1px solid var(--border-color,rgba(255,255,255,.08));border-radius:18px;background:rgba(125,155,190,.055)}
+.nex-chat-profile-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.nex-chat-profile-section-heading h3{margin:0;font-size:14px;font-weight:750}
+.nex-chat-profile-section-heading button{border:0;color:#7fc5ff;background:transparent;font:inherit;font-size:11px}
+.nex-chat-profile-info-row{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-top:1px solid var(--border-color,rgba(255,255,255,.06));font-size:12px}
+.nex-chat-profile-info-row>span{flex:0 0 90px;color:var(--text-secondary)}
+.nex-chat-profile-info-row>strong,.nex-chat-profile-info-row>p{margin:0;text-align:left;overflow-wrap:anywhere}
+.nex-chat-profile-info-row>p{flex:1;line-height:1.8}
+.nex-chat-profile-members{display:flex;flex-direction:column;gap:2px}
+.nex-chat-profile-member{display:flex;align-items:center;gap:11px;padding:9px 0}
+.nex-chat-profile-member-avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;color:#b6dcff;background:rgba(65,142,220,.2);font-size:15px;font-weight:700}
+.nex-chat-profile-member-copy{display:flex;flex-direction:column;gap:3px}
+.nex-chat-profile-member-copy strong{font-size:12px}.nex-chat-profile-member-copy small{color:var(--text-secondary);font-size:10px}
+.nex-chat-profile-tabs{display:flex;gap:5px;padding:4px;border-radius:12px;background:rgba(120,150,190,.08)}
+.nex-chat-profile-tabs button{flex:1;padding:10px 5px;border:0;border-radius:9px;color:var(--text-secondary);background:transparent;font:inherit;font-size:11px}
+.nex-chat-profile-tabs button.active{color:#fff;background:linear-gradient(110deg,#258fff,#1266cf)}
+.nex-chat-profile-empty{padding:28px 8px;color:var(--text-secondary);font-size:12px;text-align:center}
+.nex-group-edit-overlay,.nex-chat-members-picker{position:fixed;inset:0;z-index:12040;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,17,.72);backdrop-filter:blur(14px)}
+.nex-group-edit-overlay.open,.nex-chat-members-picker.open{display:flex}
+.nex-group-edit-card,.nex-chat-members-picker-card{width:min(100%,500px);max-height:min(88dvh,720px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(135,185,240,.18);border-radius:22px;color:var(--text-color);background:var(--main-bg,#0d1929);box-shadow:0 25px 90px rgba(0,0,0,.4)}
+.nex-group-edit-card>header,.nex-chat-members-picker-card>header{display:flex;align-items:center;gap:13px;padding:16px 18px;border-bottom:1px solid var(--border-color,rgba(255,255,255,.08))}
+.nex-group-edit-card>header h2,.nex-chat-members-picker-card>header h3{flex:1;margin:0;font-size:16px}
+.nex-group-edit-card>header button,.nex-chat-members-picker-card>header button{width:36px;height:36px;border:0;border-radius:50%;color:var(--text-color);background:rgba(130,160,200,.12)}
+.nex-group-edit-card>main{padding:20px;overflow:auto}
+.nex-group-edit-card>main label{display:block;margin-bottom:17px}
+.nex-group-edit-card>main label span,.nex-group-edit-label{display:block;margin-bottom:8px;font-size:12px;font-weight:700}
+.nex-group-edit-card input,.nex-group-edit-card textarea{width:100%;box-sizing:border-box;padding:13px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:12px;outline:none;color:var(--text-color);background:rgba(120,150,190,.08);font:inherit;font-size:13px}
+.nex-group-edit-types{display:flex;gap:9px;margin:10px 0 18px}
+.nex-group-edit-types button{flex:1;padding:12px;border:1px solid var(--border-color,rgba(255,255,255,.12));border-radius:12px;color:var(--text-color);background:rgba(120,150,190,.06);font:inherit}
+.nex-group-edit-types button.active{border-color:#369bff;background:rgba(48,139,235,.14)}
+.nex-group-edit-card>main p{color:var(--text-secondary);font-size:10px;line-height:1.8}
+.nex-group-edit-card>footer,.nex-chat-members-picker-card>footer{padding:13px 18px;border-top:1px solid var(--border-color,rgba(255,255,255,.08))}
+.nex-group-edit-card>footer button,.nex-chat-members-picker-card>footer button{width:100%;min-height:45px;border:0;border-radius:12px;color:#fff;background:linear-gradient(110deg,#258fff,#1266cf);font:inherit;font-weight:700}
+.nex-chat-members-picker-card>div{padding:12px 18px;overflow:auto}
+.nex-chat-member-choice{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--border-color,rgba(255,255,255,.06));font-size:13px}
+.nex-chat-member-choice input{accent-color:#258fff}
+.nex-chat-profile [hidden],.nex-group-edit-overlay [hidden]{display:none!important}
+@media(min-width:700px){.nex-chat-profile{background:rgba(3,9,20,.72);backdrop-filter:blur(12px)}.nex-chat-profile-scroll{width:min(100%,680px);background:var(--main-bg,#0b1422);border-inline:1px solid var(--border-color,rgba(255,255,255,.08))}}
