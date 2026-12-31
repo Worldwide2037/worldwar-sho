@@ -733,3 +733,27 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .profile-cancel-button { background: var(--bg-color); color: var(--text-color); }
 .profile-save-button { background: var(--accent-color); color: #fff; }
 .profile-local-note { text-align: center; margin: 12px 0 0; }
+
+
+/* --- بهبودهای صفحه پروفایل و درباره NEX --- */
+#tab-profile { overflow-y: auto; padding-bottom: 105px; }
+#tab-profile .profile-header { padding: 28px 20px 24px; }
+#tab-profile .profile-avatar { position: relative; overflow: hidden; border: 3px solid rgba(0,120,255,.28); box-shadow: 0 8px 24px rgba(0,120,255,.16); }
+#tab-profile .profile-avatar img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.profile-avatar-edit { position: absolute; bottom: 0; right: 0; width: 29px; height: 29px; display: grid; place-items: center; border: 2px solid var(--card-bg); border-radius: 50%; background: var(--accent-color); color: #fff; font-size: 12px; }
+.profile-username { direction: ltr; color: var(--accent-color); font-size: 13px; margin: 2px 0 8px; }
+.profile-bio { max-width: 280px; color: var(--text-secondary); font-size: 13px; line-height: 1.7; text-align: center; margin: 4px 0 15px; }
+.profile-edit-button { border: 1px solid rgba(0,120,255,.35); border-radius: 12px; padding: 10px 17px; background: rgba(0,120,255,.12); color: var(--accent-color); font: inherit; font-size: 13px; cursor: pointer; }
+#tab-profile .settings-list { padding: 10px 12px; }
+#tab-profile .setting-item { margin: 3px 0; padding: 15px 14px; border: 1px solid var(--border-color); border-radius: 13px; background: var(--card-bg); }
+#tab-profile .setting-item span { flex: 1; }
+.about-nex-arrow { margin-right: auto; color: var(--text-secondary); font-size: 12px; }
+.about-nex-card { text-align: right; }
+.about-nex-brand { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 0 18px; }
+.about-nex-logo { width: 66px; height: 66px; display: grid; place-items: center; border-radius: 20px; background: linear-gradient(145deg,#168bff,#0754c7); color: white; font-size: 28px; box-shadow: 0 9px 25px rgba(0,120,255,.25); }
+.about-nex-brand strong { font-size: 23px; letter-spacing: 2px; }
+.about-nex-brand span, .about-nex-description, .about-nex-version { color: var(--text-secondary); font-size: 13px; }
+.about-nex-description { line-height: 2; text-align: center; margin: 0 0 18px; }
+.about-nex-version { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--border-color); }
+.about-nex-version strong { color: var(--text-color); direction: ltr; }
+.about-nex-close { width: 100%; margin-top: 10px; font: inherit; padding: 11px; border: 0; border-radius: 10px; cursor: pointer; }
