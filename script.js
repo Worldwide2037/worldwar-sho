@@ -381,15 +381,16 @@ let activeChatFolder = 'all';
 
 function getChatFolderType(item) {
     if (!item) return 'personal';
+    const declared = item.dataset.chatType || '';
+    if (declared === 'group' || declared === 'channel') return declared;
+    if (declared === 'bot') return 'bot';
     const title = item.querySelector('.chat-info h4')?.textContent.trim() || '';
     const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
     const channels = JSON.parse(localStorage.getItem('nexChannels') || '{}');
-
-    // داده ذخیره‌شده مرجع اصلی نوع گفتگو است؛ پوشه‌ها با هم قاطی نمی‌شوند.
     if (channels[title]) { item.dataset.chatType = 'channel'; return 'channel'; }
     if (groups[title]) { item.dataset.chatType = 'group'; return 'group'; }
     if (item.querySelector('.chat-bot-type-badge')) { item.dataset.chatType = 'bot'; return 'bot'; }
-    return item.dataset.chatType || 'personal';
+    return declared || 'personal';
 }
 
 function setChatFolder(folder) {
