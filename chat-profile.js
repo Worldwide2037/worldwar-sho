@@ -1,6 +1,6 @@
 /* NEX — complete local group/channel information pages. */
 (() => {
- let activeName='',activeType='',editType='public';
+ let activeName='',activeType='',editType='public',groupPhoto='';
  const $=id=>document.getElementById(id);
  const parseStore=key=>{try{return JSON.parse(localStorage.getItem(key)||'{}')||{}}catch(_){return{}}};
  const storeKey=()=>activeType==='channel'?'nexChannels':'nexGroups';
@@ -38,13 +38,13 @@
  function closePage(){$('nexChatProfile').classList.remove('open');$('nexChatProfile').setAttribute('aria-hidden','true');}
  function toggleNotifications(){const key=activeType+':'+activeName,all=parseStore('nexChatNotificationSettings');all[key]=!all[key];localStorage.setItem('nexChatNotificationSettings',JSON.stringify(all));showPage();}
  async function copyIdentifier(){const d=readCurrent(),value=d.type==='public'?'@'+(activeType==='channel'?d.username:d.link||''):'گفتگوی خصوصی: '+activeName;try{await navigator.clipboard.writeText(value);alert('شناسه کپی شد.');}catch(_){alert(value);}}
- function openGroupEditor(){const d=readCurrent();$('nexGroupEditName').value=d.name||activeName;$('nexGroupEditDescription').value=d.description||'';$('nexGroupEditLink').value=d.link||'';chooseGroupEditType(d.type||'public');$('nexGroupEdit').classList.add('open');$('nexGroupEdit').setAttribute('aria-hidden','false');}
+ function openGroupEditor(){const d=readCurrent();groupPhoto=d.photo||'';const preview=$('nexGroupEditPhotoPreview');preview.innerHTML='';if(groupPhoto){const img=document.createElement('img');img.src=groupPhoto;img.alt='عکس گروه';preview.appendChild(img);}else{preview.innerHTML='<i class="fas fa-camera"></i><span>تغییر عکس گروه</span>';}$('nexGroupEditName').value=d.name||activeName;$('nexGroupEditDescription').value=d.description||'';$('nexGroupEditLink').value=d.link||'';chooseGroupEditType(d.type||'public');$('nexGroupEdit').classList.add('open');$('nexGroupEdit').setAttribute('aria-hidden','false');}
  function closeGroupEditor(){$('nexGroupEdit').classList.remove('open');$('nexGroupEdit').setAttribute('aria-hidden','true');}
  function chooseGroupEditType(v){editType=v==='private'?'private':'public';$('nexGroupEditPublic').classList.toggle('active',editType==='public');$('nexGroupEditPrivate').classList.toggle('active',editType==='private');$('nexGroupEditLinkWrap').hidden=editType!=='public';}
  async function saveGroupEdit(){
   const d=readCurrent(),name=$('nexGroupEditName').value.trim(),link=$('nexGroupEditLink').value.trim().replace(/^@/,'').toLowerCase();
   if(!name){alert('نام گروه را وارد کنید.');return;}if(editType==='public'&&!/^[a-z0-9_]{3,32}$/.test(link)){alert('شناسه عمومی باید ۳ تا ۳۲ نویسه و شامل حروف انگلیسی، عدد یا زیرخط باشد.');return;}
-  const old=activeName,updated={...d,name,description:$('nexGroupEditDescription').value.trim(),type:editType,link:editType==='public'?link:''};
+  const old=activeName,updated={...d,name,description:$('nexGroupEditDescription').value.trim(),type:editType,link:editType==='public'?link:'',photo:groupPhoto};
   if(old!==name&&window.DB?.renameChatMessages){try{await window.DB.renameChatMessages(old,name);}catch(_){alert('انتقال تاریخچه انجام نشد؛ نام گروه تغییر نکرد.');return;}}
   const groups=parseStore('nexGroups');delete groups[old];groups[name]=updated;try{localStorage.setItem('nexGroups',JSON.stringify(groups));}catch(_){alert('ذخیره تغییرات انجام نشد.');return;}
   activeName=name;$('chatRoomTitle').textContent=name;
@@ -73,6 +73,7 @@
   $('nexChatMembersPickerSave')?.addEventListener('click',saveMembers);
   $('nexGroupEditClose')?.addEventListener('click',closeGroupEditor);
   $('nexGroupEditSave')?.addEventListener('click',saveGroupEdit);
+  $('nexGroupEditPhotoInput')?.addEventListener('change',e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')||file.size>1200*1024){alert('یک عکس معتبر با حجم حداکثر ۱.۲ مگابایت انتخاب کنید.');return;}const reader=new FileReader();reader.onload=()=>{groupPhoto=String(reader.result||'');const p=$('nexGroupEditPhotoPreview');p.innerHTML='';const img=document.createElement('img');img.src=groupPhoto;img.alt='پیش‌نمایش عکس گروه';p.appendChild(img);};reader.onerror=()=>alert('خواندن عکس انجام نشد.');reader.readAsDataURL(file);});
   $('nexGroupEditPublic')?.addEventListener('click',()=>chooseGroupEditType('public'));
   $('nexGroupEditPrivate')?.addEventListener('click',()=>chooseGroupEditType('private'));
   $('nexChatProfileTabs')?.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)renderTab(b.dataset.tab);});
