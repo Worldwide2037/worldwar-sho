@@ -569,3 +569,39 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     color: var(--text-secondary);
     font-size: 12px;
 }
+
+
+/* --- نشان تأیید رسمی NEX: پرداخت نهایی --- */
+.chat-verified-badge {
+    position: relative;
+    width: 17px;
+    height: 17px;
+    flex: 0 0 17px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 25%, #78d5ff 0%, #279cff 38%, #0861dc 100%);
+    color: #fff;
+    border: 1px solid rgba(220, 245, 255, 0.9);
+    box-shadow:
+        0 0 0 1px rgba(25, 133, 255, 0.22),
+        0 2px 7px rgba(0, 117, 255, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.38);
+    font-size: 9px;
+    line-height: 1;
+}
+.chat-verified-badge i {
+    font-size: 9px;
+    font-weight: 900;
+    color: #fff;
+    filter: drop-shadow(0 1px 1px rgba(0, 48, 120, 0.28));
+}
+.chat-list-verified {
+    width: 16px;
+    height: 16px;
+    flex-basis: 16px;
+}
+.chat-list-verified i {
+    font-size: 8px;
+}
