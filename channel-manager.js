@@ -12,10 +12,17 @@
         const channels = readChannels();
         const channel = channels[name] || {};
         channel.localViews = channel.localViews || {};
+        let changed = false;
         messages.forEach(message => {
-            const key = String(message.id || message.timestamp);
-            channel.localViews[key] = Number(channel.localViews[key] || 0) + 1;
+            if (!message || message.sender === 'system') return;
+            const key = String(message.id || message.timestamp || '');
+            if (!key) return;
+            if (!Number.isFinite(Number(channel.localViews[key])) || Number(channel.localViews[key]) < 1) {
+                channel.localViews[key] = 1;
+                changed = true;
+            }
         });
+        if (!changed) return;
         channels[name] = channel;
         try { localStorage.setItem('nexChannels', JSON.stringify(channels)); }
         catch (error) { console.warn('ذخیره شمارنده محلی بازدید انجام نشد:', error); }
