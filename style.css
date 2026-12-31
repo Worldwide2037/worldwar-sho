@@ -379,3 +379,28 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
     background: rgba(0, 120, 255, 0.14);
     transform: scale(0.92);
 }
+
+
+/* نشان تأیید آبی BOTFATHER */
+.chat-title-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+.chat-title-row h4 {
+    min-width: 0;
+}
+.chat-verified-badge {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #1689f8;
+    color: #fff;
+    font-size: 9px;
+    line-height: 1;
+    box-shadow: 0 0 8px rgba(22, 137, 248, 0.28);
+}
