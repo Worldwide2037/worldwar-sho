@@ -102,6 +102,7 @@
                     <div class="setting-item" onclick="toggleTheme()"><div class="setting-icon"><i class="fas fa-moon"></i></div><span>تغییر تم (روشن/تاریک)</span></div>
                     <div class="setting-item" onclick="logout()"><div class="setting-icon" style="color: #ff3b30;"><i class="fas fa-sign-out-alt"></i></div><span style="color: #ff3b30;">خروج از حساب</span></div>
                 </div>
+                <button type="button" class="setting-item about-nex-item" onclick="openAboutNex()"><div class="setting-icon"><i class="fas fa-circle-info"></i></div><span>درباره NEX</span><i class="fas fa-chevron-left about-nex-arrow"></i></button>
                 <div class="app-version"><span>NEX نسخه ۱.۰.۰</span></div>
             </div>
 
@@ -218,6 +219,20 @@
                     <button type="button" class="profile-save-button" onclick="saveProfile()">ذخیره تغییرات</button>
                 </div>
                 <p class="profile-local-note">اطلاعات فعلاً فقط روی همین دستگاه ذخیره می‌شود.</p>
+            </div>
+        </div>
+
+        <!-- پنجره درباره NEX -->
+        <div class="profile-editor-overlay" id="aboutNexModal" aria-hidden="true" onclick="if(event.target===this)closeAboutNex()">
+            <div class="profile-editor-card about-nex-card" role="dialog" aria-modal="true" aria-labelledby="aboutNexTitle">
+                <div class="profile-editor-heading">
+                    <h3 id="aboutNexTitle">درباره NEX</h3>
+                    <button type="button" onclick="closeAboutNex()" aria-label="بستن"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="about-nex-brand"><div class="about-nex-logo"><i class="fas fa-comments"></i></div><strong>NEX</strong><span>پیام‌رسان هوشمند و مدرن</span></div>
+                <p class="about-nex-description">NEX فضایی برای گفتگو، ارتباط و دسترسی به خدمات هوشمند است. این نسخه در حال توسعه است و قابلیت‌های بیشتری به‌تدریج به آن اضافه می‌شود.</p>
+                <div class="about-nex-version"><span>نسخه برنامه</span><strong>1.0.0</strong></div>
+                <button type="button" class="profile-save-button about-nex-close" onclick="closeAboutNex()">متوجه شدم</button>
             </div>
         </div>
 
