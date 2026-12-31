@@ -866,6 +866,8 @@ async function openChat(name, type) {
                     }
                 });
 
+                if (type === 'channel') window.NEXChannelManager?.renderPinnedBanner(name, msgs);
+
                 // به‌روزرسانی آخرین پیام در فهرست
                 const lastMessage = msgs[msgs.length - 1];
 
