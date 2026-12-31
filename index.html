@@ -6,7 +6,7 @@
     <title>NEX</title>
     <meta name="color-scheme" content="dark light">
     
-    <link rel="stylesheet" href="style.css?v=20261231-3">
+    <link rel="stylesheet" href="style.css?v=20261231-4">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0078ff">
@@ -90,12 +90,26 @@
                     <div class="service-item"><i class="fas fa-ticket-alt"></i><span>قبض</span></div>
                     <div class="service-item"><i class="fas fa-exchange-alt"></i><span>کارت به کارت</span></div>
                     <div class="service-item"><i class="fas fa-plane-departure"></i><span>عوارض خروج</span></div>
-                    <a class="service-item service-item-link" href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" aria-label="باز کردن بات فادر">
+                    <button class="service-item botfather-service" type="button" onclick="openBotFatherPage()" aria-label="باز کردن BOTFATHER">
                         <i class="fas fa-robot"></i><span>BOTFATHER<br>@BOTFATHER</span>
-                    </a>
+                    </button>
                 </div>
             </div>
         </div>
+
+        <!-- صفحه داخلی BOTFATHER -->
+        <section class="botfather-screen" id="botFatherScreen" aria-hidden="true">
+            <header class="botfather-header">
+                <button class="botfather-close" type="button" onclick="closeBotFatherPage()" aria-label="بستن BOTFATHER">
+                    <i class="fas fa-times"></i>
+                </button>
+                <h2>BOTFATHER</h2>
+            </header>
+            <div class="botfather-content"></div>
+            <footer class="botfather-footer">
+                <button class="botfather-start" type="button">START</button>
+            </footer>
+        </section>
 
         <!-- صفحه مستقل جستجوی گفتگوها -->
         <div class="chat-search-screen" id="chatSearchScreen" aria-hidden="true">
@@ -179,6 +193,6 @@
 
     <script src="database.js"></script>
     <script src="emoji.js"></script>
-    <script src="script.js?v=20261231-3"></script>
+    <script src="script.js?v=20261231-4"></script>
 </body>
   </html>
