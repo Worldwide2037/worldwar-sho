@@ -48,7 +48,8 @@
   if(old!==name&&window.DB?.renameChatMessages){try{await window.DB.renameChatMessages(old,name);}catch(_){alert('انتقال تاریخچه انجام نشد؛ نام گروه تغییر نکرد.');return;}}
   const groups=parseStore('nexGroups');delete groups[old];groups[name]=updated;try{localStorage.setItem('nexGroups',JSON.stringify(groups));}catch(_){alert('ذخیره تغییرات انجام نشد.');return;}
   activeName=name;$('chatRoomTitle').textContent=name;
-  document.querySelectorAll('#mainChatList .chat-item').forEach(item=>{const h=item.querySelector('.chat-info h4');if(h?.textContent.trim()===old){h.textContent=name;item.onclick=()=>window.openChat(name,'group');}});
+  const headerAvatar=$('chatHeaderAvatar');if(headerAvatar){headerAvatar.style.backgroundImage=groupPhoto?'url("'+groupPhoto+'")':'';headerAvatar.style.backgroundSize='cover';headerAvatar.style.backgroundPosition='center';if(!groupPhoto)headerAvatar.innerHTML='<i class="fas fa-users"></i>';}
+  document.querySelectorAll('#mainChatList .chat-item').forEach(item=>{const h=item.querySelector('.chat-info h4');if(h?.textContent.trim()===old){h.textContent=name;item.onclick=()=>window.openChat(name,'group');const av=item.querySelector('.chat-avatar');if(av){av.style.backgroundImage=groupPhoto?'url("'+groupPhoto+'")':'';av.style.backgroundSize='cover';av.style.backgroundPosition='center';if(!groupPhoto)av.innerHTML='<i class="fas fa-users"></i>';}}});
   closeGroupEditor();showPage();
  }
  function openMemberPicker(){
@@ -61,6 +62,7 @@
  function closeMemberPicker(){$('nexChatMembersPicker').classList.remove('open');$('nexChatMembersPicker').setAttribute('aria-hidden','true');}
  function saveMembers(){const selected=[...$('nexChatMembersPickerList').querySelectorAll('input:checked')].map(x=>x.value);if(selected.length){const d=readCurrent();d.members=[...new Set([...memberNames(d),...selected])];writeCurrent(d);}closeMemberPicker();showPage();}
  function renderTab(tab){$('nexChatProfileTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('nexChatProfileTabContent').textContent=({media:'رسانه‌ای در این گفتگو ثبت نشده است.',files:'فایلی در این گفتگو ثبت نشده است.',links:'پیوندی در این گفتگو ثبت نشده است.'})[tab]||'محتوایی ثبت نشده است.';}
+ window.refreshNexChatProfileAfterEdit=function(name){const page=$('nexChatProfile');if(page?.classList.contains('open')){activeName=String(name||activeName);showPage();}};
  const originalOpen=window.openCurrentChatProfile;
  window.openCurrentChatProfile=function(){const title=$('chatRoomTitle'),type=(typeof currentChatType!=='undefined'?currentChatType:'');if(type==='group'||type==='channel'){activeName=title?.textContent.trim()||'';activeType=type;if(Object.keys(readCurrent()).length)showPage();else if(originalOpen)originalOpen();return;}if(originalOpen)return originalOpen.apply(this,arguments);};
  const originalChatOpen=window.openChat;
