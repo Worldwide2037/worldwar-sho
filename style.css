@@ -1156,3 +1156,9 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .context-menu .context-item[hidden]{display:none!important}
 .context-menu.is-channel-menu .context-item:active{background:rgba(125,170,220,.16)}
 @media(max-width:520px){.context-menu.is-channel-menu{max-height:62vh}.context-menu.is-channel-menu .context-item{min-height:42px}}
+
+
+/* Channel-only media actions in the message context menu */
+.context-menu.is-channel-menu{max-height:min(72vh,560px);overflow-y:auto;overscroll-behavior:contain}
+.context-menu.is-channel-menu .context-item{min-height:43px;padding:10px 15px;gap:13px}
+.context-menu.is-channel-menu .context-item[hidden]{display:none!important}
