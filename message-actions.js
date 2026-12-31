@@ -521,3 +521,22 @@ function openNexPollComposer(channelName, messageId, initialQuestion = '') {
 }
 
 document.addEventListener('keydown',event=>{if(event.key==='Escape') document.getElementById('nexPollComposerOverlay')?.remove();});
+
+function openNexChannelDiscussion(channelName, messageId) {
+    document.getElementById('nexChannelDiscussionOverlay')?.remove();
+    const overlay=document.createElement('div'); overlay.id='nexChannelDiscussionOverlay'; overlay.className='nex-discussion-overlay';
+    const panel=document.createElement('section'); panel.className='nex-discussion-panel'; panel.setAttribute('role','dialog'); panel.setAttribute('aria-modal','true'); panel.setAttribute('aria-label','دیدگاه‌های پست');
+    const header=document.createElement('header'); header.className='nex-discussion-header'; const heading=document.createElement('div'); heading.className='nex-discussion-heading';
+    const title=document.createElement('strong'); title.textContent='دیدگاه‌ها'; const subtitle=document.createElement('small'); subtitle.textContent=channelName; heading.append(title,subtitle);
+    const close=document.createElement('button'); close.type='button'; close.className='nex-discussion-close'; close.setAttribute('aria-label','بستن'); close.innerHTML='<i class="fas fa-arrow-right"></i>'; header.append(close,heading);
+    const post=document.createElement('div'); post.className='nex-discussion-post'; const postMessage=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId));
+    const postText=document.createElement('p'); postText.textContent=postMessage?._nexForwardText||postMessage?.querySelector('.message-text')?.textContent||'پست کانال'; post.append(postText);
+    const list=document.createElement('div'); list.className='nex-discussion-list';
+    function renderComments(){list.replaceChildren();const comments=window.NEXChannelManager?.getPostComments(channelName,messageId)||[];if(!comments.length){const empty=document.createElement('div');empty.className='nex-discussion-empty';empty.textContent='هنوز دیدگاهی ثبت نشده است. اولین دیدگاه را بنویسید.';list.appendChild(empty);return;}comments.forEach(comment=>{const item=document.createElement('article');item.className='nex-discussion-comment';const avatar=document.createElement('span');avatar.className='nex-discussion-avatar';avatar.textContent='ش';const content=document.createElement('div');content.className='nex-discussion-comment-content';const meta=document.createElement('div');meta.className='nex-discussion-comment-meta';const sender=document.createElement('strong');sender.textContent=comment.sender||'کاربر';const time=document.createElement('small');time.textContent=new Date(comment.timestamp||Date.now()).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'});meta.append(sender,time);const text=document.createElement('p');text.textContent=comment.text;content.append(meta,text);item.append(avatar,content);list.appendChild(item);});list.scrollTop=list.scrollHeight;}
+    const composer=document.createElement('form'); composer.className='nex-discussion-composer'; const input=document.createElement('textarea'); input.rows=1; input.maxLength=500; input.placeholder='دیدگاه بنویسید...';
+    const send=document.createElement('button'); send.type='submit'; send.className='nex-discussion-send'; send.setAttribute('aria-label','ارسال دیدگاه'); send.innerHTML='<i class="fas fa-arrow-up"></i>'; composer.append(input,send);
+    composer.addEventListener('submit',event=>{event.preventDefault();const value=input.value.trim();if(!value)return;if(window.NEXChannelManager?.addComment(channelName,messageId,value)){input.value='';renderComments();}});
+    function closeDiscussion(){overlay.remove();} close.addEventListener('click',closeDiscussion); overlay.addEventListener('click',event=>{if(event.target===overlay)closeDiscussion();});
+    renderComments(); panel.append(header,post,list,composer); overlay.appendChild(panel); document.body.appendChild(overlay); input.focus();
+}
+window.openNexChannelDiscussion = openNexChannelDiscussion;
