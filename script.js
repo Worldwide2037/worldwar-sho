@@ -1340,10 +1340,13 @@ function handleMsgAction(action) {
         currentSelectedMessage.remove();
 
     } else if (action === 'copy' && currentSelectedMessage) {
-        if (navigator.clipboard) {
-            navigator.clipboard.writeText(
-                currentSelectedMessage.textContent
-            );
+        const messageText = currentSelectedMessage.querySelector('.message-text');
+        const textToCopy = messageText
+            ? messageText.textContent
+            : currentSelectedMessage.textContent;
+
+        if (navigator.clipboard && textToCopy) {
+            navigator.clipboard.writeText(textToCopy);
         }
 
     } else {
