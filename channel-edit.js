@@ -34,7 +34,8 @@
         $('nexChannelEdit').classList.add('is-open');
         $('nexChannelEdit').setAttribute('aria-hidden', 'false');
     }
-    window.openNexChannelEdit = function(name) { currentKey = String(name || ''); open(); };\n    function close() {
+    window.openNexChannelEdit = function(name) { currentKey = String(name || ''); open(); };
+    function close() {
         $('nexChannelEdit').classList.remove('is-open');
         $('nexChannelEdit').setAttribute('aria-hidden', 'true');
     }
