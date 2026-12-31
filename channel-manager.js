@@ -131,6 +131,121 @@
         if(recordHasPoll(channelName,messageId)){const record=readPostData()[postKey(channelName,messageId)];const poll=document.createElement('div');poll.className='nex-channel-poll';const title=document.createElement('strong');title.textContent=record.poll.question;poll.appendChild(title);record.poll.options.forEach((option,index)=>{const choice=document.createElement('button');choice.type='button';choice.disabled=!!record.poll.voted;choice.textContent=option.text+' · '+option.votes;choice.addEventListener('click',()=>votePoll(channelName,messageId,index));poll.appendChild(choice);});const total=record.poll.options.reduce((sum,item)=>sum+Number(item.votes||0),0);const count=document.createElement('small');count.textContent='مجموع رأی‌ها: '+total;poll.appendChild(count);wrap.appendChild(poll);}
         messageElement.insertAdjacentElement('afterend',wrap);
     }
+
+    let activeDiscussionOverlay = null;
+    function closeNexChannelDiscussion() {
+        if (!activeDiscussionOverlay) return;
+        activeDiscussionOverlay.remove();
+        activeDiscussionOverlay = null;
+        document.removeEventListener('keydown', handleDiscussionEscape);
+    }
+    function handleDiscussionEscape(event) {
+        if (event.key === 'Escape') closeNexChannelDiscussion();
+    }
+    function openNexChannelDiscussion(channelName, messageId) {
+        closeNexChannelDiscussion();
+        const source = [...document.querySelectorAll('#chatBox .message')].find(item => String(item.dataset.messageId || '') === String(messageId));
+        const postText = source?.querySelector('.message-text')?.textContent || 'پست کانال';
+        const overlay = document.createElement('section');
+        overlay.className = 'nex-discussion-overlay nex-discussion-fullpage';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'دیدگاه‌های پست');
+        const panel = document.createElement('div');
+        panel.className = 'nex-discussion-panel';
+        const header = document.createElement('header');
+        header.className = 'nex-discussion-header';
+        const back = document.createElement('button');
+        back.type = 'button';
+        back.className = 'nex-discussion-close';
+        back.setAttribute('aria-label', 'بازگشت');
+        back.innerHTML = '<i class="fas fa-arrow-right"></i>';
+        back.addEventListener('click', closeNexChannelDiscussion);
+        const heading = document.createElement('div');
+        heading.className = 'nex-discussion-heading';
+        const title = document.createElement('strong');
+        title.textContent = 'دیدگاه';
+        const subtitle = document.createElement('small');
+        subtitle.textContent = String(channelName || 'کانال');
+        heading.append(title, subtitle);
+        header.append(back, heading);
+        const post = document.createElement('div');
+        post.className = 'nex-discussion-post';
+        const postLabel = document.createElement('small');
+        postLabel.textContent = 'پست کانال';
+        const postPreview = document.createElement('p');
+        postPreview.textContent = postText.slice(0, 1200);
+        post.append(postLabel, postPreview);
+        const list = document.createElement('div');
+        list.className = 'nex-discussion-list';
+        list.setAttribute('aria-live', 'polite');
+        function renderComments() {
+            list.replaceChildren();
+            const comments = getPostComments(channelName, messageId);
+            if (!comments.length) {
+                const empty = document.createElement('div');
+                empty.className = 'nex-discussion-empty';
+                empty.textContent = 'هنوز دیدگاهی ثبت نشده است. اولین دیدگاه را بنویسید.';
+                list.appendChild(empty);
+                return;
+            }
+            comments.forEach(comment => {
+                const item = document.createElement('article');
+                item.className = 'nex-discussion-comment';
+                const avatar = document.createElement('div');
+                avatar.className = 'nex-discussion-avatar';
+                avatar.textContent = String(comment.sender || 'ش').slice(0, 1);
+                const content = document.createElement('div');
+                content.className = 'nex-discussion-comment-content';
+                const meta = document.createElement('div');
+                meta.className = 'nex-discussion-comment-meta';
+                const sender = document.createElement('strong');
+                sender.textContent = comment.sender || 'کاربر';
+                const time = document.createElement('small');
+                time.textContent = new Intl.DateTimeFormat('fa-IR', {hour:'2-digit',minute:'2-digit'}).format(new Date(Number(comment.timestamp) || Date.now()));
+                meta.append(sender, time);
+                const body = document.createElement('p');
+                body.textContent = comment.text || '';
+                content.append(meta, body);
+                item.append(avatar, content);
+                list.appendChild(item);
+            });
+            list.scrollTop = list.scrollHeight;
+        }
+        const composer = document.createElement('form');
+        composer.className = 'nex-discussion-composer';
+        const input = document.createElement('textarea');
+        input.rows = 1;
+        input.maxLength = 500;
+        input.placeholder = 'دیدگاه بنویسید...';
+        input.setAttribute('aria-label', 'متن دیدگاه');
+        const send = document.createElement('button');
+        send.type = 'submit';
+        send.className = 'nex-discussion-send';
+        send.setAttribute('aria-label', 'ارسال دیدگاه');
+        send.innerHTML = '<i class="fas fa-paper-plane"></i>';
+        composer.append(input, send);
+        composer.addEventListener('submit', event => {
+            event.preventDefault();
+            const value = input.value.trim();
+            if (!value) return;
+            if (addComment(channelName, messageId, value)) {
+                input.value = '';
+                renderComments();
+                input.focus();
+            }
+        });
+        panel.append(header, post, list, composer);
+        overlay.appendChild(panel);
+        overlay.addEventListener('click', event => {
+            if (event.target === overlay) closeNexChannelDiscussion();
+        });
+        document.body.appendChild(overlay);
+        activeDiscussionOverlay = overlay;
+        document.addEventListener('keydown', handleDiscussionEscape);
+        renderComments();
+        input.focus({preventScroll:true});
+    }
     function recordHasPoll(channelName,messageId) { return !!readPostData()[postKey(channelName,messageId)]?.poll; }
     function restoreChats(channels, addChatToList) {
         Object.values(channels || {}).forEach(channel => {
@@ -152,5 +267,6 @@
         });
     }
 
-    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner, createPoll, renderPostExtras, getPostComments, addComment };
+    window.openNexChannelDiscussion = openNexChannelDiscussion;
+    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner, createPoll, renderPostExtras, getPostComments, addComment, openNexChannelDiscussion, closeNexChannelDiscussion };
 })();
