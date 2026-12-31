@@ -221,6 +221,8 @@
 
 /* دکمه افزودن BOTFATHER به گروه */
 .bot-profile-add-group {
+    order: 3;
+    align-self: center;
     display: inline-flex;
     align-items: center;
     justify-content: center;
