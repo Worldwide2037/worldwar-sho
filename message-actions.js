@@ -456,6 +456,20 @@ function handleMsgAction(action) {
             }
         }
 
+    } else if (action === 'pin' && currentSelectedMessage) {
+        const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
+        if (window.getNexCurrentChatType?.() !== 'channel') {
+            alert('سنجاق‌کردن در این نسخه فقط برای کانال‌ها فعال است.');
+        } else {
+            const messageId = currentSelectedMessage.dataset.messageId;
+            const text = currentSelectedMessage._nexForwardText || currentSelectedMessage.textContent || '';
+            const sender = currentSelectedMessage._nexForwardSender || 'کاربر';
+            if (window.NEXChannelManager?.pinMessage(channelName, {id:messageId,text,sender,timestamp:Date.now()})) {
+                const messages = await window.DB?.getChatMessages?.(channelName).catch?.(() => []) || [];
+                window.NEXChannelManager.renderPinnedBanner(channelName, messages);
+            } else alert('سنجاق‌کردن پیام انجام نشد.');
+        }
+
     } else if (action !== 'edit' && action !== 'reply') {
         alert(`اکشن ${action} انتخاب شد.`);
     }
