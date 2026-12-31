@@ -62,7 +62,7 @@
  function saveMembers(){const selected=[...$('nexChatMembersPickerList').querySelectorAll('input:checked')].map(x=>x.value);if(selected.length){const d=readCurrent();d.members=[...new Set([...memberNames(d),...selected])];writeCurrent(d);}closeMemberPicker();showPage();}
  function renderTab(tab){$('nexChatProfileTabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$('nexChatProfileTabContent').textContent=({media:'رسانه‌ای در این گفتگو ثبت نشده است.',files:'فایلی در این گفتگو ثبت نشده است.',links:'پیوندی در این گفتگو ثبت نشده است.'})[tab]||'محتوایی ثبت نشده است.';}
  const originalOpen=window.openCurrentChatProfile;
- window.openCurrentChatProfile=function(){const title=$('chatRoomTitle'),type=window.currentChatType;if(type==='group'||type==='channel'){activeName=title?.textContent.trim()||'';activeType=type;if(Object.keys(readCurrent()).length)showPage();else if(originalOpen)originalOpen();return;}if(originalOpen)return originalOpen.apply(this,arguments);};
+ window.openCurrentChatProfile=function(){const title=$('chatRoomTitle'),type=(typeof currentChatType!=='undefined'?currentChatType:'');if(type==='group'||type==='channel'){activeName=title?.textContent.trim()||'';activeType=type;if(Object.keys(readCurrent()).length)showPage();else if(originalOpen)originalOpen();return;}if(originalOpen)return originalOpen.apply(this,arguments);};
  document.addEventListener('DOMContentLoaded',()=>{
   $('nexChatProfileBack')?.addEventListener('click',closePage);
   $('nexChatProfileMore')?.addEventListener('click',()=>{$('headerDropdown')?.classList.toggle('show');});
