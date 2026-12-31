@@ -1177,6 +1177,7 @@ let nexVoiceStream = null;
 let nexVoiceChunks = [];
 let nexVoicePointerId = null;
 let nexVoiceCancelled = false;
+let nexVoiceReleaseRequested = false;
 
 function stopNexVoiceStream() {
     if (nexVoiceStream) {
@@ -1194,6 +1195,7 @@ async function startNexVoiceRecording(event) {
 
     nexVoicePointerId = event.pointerId;
     nexVoiceCancelled = false;
+    nexVoiceReleaseRequested = false;
     try {
         nexVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         if (nexVoiceCancelled || nexVoicePointerId !== event.pointerId || !micBtn.isConnected) {
@@ -1211,6 +1213,10 @@ async function startNexVoiceRecording(event) {
         nexVoiceRecorder.start();
         micBtn.classList.add('voice-recording');
         micBtn.setAttribute('aria-label', 'در حال ضبط؛ برای ارسال رها کنید');
+        if (nexVoiceReleaseRequested) {
+            nexVoicePointerId = null;
+            finishNexVoiceRecording(true);
+        }
     } catch (error) {
         stopNexVoiceStream();
         nexVoiceRecorder = null;
@@ -1268,11 +1274,15 @@ if (micBtn) {
     micBtn.addEventListener('pointerup', event => {
         if (nexVoicePointerId !== event.pointerId) return;
         event.preventDefault();
-        nexVoicePointerId = null;
-        finishNexVoiceRecording(true);
+        nexVoiceReleaseRequested = true;
+        if (nexVoiceRecorder) {
+            nexVoicePointerId = null;
+            finishNexVoiceRecording(true);
+        }
     });
     micBtn.addEventListener('pointercancel', () => {
         nexVoiceCancelled = true;
+        nexVoiceReleaseRequested = false;
         nexVoicePointerId = null;
         finishNexVoiceRecording(false);
     });
