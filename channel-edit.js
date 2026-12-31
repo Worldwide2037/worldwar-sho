@@ -97,6 +97,9 @@
         const duplicate = Object.entries(channels).some(([key, item]) => key !== currentKey && type === 'public' && String(item.username || '').toLowerCase() === username);
         if (duplicate) { $('nexChannelEditStatus').textContent = 'این شناسه قبلاً در همین دستگاه استفاده شده است.'; $('nexChannelEditStatus').className = 'is-error'; return; }
         const oldName = currentKey;
+        const oldPhoto = channel.photo || '';
+        const nameChanged = oldName !== name;
+        const photoChanged = oldPhoto !== photo;
         const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : '', reactions: collectReactionSettings()};
         if (oldName !== name && window.DB?.renameChatMessages) {
             try { await window.DB.renameChatMessages(oldName, name); }
@@ -133,7 +136,30 @@
                 }
             }
         });
+        const announcements = [];
+        if (nameChanged) announcements.push('نام کانال به «' + name + '» تغییر کرد.');
+        if (photoChanged) announcements.push(photo ? 'تصویر کانال تغییر کرد.' : 'تصویر کانال حذف شد.');
+        for (const announcement of announcements) {
+            try {
+                await saveChatMessage(name, announcement, 'system', 'sent');
+                if (window.getNexCurrentChatType?.() === 'channel' &&
+                    $('chatRoomTitle')?.textContent.trim() === name &&
+                    typeof window.renderNexSystemMessage === 'function') {
+                    window.renderNexSystemMessage(announcement, $('chatBox'), Date.now());
+                    $('chatBox')?.scrollTo({top:$('chatBox').scrollHeight,behavior:'smooth'});
+                }
+                updateChannelPreview(name, announcement);
+            } catch (error) {
+                console.error('ثبت اعلان تغییرات کانال انجام نشد:', error);
+            }
+        }
         close();
+    }
+    function updateChannelPreview(name, announcement) {
+        const item = [...document.querySelectorAll('#mainChatList .chat-item')].find(row =>
+            row.querySelector('.chat-info h4')?.textContent.trim() === name);
+        const preview = item?.querySelector('.chat-info p');
+        if (preview) preview.textContent = announcement;
     }
     function choosePhoto(file) {
         if (!file) return;
