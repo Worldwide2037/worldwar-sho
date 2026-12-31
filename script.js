@@ -647,8 +647,8 @@ async function openChat(name, type) {
             chatInputArea.style.display = 'none';
         }
 
-        chatBox.innerHTML =
-            '<div class="message msg-received" style="background:#0078ff;color:white;">سلام! به پیام‌رسان <b>NEX</b> خوش آمدید. 🎉</div>';
+        chatBox.innerHTML = '';
+        renderMessage('سلام! به پیام‌رسان NEX خوش آمدید. 🎉', 'NEX', chatBox);
 
     } else if (type === 'botfather') {
         if (chatInputArea) chatInputArea.style.display = 'block';
@@ -695,7 +695,8 @@ async function openChat(name, type) {
                     renderMessage(
                         message.text,
                         message.sender,
-                        chatBox
+                        chatBox,
+                        message.timestamp
                     );
                 });
 
@@ -789,7 +790,7 @@ async function sendMessage() {
         return;
     }
 
-    renderMessage(text, 'me', chatBox);
+    renderMessage(text, 'me', chatBox, timestamp);
 
     // به‌روزرسانی پیش‌نمایش آخرین پیام
     updateChatPreview(
@@ -809,7 +810,7 @@ async function sendMessage() {
 }
 
 
-function renderMessage(text, sender, container) {
+function renderMessage(text, sender, container, timestamp = Date.now()) {
     const msg = document.createElement('div');
 
     msg.classList.add(
@@ -817,7 +818,16 @@ function renderMessage(text, sender, container) {
         sender === 'me' ? 'msg-sent' : 'msg-received'
     );
 
-    msg.textContent = text;
+    const messageText = document.createElement('span');
+    messageText.className = 'message-text';
+    messageText.textContent = text;
+
+    const time = document.createElement('span');
+    time.className = 'message-time';
+    time.textContent = formatChatTime(timestamp) || formatChatTime(Date.now());
+
+    msg.appendChild(messageText);
+    msg.appendChild(time);
 
     attachMessageEvents(msg);
 
@@ -903,10 +913,10 @@ async function selectBotFatherMenuOption(label) {
 
     try {
         await saveChatMessage('botfather', label, 'me');
-        renderMessage(label, 'me', chatBox);
+        renderMessage(label, 'me', chatBox, timestamp);
 
         await saveChatMessage('botfather', reply, 'BOTFATHER');
-        renderMessage(reply, 'BOTFATHER', chatBox);
+        renderMessage(reply, 'BOTFATHER', chatBox, Date.now());
 
         updateChatPreview('BOTFATHER', 'BOTFATHER', reply, timestamp, 'botfather');
         chatBox.scrollTop = chatBox.scrollHeight;
@@ -920,7 +930,16 @@ function renderBotFatherCommand(message) {
     const command = document.createElement('button');
     command.type = 'button';
     command.className = 'message msg-sent botfather-command';
-    command.textContent = message.text;
+    const commandText = document.createElement('span');
+    commandText.className = 'message-text';
+    commandText.textContent = message.text;
+
+    const time = document.createElement('span');
+    time.className = 'message-time';
+    time.textContent = formatChatTime(message.timestamp) || formatChatTime(Date.now());
+
+    command.appendChild(commandText);
+    command.appendChild(time);
     command.addEventListener('click', sendBotFatherStart);
     attachMessageEvents(command);
     chatBox.appendChild(command);
