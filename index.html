@@ -6,7 +6,7 @@
     <title>NEX</title>
     <meta name="color-scheme" content="dark light">
     
-    <link rel="stylesheet" href="style.css?v=20270101-5">
+    <link rel="stylesheet" href="style.css?v=20270101-6">
     <link rel="stylesheet" href="profile.css?v=20261231-1">
     <link rel="stylesheet" href="services.css?v=20261231-1">
     <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">
@@ -447,8 +447,10 @@
             <div class="context-item" id="nexChannelCommentsAction" hidden onclick="handleMsgAction('comments')"><i class="far fa-comment-dots"></i> دیدگاه‌ها</div>
             <div class="context-item" id="nexMessagePinAction" onclick="handleMsgAction('pin')"><i class="fas fa-thumbtack"></i> سنجاق کردن</div>
             <div class="context-item" id="nexChannelPollAction" hidden onclick="handleMsgAction('poll')"><i class="fas fa-chart-bar"></i> ساخت نظرسنجی</div>
-            <div class="context-item" onclick="handleMsgAction('copy')"><i class="fas fa-copy"></i> کپی کردن متن</div>
-            <div class="context-item" onclick="handleMsgAction('forward')"><i class="fas fa-share"></i> بازارسال</div>
+            <div class="context-item" id="nexMessageCopyAction" onclick="handleMsgAction('copy')"><i class="fas fa-copy"></i> کپی کردن متن</div>
+            <div class="context-item" id="nexMessageForwardAction" onclick="handleMsgAction('forward')"><i class="fas fa-share"></i> بازارسال</div>
+            <div class="context-item" id="nexChannelSaveMediaAction" hidden onclick="handleMsgAction('save-media')"><i class="fas fa-download"></i> ذخیره در دستگاه</div>
+            <div class="context-item" id="nexChannelShareMediaAction" hidden onclick="handleMsgAction('share-media')"><i class="fas fa-share-nodes"></i> اشتراک‌گذاری رسانه</div>
             <div class="context-item" id="nexCopyMessageIdItem" hidden onclick="handleMsgAction('copy-id')"><i class="fas fa-hashtag"></i> کپی کردن شناسه پیام</div>
             <div class="context-item" id="nexMessageEditAction" onclick="handleMsgAction('edit')"><i class="fas fa-pen"></i> ویرایش</div>
             <div class="context-item" id="nexMessageDeleteAction" style="color: #ff3b30;" onclick="handleMsgAction('delete')"><i class="fas fa-trash"></i> حذف پیام</div>
@@ -473,7 +475,7 @@
     <script src="nex-team-profile.js?v=20261231-1"></script>
     <script src="group-manager.js?v=20261231-1"></script>
     <script src="channel-manager.js?v=20270101-4"></script>
-    <script src="message-actions.js?v=20270101-5"></script>
+    <script src="message-actions.js?v=20270101-6"></script>
     <script src="script.js?v=20270101-2"></script>
     <script src="group-create.js?v=20261231-3"></script>
     <script src="channel-create.js?v=20261231-2"></script>
