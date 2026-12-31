@@ -21,6 +21,7 @@ function showContextMenu(x, y, element) {
         Math.max(5, Math.min(y, window.innerHeight - 300)) + 'px';
 
     menu.classList.add('show');
+    showNexReactionBar(element);
 
     document.addEventListener('click', function closeMenu(e) {
         if (!menu.contains(e.target)) {
@@ -32,7 +33,138 @@ function showContextMenu(x, y, element) {
 }
 
 
+const NEX_QUICK_REACTIONS = ['👍', '❤️', '😂', '🔥', '👏', '😢'];
+
+function getNexReactionKey(messageElement) {
+    const chatType = window.getNexCurrentChatType?.() || 'normal';
+    const chatName = document.getElementById('chatRoomTitle')?.textContent?.trim() || chatType;
+    const messageId = messageElement.dataset.messageId || messageElement.dataset.reactionTimestamp || '';
+    return [chatType, chatName, messageId].join('::');
+}
+
+function readNexMessageReactions() {
+    try { return JSON.parse(localStorage.getItem('nexMessageReactions') || '{}'); }
+    catch (_) { return {}; }
+}
+
+function renderNexMessageReaction(messageElement) {
+    messageElement.querySelector('.nex-message-reactions')?.remove();
+    const key = getNexReactionKey(messageElement);
+    const emoji = readNexMessageReactions()[key];
+    if (!emoji) return;
+    const row = document.createElement('div');
+    row.className = 'nex-message-reactions';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'nex-message-reaction is-selected';
+    button.textContent = emoji;
+    button.setAttribute('aria-label', 'واکنش ثبت‌شده: ' + emoji + '، تعداد ۱');
+    const count = document.createElement('span');
+    count.textContent = '۱';
+    button.appendChild(count);
+    button.addEventListener('click', event => {
+        event.stopPropagation();
+        setNexMessageReaction(messageElement, emoji);
+    });
+    row.appendChild(button);
+    messageElement.appendChild(row);
+}
+
+function setNexMessageReaction(messageElement, emoji) {
+    const key = getNexReactionKey(messageElement);
+    const reactions = readNexMessageReactions();
+    if (reactions[key] === emoji) delete reactions[key];
+    else reactions[key] = emoji;
+    try {
+        localStorage.setItem('nexMessageReactions', JSON.stringify(reactions));
+        renderNexMessageReaction(messageElement);
+    } catch (error) {
+        alert('ذخیره واکنش روی این دستگاه انجام نشد.');
+    }
+    document.getElementById('nexReactionBar')?.remove();
+    document.getElementById('nexReactionPicker')?.remove();
+}
+
+function showNexReactionBar(messageElement) {
+    document.getElementById('nexReactionBar')?.remove();
+    const bar = document.createElement('div');
+    bar.id = 'nexReactionBar';
+    bar.className = 'nex-reaction-bar';
+    bar.setAttribute('role', 'toolbar');
+    bar.setAttribute('aria-label', 'واکنش به پیام');
+    NEX_QUICK_REACTIONS.forEach(emoji => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = emoji;
+        button.setAttribute('aria-label', 'واکنش ' + emoji);
+        button.addEventListener('click', event => {
+            event.stopPropagation();
+            setNexMessageReaction(messageElement, emoji);
+        });
+        bar.appendChild(button);
+    });
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'nex-reaction-more';
+    more.innerHTML = '<i class="fas fa-plus"></i>';
+    more.setAttribute('aria-label', 'همه ایموجی‌ها');
+    more.addEventListener('click', event => {
+        event.stopPropagation();
+        openNexReactionPicker(messageElement);
+    });
+    bar.appendChild(more);
+    document.body.appendChild(bar);
+    const rect = messageElement.getBoundingClientRect();
+    const width = Math.min(330, window.innerWidth - 16);
+    bar.style.width = width + 'px';
+    bar.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
+    bar.style.top = Math.max(8, rect.top - 54) + 'px';
+}
+
+function openNexReactionPicker(messageElement) {
+    document.getElementById('nexReactionPicker')?.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'nexReactionPicker';
+    overlay.className = 'nex-reaction-picker-overlay';
+    overlay.addEventListener('click', event => {
+        if (event.target === overlay) overlay.remove();
+    });
+    const panel = document.createElement('section');
+    panel.className = 'nex-reaction-picker';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-modal', 'true');
+    const header = document.createElement('header');
+    const title = document.createElement('strong');
+    title.textContent = 'انتخاب واکنش';
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'بستن');
+    close.innerHTML = '<i class="fas fa-times"></i>';
+    close.addEventListener('click', () => overlay.remove());
+    header.append(title, close);
+    const grid = document.createElement('div');
+    grid.className = 'nex-reaction-picker-grid';
+    const categories = typeof emojiCategories === 'object' ? emojiCategories : {};
+    Object.values(categories).flat().forEach(emoji => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = emoji;
+        button.setAttribute('aria-label', emoji);
+        button.addEventListener('click', () => {
+            overlay.remove();
+            setNexMessageReaction(messageElement, emoji);
+        });
+        grid.appendChild(button);
+    });
+    panel.append(header, grid);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+}
+
+
 function attachMessageEvents(messageElement) {
+    if (!messageElement.dataset.reactionTimestamp) messageElement.dataset.reactionTimestamp = String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+    renderNexMessageReaction(messageElement);
     if (!messageElement.querySelector('.message-forward-button')) {
         const forwardButton = document.createElement('button');
         forwardButton.type = 'button';
