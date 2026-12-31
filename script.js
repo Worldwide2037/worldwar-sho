@@ -327,6 +327,16 @@ async function getChatMessages(chatId) {
 }
 
 
+async function clearChatHistory(chatId) {
+    if (window.DB && typeof window.DB.clearMessages === 'function') {
+        return await window.DB.clearMessages(chatId);
+    }
+    if (typeof window.initDatabase === 'function') await window.initDatabase();
+    if (typeof window.clearMessages === 'function') return await window.clearMessages(chatId);
+    throw new Error('تابع پاک‌کردن تاریخچه در دیتابیس پیدا نشد.');
+}
+
+
 async function saveChatMessage(chatId, text, sender) {
     // نسخه جدید دیتابیس
     if (
@@ -842,6 +852,41 @@ function toggleChatMenu(event) {
 
     if (menu) {
         menu.classList.toggle('show');
+    }
+}
+
+async function clearCurrentChatHistory() {
+    const menu = document.getElementById('headerDropdown');
+    if (menu) menu.classList.remove('show');
+
+    const chatName = chatTitle?.textContent?.trim() || '';
+    if (!chatName || currentChatType === 'nex') {
+        alert('تاریخچه این گفتگو قابل پاک‌کردن نیست.');
+        return;
+    }
+
+    if (!confirm('تمام پیام‌های این گفتگو پاک شوند؟ این کار قابل بازگشت نیست.')) return;
+
+    if (currentChatType === 'botfather') {
+        chatBox.innerHTML = '';
+        showBotFatherFirstStartButton();
+        const input = document.getElementById('messageInput');
+        if (input) input.value = '';
+        return;
+    }
+
+    const chatId = chatName === 'پیام‌های ذخیره شده' ? 'saved' : chatName;
+    try {
+        await clearChatHistory(chatId);
+        chatBox.innerHTML = '<div class="message msg-received" style="text-align:center;background:transparent;color:#7f91a4;">تاریخچه پاک شد.</div>';
+        const item = findChatListItem(chatName);
+        const preview = item?.querySelector('.chat-info p');
+        if (preview) preview.textContent = currentChatType === 'group' ? 'گروه' : 'چت شخصی';
+        const time = item?.querySelector('.chat-time');
+        if (time) time.textContent = '';
+    } catch (error) {
+        console.error('خطا در پاک‌کردن تاریخچه:', error);
+        alert('پاک‌کردن تاریخچه انجام نشد. دوباره تلاش کنید.');
     }
 }
 
