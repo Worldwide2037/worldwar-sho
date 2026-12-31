@@ -392,7 +392,7 @@ function getChatFolderType(item) {
 }
 
 function setChatFolder(folder) {
-    const allowedFolders = ['all', 'group', 'channel', 'bot'];
+    const allowedFolders = ['all', 'group', 'channel', 'bot', 'personal'];
     activeChatFolder = allowedFolders.includes(folder) ? folder : 'all';
 
     const chatList = document.getElementById('mainChatList');
