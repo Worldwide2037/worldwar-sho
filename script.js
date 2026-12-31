@@ -1352,9 +1352,25 @@ function renderBotFatherCommand(message) {
     receipt.title = message.status === 'read' ? 'دیده‌شده' : 'ارسال‌شده';
     meta.appendChild(time);
     meta.appendChild(receipt);
+    if (message.replyTo && typeof message.replyTo === 'object') {
+        const quote = document.createElement('button');
+        quote.type = 'button';
+        quote.className = 'message-reply-quote';
+        const quoteSender = document.createElement('strong');
+        quoteSender.textContent = message.replyTo.sender === 'me' ? 'شما' : String(message.replyTo.sender || 'پیام');
+        const quoteText = document.createElement('span');
+        quoteText.textContent = message.replyTo.isAudio ? 'پیام صوتی' : String(message.replyTo.text || 'پیام');
+        quote.append(quoteSender, quoteText);
+        quote.addEventListener('click', event => {
+            event.stopPropagation();
+            jumpToNexRepliedMessage(message.replyTo.id);
+        });
+        command.appendChild(quote);
+    }
     command.appendChild(commandText);
     command.appendChild(meta);
     command.dataset.messageId = message.id || '';
+    command._nexReplyTo = message.replyTo || null;
     if (message.editedAt) {
         const edited = document.createElement('span');
         edited.className = 'message-edited-label';
