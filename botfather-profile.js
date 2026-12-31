@@ -13,6 +13,16 @@ function closeBotFatherProfile() {
     page.setAttribute('aria-hidden', 'true');
 }
 
+const botFatherHeader = document.querySelector('.chat-header-info[role="button"]');
+if (botFatherHeader) {
+    botFatherHeader.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            openBotFatherProfile();
+        }
+    });
+}
+
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeBotFatherProfile();
 });
