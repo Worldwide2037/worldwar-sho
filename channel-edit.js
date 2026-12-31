@@ -12,8 +12,8 @@
         type = next === 'private' ? 'private' : 'public';
         $('nexChannelEditPublic').classList.toggle('selected', type === 'public');
         $('nexChannelEditPrivate').classList.toggle('selected', type === 'private');
-        $('nexChannelEditPublic').querySelector('.fa-check-circle').className = type === 'public' ? 'fas fa-check-circle' : 'far fa-circle';
-        $('nexChannelEditPrivate').querySelector('.fa-check-circle, .fa-circle').className = type === 'private' ? 'fas fa-check-circle' : 'far fa-circle';
+        $('nexChannelEditPublic').querySelector('i').className = type === 'public' ? 'fas fa-check-circle' : 'far fa-circle';
+        $('nexChannelEditPrivate').querySelector('i').className = type === 'private' ? 'fas fa-check-circle' : 'far fa-circle';
         $('nexChannelEditUsernameWrap').hidden = type !== 'public';
     }
     function open() {
