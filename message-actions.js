@@ -5,33 +5,60 @@ let longPressTimer;
 
 
 function showContextMenu(x, y, element) {
-    const menu =
-        document.getElementById('messageContextMenu');
-
-    if (!menu) return;
+    const menu = document.getElementById('messageContextMenu');
+    if (!menu || !element) return;
 
     currentSelectedMessage = element;
-    const copyIdItem = document.getElementById('nexCopyMessageIdItem');
-    if (copyIdItem) copyIdItem.hidden = window.getNexCurrentChatType?.() !== 'channel';
-    const pollItem = document.getElementById('nexChannelPollAction');
-    if (pollItem) pollItem.hidden = window.getNexCurrentChatType?.() !== 'channel';
+    const chatType = window.getNexCurrentChatType?.() || 'normal';
+    const isChannel = chatType === 'channel';
+    const isOwnMessage = element.classList.contains('msg-sent');
+    menu.dataset.chatType = chatType;
+    menu.classList.toggle('is-channel-menu', isChannel);
 
-    menu.style.left =
-        Math.max(5, Math.min(x, window.innerWidth - 210)) + 'px';
-
-    menu.style.top =
-        Math.max(5, Math.min(y, window.innerHeight - 300)) + 'px';
+    const setVisible = (id, visible) => {
+        const item = document.getElementById(id);
+        if (item) item.hidden = !visible;
+    };
+    setVisible('nexCopyMessageIdItem', false);
+    setVisible('nexChannelPollAction', false);
+    setVisible('nexChannelCommentsAction', isChannel);
+    setVisible('nexMessageReplyAction', !isChannel);
+    setVisible('nexMessagePinAction', isChannel);
+    setVisible('nexMessageEditAction', isOwnMessage);
+    setVisible('nexMessageDeleteAction', isOwnMessage);
 
     menu.classList.add('show');
+    menu.style.visibility = 'hidden';
+    menu.style.left = '0px';
+    menu.style.top = '0px';
+    const rect = element.getBoundingClientRect();
+    const menuWidth = Math.min(isChannel ? 230 : 210, window.innerWidth - 16);
+    const menuHeight = menu.offsetHeight || 320;
+    let left = isChannel
+        ? (rect.left + rect.width / 2 - menuWidth / 2)
+        : x;
+    left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
+    let top = isChannel ? rect.top - menuHeight - 12 : y;
+    if (top < 8) top = Math.min(rect.bottom + 12, window.innerHeight - menuHeight - 8);
+    top = Math.max(8, Math.min(top, window.innerHeight - menuHeight - 8));
+    menu.style.width = menuWidth + 'px';
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    menu.style.visibility = '';
+
     showNexReactionBar(element);
 
-    document.addEventListener('click', function closeMenu(e) {
-        if (!menu.contains(e.target)) {
+    if (window.nexContextMenuCloser) document.removeEventListener('pointerdown', window.nexContextMenuCloser, true);
+    window.nexContextMenuCloser = event => {
+        if (!menu.contains(event.target) && !event.target.closest?.('#nexReactionBar')) {
             menu.classList.remove('show');
-
-            document.removeEventListener('click', closeMenu);
+            document.removeEventListener('pointerdown', window.nexContextMenuCloser, true);
+            window.nexContextMenuCloser = null;
         }
-    });
+    };
+    setTimeout(() => {
+        if (menu.classList.contains('show')) document.addEventListener('pointerdown', window.nexContextMenuCloser, true);
+    }, 0);
 }
 
 
@@ -458,7 +485,7 @@ function handleMsgAction(action) {
             }
         }
 
-    } else if (action === 'poll' && currentSelectedMessage) {
+    } else if (action === 'comments' && currentSelectedMessage) {\n        const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();\n        const messageId = currentSelectedMessage.dataset.messageId;\n        if (window.getNexCurrentChatType?.() === 'channel' && messageId) window.openNexChannelDiscussion?.(channelName, messageId);\n\n    } else if (action === 'poll' && currentSelectedMessage) {
         const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
         const messageId = currentSelectedMessage.dataset.messageId;
         if (window.getNexCurrentChatType?.() !== 'channel') {
