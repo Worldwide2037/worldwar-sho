@@ -1159,6 +1159,120 @@ async function sendBotFatherStart() {
 }
 
 
+// --- ضبط و ارسال پیام صوتی با نگه‌داشتن دکمه ویس ---
+let nexVoiceRecorder = null;
+let nexVoiceStream = null;
+let nexVoiceChunks = [];
+let nexVoicePointerId = null;
+let nexVoiceCancelled = false;
+
+function stopNexVoiceStream() {
+    if (nexVoiceStream) {
+        nexVoiceStream.getTracks().forEach(track => track.stop());
+        nexVoiceStream = null;
+    }
+}
+
+async function startNexVoiceRecording(event) {
+    if (!micBtn || micBtn.style.display === 'none' || nexVoiceRecorder) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        alert('ضبط صدا در این مرورگر پشتیبانی نمی‌شود.');
+        return;
+    }
+
+    nexVoicePointerId = event.pointerId;
+    nexVoiceCancelled = false;
+    try {
+        nexVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (nexVoiceCancelled || !micBtn.isConnected) {
+            stopNexVoiceStream();
+            return;
+        }
+        const options = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+            ? { mimeType: 'audio/webm;codecs=opus' }
+            : {};
+        nexVoiceRecorder = new MediaRecorder(nexVoiceStream, options);
+        nexVoiceChunks = [];
+        nexVoiceRecorder.addEventListener('dataavailable', e => {
+            if (e.data && e.data.size) nexVoiceChunks.push(e.data);
+        });
+        nexVoiceRecorder.start();
+        micBtn.classList.add('voice-recording');
+        micBtn.setAttribute('aria-label', 'در حال ضبط؛ برای ارسال رها کنید');
+    } catch (error) {
+        stopNexVoiceStream();
+        nexVoiceRecorder = null;
+        alert('دسترسی به میکروفون ممکن نشد. اجازه استفاده از میکروفون را بررسی کنید.');
+    }
+}
+
+async function finishNexVoiceRecording(sendVoice) {
+    const recorder = nexVoiceRecorder;
+    if (!recorder) return;
+    nexVoiceRecorder = null;
+    micBtn.classList.remove('voice-recording');
+    micBtn.setAttribute('aria-label', 'ضبط پیام صوتی');
+    if (recorder.state !== 'inactive') {
+        await new Promise(resolve => {
+            recorder.addEventListener('stop', resolve, { once: true });
+            recorder.stop();
+        });
+    }
+    stopNexVoiceStream();
+    if (!sendVoice || !nexVoiceChunks.length) return;
+
+    const blob = new Blob(nexVoiceChunks, { type: recorder.mimeType || 'audio/webm' });
+    if (!blob.size) return;
+    const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+    });
+
+    const currentChat = chatTitle ? chatTitle.textContent : '';
+    if (!currentChat || currentChat === 'تیم NEX') return;
+    const chatId = currentChat === 'پیام‌های ذخیره شده' ? 'saved' : currentChat;
+    const timestamp = Date.now();
+    try {
+        await saveChatMessage(chatId, dataUrl, 'me');
+        renderMessage(dataUrl, 'me', chatBox, timestamp);
+        updateChatPreview(currentChat, 'me', 'پیام صوتی', timestamp, currentChatType);
+        if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+    } catch (error) {
+        console.error('خطا در ذخیره پیام صوتی:', error);
+        alert('پیام صوتی ذخیره نشد. لطفاً دوباره تلاش کنید.');
+    }
+}
+
+if (micBtn) {
+    micBtn.setAttribute('aria-label', 'ضبط پیام صوتی');
+    micBtn.addEventListener('pointerdown', event => {
+        if (event.button !== undefined && event.button !== 0) return;
+        event.preventDefault();
+        micBtn.setPointerCapture?.(event.pointerId);
+        startNexVoiceRecording(event);
+    });
+    micBtn.addEventListener('pointerup', event => {
+        if (nexVoicePointerId !== event.pointerId) return;
+        event.preventDefault();
+        nexVoicePointerId = null;
+        finishNexVoiceRecording(true);
+    });
+    micBtn.addEventListener('pointercancel', () => {
+        nexVoiceCancelled = true;
+        nexVoicePointerId = null;
+        finishNexVoiceRecording(false);
+    });
+    micBtn.addEventListener('lostpointercapture', () => {
+        if (nexVoicePointerId !== null) {
+            nexVoiceCancelled = true;
+            nexVoicePointerId = null;
+            finishNexVoiceRecording(false);
+        }
+    });
+}
+
 if (sendBtn) {
     sendBtn.addEventListener('click', sendMessage);
 }
