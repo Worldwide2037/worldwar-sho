@@ -757,3 +757,17 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .about-nex-version { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid var(--border-color); }
 .about-nex-version strong { color: var(--text-color); direction: ltr; }
 .about-nex-close { width: 100%; margin-top: 10px; font: inherit; padding: 11px; border: 0; border-radius: 10px; cursor: pointer; }
+
+
+/* --- صفحه مستقل درباره NEX --- */
+.about-nex-page { position: fixed; inset: 0; z-index: 1400; display: flex; flex-direction: column; background: var(--bg-color); color: var(--text-color); transform: translateX(105%); visibility: hidden; transition: transform .28s ease, visibility .28s; }
+.about-nex-page.show { transform: translateX(0); visibility: visible; }
+.about-nex-page-header { min-height: 58px; padding: calc(10px + env(safe-area-inset-top, 0px)) 18px 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-color); background: var(--card-bg); }
+.about-nex-page-header h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.about-nex-exit { width: 39px; height: 39px; border: 1px solid var(--border-color); border-radius: 50%; display: grid; place-items: center; background: var(--bg-color); color: var(--text-color); font-size: 17px; cursor: pointer; }
+.about-nex-page-content { width: min(100% - 36px, 520px); margin: 34px auto; }
+.about-nex-page .about-nex-brand { padding: 22px 0 25px; }
+.about-nex-page .about-nex-logo { width: 82px; height: 82px; border-radius: 25px; font-size: 34px; }
+.about-nex-page .about-nex-brand strong { font-size: 27px; }
+.about-nex-page .about-nex-description { padding: 18px 8px; border: 1px solid var(--border-color); border-radius: 15px; background: var(--card-bg); }
+.about-nex-page .about-nex-version { margin-top: 18px; padding: 16px 4px; }
