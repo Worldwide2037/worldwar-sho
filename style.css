@@ -177,3 +177,112 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .context-item { padding: 12px 20px; font-size: 14px; color: var(--text-color); cursor: pointer; display: flex; align-items: center; gap: 12px; transition: background 0.2s; }
 .context-item:hover { background: rgba(255, 255, 255, 0.1); }
 .context-item i { font-size: 16px; color: var(--text-secondary); width: 20px; text-align: center; }
+
+
+/* --- صفحه تمام‌صفحه جستجوی گفتگوها --- */
+.chat-search-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 18;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-color);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+}
+.chat-search-screen.open {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.chat-search-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 15px 12px;
+    min-height: 70px;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--border-color);
+}
+.chat-search-close {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-color);
+    font-size: 23px;
+    cursor: pointer;
+}
+.chat-search-input {
+    min-width: 0;
+    flex: 1;
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+    padding: 13px 17px;
+    outline: none;
+    background: var(--card-bg);
+    color: var(--text-color);
+    font-size: 15px;
+}
+.chat-search-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 0 24px;
+}
+.chat-search-hint {
+    padding: 24px 20px;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 14px;
+}
+.chat-search-result {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 18px;
+    border: 0;
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-color);
+    text-align: right;
+    cursor: pointer;
+}
+.chat-search-result:active {
+    background: var(--card-bg);
+}
+.chat-search-avatar {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: white;
+    font-size: 19px;
+}
+.chat-search-info {
+    min-width: 0;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+}
+.chat-search-info strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+.chat-search-info small {
+    overflow: hidden;
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
