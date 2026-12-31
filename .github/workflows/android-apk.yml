@@ -4,9 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - "app/**"
-      - "build.gradle"
-      - "settings.gradle"
+      - "android/**"
       - ".github/workflows/android-apk.yml"
 
 permissions:
@@ -17,6 +15,9 @@ jobs:
     name: Build installable APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: android
     steps:
       - name: Checkout NEX
         uses: actions/checkout@v4
@@ -45,6 +46,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: NEX-Android-APK
-          path: app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
