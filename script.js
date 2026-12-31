@@ -1185,7 +1185,7 @@ function stopNexVoiceStream() {
     }
 }
 
-async async function startNexVoiceRecording(event) {
+async function startNexVoiceRecording(event) {
     if (!micBtn || micBtn.style.display === 'none' || nexVoiceRecorder) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
         alert('ضبط صدا در این مرورگر پشتیبانی نمی‌شود.');
