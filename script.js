@@ -632,19 +632,22 @@ async function openChat(name, type) {
     } else if (type === 'botfather') {
         if (chatInputArea) chatInputArea.style.display = 'block';
         const inputContainer = document.getElementById('chatInputContainer');
-        const started = localStorage.getItem('nexBotFatherStarted') === 'true';
 
-        if (started) {
-            if (inputContainer) inputContainer.style.display = 'flex';
-            const command = document.createElement('button');
-            command.type = 'button';
-            command.className = 'message msg-sent botfather-command';
-            command.textContent = '/start';
-            command.addEventListener('click', sendBotFatherStart);
-            chatBox.appendChild(command);
-            addChatToList('BOTFATHER', 'botfather');
-            updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
-        } else {
+        try {
+            const msgs = await getChatMessages('botfather');
+            if (requestId !== openChatRequestId) return;
+
+            if (msgs && msgs.length) {
+                if (inputContainer) inputContainer.style.display = 'flex';
+                msgs.forEach(message => renderBotFatherCommand(message));
+                const lastMessage = msgs[msgs.length - 1];
+                addChatToList('BOTFATHER', 'botfather');
+                updateChatPreview('BOTFATHER', lastMessage.sender, lastMessage.text, lastMessage.timestamp, 'botfather');
+            } else {
+                showBotFatherFirstStartButton();
+            }
+        } catch (error) {
+            console.error('خطا در بازیابی تاریخچه BOTFATHER:', error);
             showBotFatherFirstStartButton();
         }
     } else {
@@ -819,7 +822,18 @@ function showBotFatherFirstStartButton() {
     inputContainer.style.display = 'none';
 }
 
-function sendBotFatherStart() {
+function renderBotFatherCommand(message) {
+    const command = document.createElement('button');
+    command.type = 'button';
+    command.className = 'message msg-sent botfather-command';
+    command.textContent = message.text;
+    command.addEventListener('click', sendBotFatherStart);
+    attachMessageEvents(command);
+    chatBox.appendChild(command);
+    return command;
+}
+
+async function sendBotFatherStart() {
     if (currentChatType !== 'botfather') return;
 
     const area = document.getElementById('chatInputArea');
@@ -830,18 +844,22 @@ function sendBotFatherStart() {
     if (inputContainer) inputContainer.style.display = 'flex';
     if (area) area.style.display = 'block';
 
-    const command = document.createElement('button');
-    command.type = 'button';
-    command.className = 'message msg-sent botfather-command';
-    command.textContent = '/start';
-    command.addEventListener('click', sendBotFatherStart);
-    chatBox.appendChild(command);
+    const timestamp = Date.now();
+    try {
+        // هر بار START یک رکورد مستقل در تاریخچه ذخیره می‌کند.
+        await saveChatMessage('botfather', '/start', 'me');
+    } catch (error) {
+        console.error('خطا در ذخیره فرمان BOTFATHER:', error);
+        alert('فرمان ذخیره نشد. لطفاً دوباره تلاش کنید.');
+        if (!chatBox.querySelector('.botfather-command')) showBotFatherFirstStartButton();
+        return;
+    }
+
+    const command = renderBotFatherCommand({ text: '/start' });
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // وضعیت شروع بات ذخیره می‌شود تا پس از بارگذاری مجدد نیز گفتگو باقی بماند.
-    localStorage.setItem('nexBotFatherStarted', 'true');
     addChatToList('BOTFATHER', 'botfather');
-    updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
+    updateChatPreview('BOTFATHER', 'me', '/start', timestamp, 'botfather');
 }
 
 
@@ -886,13 +904,21 @@ async function clearCurrentChatHistory() {
     if (!confirm('تمام پیام‌های این گفتگو پاک شوند؟ این کار قابل بازگشت نیست.')) return;
 
     if (currentChatType === 'botfather') {
-        localStorage.removeItem('nexBotFatherStarted');
-        chatBox.innerHTML = '';
-        const input = document.getElementById('messageInput');
-        if (input) input.value = '';
-        const item = findChatListItem('BOTFATHER');
-        if (item) item.remove();
-        showBotFatherFirstStartButton();
+        try {
+            await clearChatHistory('botfather');
+            const remainingMessages = await getChatMessages('botfather');
+            if (remainingMessages.length) throw new Error('تاریخچه BOTFATHER هنوز خالی نشده است.');
+
+            chatBox.innerHTML = '';
+            const input = document.getElementById('messageInput');
+            if (input) input.value = '';
+            const item = findChatListItem('BOTFATHER');
+            if (item) item.remove();
+            showBotFatherFirstStartButton();
+        } catch (error) {
+            console.error('خطا در پاک‌کردن تاریخچه BOTFATHER:', error);
+            alert('پاک‌کردن تاریخچه انجام نشد. دوباره تلاش کنید.');
+        }
         return;
     }
 
@@ -1210,10 +1236,16 @@ async function refreshChatPreviews() {
 
     if (!chatList) return;
 
-    // بازیابی وضعیت شروع BOTFATHER پس از بارگذاری مجدد
-    if (localStorage.getItem('nexBotFatherStarted') === 'true') {
-        addChatToList('BOTFATHER', 'botfather');
-        updateChatPreview('BOTFATHER', 'me', '/start', Date.now(), 'botfather');
+    // بازیابی واقعی تاریخچه BOTFATHER از دیتابیس
+    try {
+        const botFatherMessages = await getChatMessages('botfather');
+        if (botFatherMessages && botFatherMessages.length) {
+            addChatToList('BOTFATHER', 'botfather');
+            const lastBotFatherMessage = botFatherMessages[botFatherMessages.length - 1];
+            updateChatPreview('BOTFATHER', lastBotFatherMessage.sender, lastBotFatherMessage.text, lastBotFatherMessage.timestamp, 'botfather');
+        }
+    } catch (error) {
+        console.error('خطا در بازیابی فهرست BOTFATHER:', error);
     }
 
     // بازیابی گروه‌های ذخیره‌شده
