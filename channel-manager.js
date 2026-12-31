@@ -35,41 +35,7 @@
         view.append(eye, count);
         messageElement.querySelector('.message-meta')?.appendChild(view);
 
-        const settings = channel.reactions || {};
-        if (settings.enabled === false) return;
-        const allowed = settings.mode === 'some' && Array.isArray(settings.allowed)
-            ? settings.allowed.filter(emoji => BASE_REACTIONS.includes(emoji))
-            : BASE_REACTIONS;
-        const reactions = document.createElement('div');
-        reactions.className = 'nex-channel-post-reactions';
-        allowed.slice(0, Math.max(1, Math.min(11, Number(settings.limit) || 3))).forEach(emoji => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'nex-channel-post-reaction';
-            button.textContent = emoji;
-            button.title = 'واکنش محلی';
-            const selected = channel.localReactions?.[messageKey] || '';
-            button.classList.toggle('is-selected', selected === emoji);
-            button.addEventListener('click', event => {
-                event.stopPropagation();
-                const latest = readChannels();
-                const latestChannel = latest[channelName] || {};
-                latestChannel.localReactions = latestChannel.localReactions || {};
-                const next = latestChannel.localReactions[messageKey] === emoji ? '' : emoji;
-                if (next) latestChannel.localReactions[messageKey] = next;
-                else delete latestChannel.localReactions[messageKey];
-                latest[channelName] = latestChannel;
-                try {
-                    localStorage.setItem('nexChannels', JSON.stringify(latest));
-                    reactions.querySelectorAll('.nex-channel-post-reaction').forEach(item => item.classList.remove('is-selected'));
-                    button.classList.toggle('is-selected', Boolean(next));
-                } catch (error) {
-                    alert('ذخیره واکنش روی این دستگاه انجام نشد.');
-                }
-            });
-            reactions.appendChild(button);
-        });
-        if (reactions.childElementCount) messageElement.appendChild(reactions);
+
     }
 
     function restoreChats(channels, addChatToList) {
