@@ -13,6 +13,8 @@ function showContextMenu(x, y, element) {
     currentSelectedMessage = element;
     const copyIdItem = document.getElementById('nexCopyMessageIdItem');
     if (copyIdItem) copyIdItem.hidden = window.getNexCurrentChatType?.() !== 'channel';
+    const pollItem = document.getElementById('nexChannelPollAction');
+    if (pollItem) pollItem.hidden = window.getNexCurrentChatType?.() !== 'channel';
 
     menu.style.left =
         Math.max(5, Math.min(x, window.innerWidth - 210)) + 'px';
