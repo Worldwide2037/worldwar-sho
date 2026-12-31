@@ -6,7 +6,7 @@
     <title>NEX</title>
     <meta name="color-scheme" content="dark light">
     
-    <link rel="stylesheet" href="style.css?v=20261231-23">
+    <link rel="stylesheet" href="style.css?v=20261231-24">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/jpeg" href="./icon.png.jpg" sizes="750x806">
@@ -27,18 +27,21 @@
                 <div class="search-container">
                     <input type="text" class="search-input" placeholder="جستجوی گفتگوها" readonly onclick="openChatSearch()" aria-label="باز کردن جستجوی گفتگوها">
                 </div>
-                <div class="chat-folder-tabs" aria-label="پوشه‌های گفتگو">
-                    <button class="chat-folder-tab active" type="button" aria-current="page">همه چت‌ها</button>
+                <div class="chat-folder-tabs" id="chatFolderTabs" role="tablist" aria-label="پوشه‌های گفتگو">
+                    <button class="chat-folder-tab active" type="button" data-folder="all" role="tab" aria-selected="true">همه چت‌ها</button>
+                    <button class="chat-folder-tab" type="button" data-folder="group" role="tab" aria-selected="false">گروه‌ها</button>
+                    <button class="chat-folder-tab" type="button" data-folder="channel" role="tab" aria-selected="false">کانال‌ها</button>
+                    <button class="chat-folder-tab" type="button" data-folder="bot" role="tab" aria-selected="false">بات‌ها</button>
                 </div>
                 <div class="chat-list" id="mainChatList">
-                    <div class="chat-item" onclick="openChat('تیم NEX', 'nex')">
+                    <div class="chat-item" data-chat-type="bot" onclick="openChat('تیم NEX', 'nex')">
                         <div class="chat-avatar bg-blue"><i class="fas fa-check"></i></div>
                         <div class="chat-info">
                             <div class="chat-top"><div class="chat-name-group"><h4>تیم NEX</h4><span class="chat-bot-type-badge" title="حساب ربات" aria-label="حساب ربات"><i class="fas fa-robot"></i></span><span class="chat-verified-badge chat-list-verified" title="تأییدشده" aria-label="نشان تأییدشده"><i class="fas fa-check"></i></span></div><span class="chat-time">اکنون</span></div>
                             <p>به پیام‌رسان NEX خوش آمدید...</p>
                         </div>
                     </div>
-                    <div class="chat-item" onclick="openChat('پیام‌های ذخیره شده', 'saved')">
+                    <div class="chat-item" data-chat-type="personal" onclick="openChat('پیام‌های ذخیره شده', 'saved')">
                         <div class="chat-avatar bg-green"><i class="fas fa-bookmark"></i></div>
                         <div class="chat-info">
                             <div class="chat-top"><h4>پیام‌های ذخیره شده</h4></div>
@@ -207,6 +210,6 @@
 
     <script src="database.js?v=20261231-19"></script>
     <script src="emoji.js?v=20261231-17"></script>
-    <script src="script.js?v=20261231-21"></script>
+    <script src="script.js?v=20261231-22"></script>
 </body>
   </html>
