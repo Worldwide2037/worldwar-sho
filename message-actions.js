@@ -465,8 +465,7 @@ function handleMsgAction(action) {
             const text = currentSelectedMessage._nexForwardText || currentSelectedMessage.textContent || '';
             const sender = currentSelectedMessage._nexForwardSender || 'کاربر';
             if (window.NEXChannelManager?.pinMessage(channelName, {id:messageId,text,sender,timestamp:Date.now()})) {
-                const messages = await window.DB?.getChatMessages?.(channelName).catch?.(() => []) || [];
-                window.NEXChannelManager.renderPinnedBanner(channelName, messages);
+                window.NEXChannelManager.renderPinnedBanner(channelName, [{id:messageId,text,sender}]);
             } else alert('سنجاق‌کردن پیام انجام نشد.');
         }
 
