@@ -1709,6 +1709,21 @@ async function saveProfile() {
     }
 }
 
+// --- پنجره درباره NEX ---
+function openAboutNex() {
+    const modal = document.getElementById('aboutNexModal');
+    if (!modal) return;
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+}
+
+function closeAboutNex() {
+    const modal = document.getElementById('aboutNexModal');
+    if (!modal) return;
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+}
+
 // --- 13. راه‌اندازی اولیه ---
 
 document.addEventListener('DOMContentLoaded', async () => {
