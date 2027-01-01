@@ -417,6 +417,16 @@
                     <button type="button" class="nex-channel-edit-type selected" id="nexChannelEditPublic"><span class="nex-channel-edit-type-icon"><i class="fas fa-globe"></i></span><span><strong>عمومی</strong><small>با شناسه عمومی قابل پیدا کردن است.</small></span><i class="fas fa-check-circle"></i></button>
                     <button type="button" class="nex-channel-edit-type" id="nexChannelEditPrivate"><span class="nex-channel-edit-type-icon"><i class="fas fa-lock"></i></span><span><strong>خصوصی</strong><small>دسترسی از طریق دعوت انجام می‌شود.</small></span><i class="fas fa-circle"></i></button>
                     <label class="nex-channel-edit-field nex-channel-edit-username" id="nexChannelEditUsernameWrap"><span>شناسه عمومی</span><div><b>@</b><input id="nexChannelEditUsername" type="text" maxlength="32" dir="ltr" autocomplete="off"></div><small id="nexChannelEditStatus"></small></label>
+                    <section class="nex-channel-reactions-settings nex-channel-discussion-settings" aria-labelledby="nexChannelDiscussionTitle">
+                        <div class="nex-channel-edit-section-title" id="nexChannelDiscussionTitle">گروه گفت‌وگو</div>
+                        <label class="nex-channel-edit-field"><span>گروه متصل به کانال</span>
+                            <select id="nexChannelDiscussionGroup" class="nex-channel-discussion-select">
+                                <option value="">بدون گروه گفت‌وگو</option>
+                            </select>
+                            <small id="nexChannelDiscussionGroupHint" class="nex-channel-discussion-hint">با انتخاب گروه، دیدگاه‌های پست‌ها در همان گروه نیز ثبت می‌شوند.</small>
+                        </label>
+                        <p class="nex-channel-reaction-note">اگر گروهی انتخاب نشود، دکمه و پیش‌نمایش دیدگاه زیر پست‌های کانال نمایش داده نمی‌شود.</p>
+                    </section>
                     <section class="nex-channel-reactions-settings" aria-labelledby="nexChannelReactionsTitle">
                         <div class="nex-channel-edit-section-title" id="nexChannelReactionsTitle">واکنش‌های کانال</div>
                         <label class="nex-channel-reaction-toggle"><input type="checkbox" id="nexChannelReactionsEnabled"><span><strong>فعال‌کردن واکنش‌ها</strong><small>با خاموش‌کردن این گزینه، هیچ واکنشی زیر پست‌ها نمایش داده نمی‌شود.</small></span></label>
@@ -474,12 +484,12 @@
     <script src="botfather-profile.js?v=20261231-3"></script>
     <script src="nex-team-profile.js?v=20261231-1"></script>
     <script src="group-manager.js?v=20261231-1"></script>
-    <script src="channel-manager.js?v=20270101-4"></script>
+    <script src="channel-manager.js?v=20270101-5"></script>
     <script src="message-actions.js?v=20270101-8"></script>
     <script src="script.js?v=20270101-4"></script>
     <script src="group-create.js?v=20261231-3"></script>
     <script src="channel-create.js?v=20261231-2"></script>
-    <script src="channel-edit.js?v=20261231-8"></script>
+    <script src="channel-edit.js?v=20270101-9"></script>
     <script src="chat-profile.js?v=20261231-7"></script>
 </body>
   </html>
