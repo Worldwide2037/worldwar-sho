@@ -155,14 +155,15 @@ function showNexReactionBar(messageElement) {
     });
     bar.appendChild(more);
     document.body.appendChild(bar);
-    const rect = messageElement.getBoundingClientRect();
+    const menu = document.getElementById('messageContextMenu');
+    const rect = menu?.classList.contains('show') ? menu.getBoundingClientRect() : messageElement.getBoundingClientRect();
     const width = Math.min(330, window.innerWidth - 16);
     bar.style.width = width + 'px';
-    bar.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)) + 'px';
+    bar.style.left = Math.max(8, Math.min(rect.left + (rect.width - width) / 2, window.innerWidth - width - 8)) + 'px';
     const barHeight = 50;
-    const belowTop = rect.bottom + 8;
     const aboveTop = rect.top - barHeight - 8;
-    bar.style.top = (belowTop + barHeight <= window.innerHeight - 8 ? belowTop : Math.max(8, aboveTop)) + 'px';
+    const belowTop = rect.bottom + 8;
+    bar.style.top = (aboveTop >= 8 ? aboveTop : Math.min(belowTop, window.innerHeight - barHeight - 8)) + 'px';
 }
 
 function openNexReactionPicker(messageElement) {
