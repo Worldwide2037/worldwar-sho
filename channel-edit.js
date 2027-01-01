@@ -15,6 +15,29 @@
             paidEnabled: value.paidEnabled === true
         };
     }
+    function renderDiscussionGroupSettings(channel) {
+        const select = $('nexChannelDiscussionGroup');
+        if (!select) return;
+        let groups = {};
+        try { groups = JSON.parse(localStorage.getItem('nexGroups') || '{}'); }
+        catch (_) { groups = {}; }
+        const selected = String(channel.discussionGroup || '');
+        select.replaceChildren();
+        const none = document.createElement('option');
+        none.value = '';
+        none.textContent = 'بدون گروه گفت‌وگو';
+        select.appendChild(none);
+        Object.values(groups).filter(group => group && group.name).sort((a,b) => String(a.name).localeCompare(String(b.name), 'fa')).forEach(group => {
+            const option = document.createElement('option');
+            option.value = String(group.name);
+            option.textContent = String(group.name);
+            select.appendChild(option);
+        });
+        select.value = Object.prototype.hasOwnProperty.call(groups, selected) ? selected : '';
+        $('nexChannelDiscussionGroupHint').textContent = Object.keys(groups).length
+            ? 'با انتخاب گروه، دکمه دیدگاه زیر پست‌های کانال نمایش داده می‌شود.'
+            : 'هنوز گروهی نساخته‌اید. ابتدا یک گروه بسازید تا بتوانید آن را متصل کنید.';
+    }
     function renderReactionSettings(channel) {
         const settings = readReactionSettings(channel);
         $('nexChannelReactionsEnabled').checked = settings.enabled;
@@ -75,6 +98,7 @@
         }
         chooseType(channel.type || 'public');
         renderReactionSettings(channel);
+        renderDiscussionGroupSettings(channel);
         $('nexChannelEdit').classList.add('is-open');
         $('nexChannelEdit').setAttribute('aria-hidden', 'false');
     }
@@ -100,7 +124,8 @@
         const oldPhoto = channel.photo || '';
         const nameChanged = oldName !== name;
         const photoChanged = oldPhoto !== photo;
-        const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : '', reactions: collectReactionSettings()};
+        const discussionGroup = $('nexChannelDiscussionGroup')?.value || '';
+        const updated = {...channel, name, description: $('nexChannelEditDescription').value.trim(), photo, type, username: type === 'public' ? username : '', discussionGroup, reactions: collectReactionSettings()};
         if (oldName !== name && window.DB?.renameChatMessages) {
             try { await window.DB.renameChatMessages(oldName, name); }
             catch (_) { alert('تاریخچه پیام‌ها منتقل نشد؛ نام کانال تغییر نکرد.'); return; }
