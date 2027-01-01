@@ -275,7 +275,7 @@
         send.setAttribute('aria-label', 'ارسال دیدگاه');
         send.innerHTML = '<i class="fas fa-paper-plane"></i>';
         composer.append(input, send);
-        composer.addEventListener('submit', event => {
+        composer.addEventListener('submit', async event => {
             event.preventDefault();
             const value = input.value.trim();
             if (!value) return;
