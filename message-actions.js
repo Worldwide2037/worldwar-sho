@@ -23,7 +23,8 @@ function showContextMenu(x, y, element) {
     const hasMedia = !!(media && (media.currentSrc || media.src || media.getAttribute('src') || media.poster));
     setVisible('nexCopyMessageIdItem', false);
     setVisible('nexChannelPollAction', isChannel);
-    setVisible('nexChannelCommentsAction', isChannel);
+    const channelName = document.getElementById('chatRoomTitle')?.textContent.trim() || '';
+    setVisible('nexChannelCommentsAction', isChannel && !!window.NEXChannelManager?.getDiscussionGroup(channelName));
     setVisible('nexMessageReplyAction', !isChannel);
     setVisible('nexMessagePinAction', isChannel);
     setVisible('nexMessageCopyAction', true);
