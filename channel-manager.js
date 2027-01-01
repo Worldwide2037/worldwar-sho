@@ -114,11 +114,42 @@
     function postKey(channelName, messageId) { return String(channelName) + '::' + String(messageId); }
     function createPoll(channelName, messageId, question, options, settings = {}) { const data=readPostData(), key=postKey(channelName,messageId); data[key]=data[key]||{comments:[]}; data[key].poll={question,options:options.map((text,index)=>({text,votes:0,isCorrect:index===Number(settings.correctIndex)})),anonymous:!!settings.anonymous,multipleAnswers:!!settings.multipleAnswers,quizMode:!!settings.quizMode,voted:false}; if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
     function votePoll(channelName, messageId, optionIndex) { const data=readPostData(), item=data[postKey(channelName,messageId)], poll=item&&item.poll; if(!poll||poll.voted||!poll.options[optionIndex]) return false; poll.options[optionIndex].votes+=1; poll.voted=true; if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
-    function addComment(channelName, messageId, text) { const value=String(text||'').trim(); if(!value) return false; const data=readPostData(), key=postKey(channelName,messageId); data[key]=data[key]||{comments:[]}; data[key].comments=Array.isArray(data[key].comments)?data[key].comments:[]; data[key].comments.push({text:value.slice(0,500),timestamp:Date.now(),sender:'شما'}); if(!writePostData(data)) return false; const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId)); if(target) renderPostExtras(target,channelName,messageId); return true; }
+    async function addComment(channelName, messageId, text) {
+        const value=String(text||'').trim();
+        if(!value || !getDiscussionGroup(channelName)) return false;
+        const data=readPostData(), key=postKey(channelName,messageId);
+        data[key]=data[key]||{comments:[]};
+        data[key].comments=Array.isArray(data[key].comments)?data[key].comments:[];
+        const comment = {text:value.slice(0,500),timestamp:Date.now(),sender:'شما'};
+        data[key].comments.push(comment);
+        if(!writePostData(data)) return false;
+        const groupName = getDiscussionGroup(channelName);
+        try {
+            if (window.DB?.saveMessage) {
+                await window.DB.saveMessage(groupName, 'دیدگاه برای پست کانال «' + channelName + '»:\n' + comment.text, 'شما', 'sent');
+            }
+        } catch (error) {
+            console.warn('ارسال دیدگاه به گروه گفت‌وگو انجام نشد:', error);
+        }
+        const target=[...document.querySelectorAll('#chatBox .message')].find(el=>String(el.dataset.messageId)===String(messageId));
+        if(target) renderPostExtras(target,channelName,messageId);
+        return true;
+    }
     function getPostComments(channelName,messageId) { const item=readPostData()[postKey(channelName,messageId)]||{}; return Array.isArray(item.comments)?item.comments:[]; }
+    function getDiscussionGroup(channelName) {
+        const channel = readChannels()[channelName] || {};
+        const groupName = String(channel.discussionGroup || '');
+        if (!groupName) return '';
+        try {
+            const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
+            return groups[groupName] ? groupName : '';
+        } catch (_) { return ''; }
+    }
     function renderPostExtras(messageElement, channelName, messageId) {
         if(!messageElement||!messageId) return; const next=messageElement.nextElementSibling; if(next&&next.classList.contains('nex-channel-post-extras')) next.remove();
         const comments=getPostComments(channelName,messageId), wrap=document.createElement('div'); wrap.className='nex-channel-post-extras';
+        const discussionGroup = getDiscussionGroup(channelName);
+        if (discussionGroup) {
         const button=document.createElement('button'); button.type='button'; button.className='nex-channel-comments-button'; button.setAttribute('aria-label','باز کردن دیدگاه‌های این پست');
         const copy=document.createElement('span'); copy.className='nex-channel-comments-copy';
         const icon=document.createElement('i'); icon.className='far fa-comment-dots';
@@ -144,6 +175,7 @@
             });
             wrap.appendChild(preview);
         }
+        }
         if(recordHasPoll(channelName,messageId)){const record=readPostData()[postKey(channelName,messageId)];const poll=document.createElement('div');poll.className='nex-channel-poll';const title=document.createElement('strong');title.textContent=record.poll.question;poll.appendChild(title);record.poll.options.forEach((option,index)=>{const choice=document.createElement('button');choice.type='button';choice.disabled=!!record.poll.voted;choice.textContent=option.text+' · '+option.votes;choice.addEventListener('click',()=>votePoll(channelName,messageId,index));poll.appendChild(choice);});const total=record.poll.options.reduce((sum,item)=>sum+Number(item.votes||0),0);const count=document.createElement('small');count.textContent='مجموع رأی‌ها: '+total;poll.appendChild(count);wrap.appendChild(poll);}
         messageElement.insertAdjacentElement('afterend',wrap);
     }
@@ -159,6 +191,7 @@
         if (event.key === 'Escape') closeNexChannelDiscussion();
     }
     function openNexChannelDiscussion(channelName, messageId) {
+        if (!getDiscussionGroup(channelName)) return;
         closeNexChannelDiscussion();
         const source = [...document.querySelectorAll('#chatBox .message')].find(item => String(item.dataset.messageId || '') === String(messageId));
         const postText = source?.querySelector('.message-text')?.textContent || 'پست کانال';
@@ -246,10 +279,12 @@
             event.preventDefault();
             const value = input.value.trim();
             if (!value) return;
-            if (addComment(channelName, messageId, value)) {
+            if (await addComment(channelName, messageId, value)) {
                 input.value = '';
                 renderComments();
                 input.focus();
+            } else {
+                alert('برای ثبت دیدگاه، ابتدا یک گروه گفت‌وگو به کانال متصل کنید.');
             }
         });
         panel.append(header, post, list, composer);
