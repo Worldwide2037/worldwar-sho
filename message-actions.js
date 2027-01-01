@@ -34,8 +34,9 @@ function showContextMenu(x, y, element) {
     setVisible('nexMessagePinAction', isChannel);
     setVisible('nexMessageCopyAction', true);
     setVisible('nexMessageForwardAction', true);
-    setVisible('nexChannelSaveMediaAction', isChannel && hasMedia);
-    setVisible('nexChannelShareMediaAction', isChannel && hasMedia);
+    setVisible('nexChannelSaveMediaAction', hasMedia);
+    setVisible('nexChannelShareMediaAction', hasMedia);
+    setVisible('nexMessageShareAction', true);
     setVisible('nexMessageEditAction', isOwnMessage);
     setVisible('nexMessageDeleteAction', isOwnMessage);
 
@@ -444,115 +445,183 @@ function animateMessagePowderDelete(messageElement) {
 }
 
 
+function showNexActionToast(message) {
+    let toast = document.getElementById('nexActionToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'nexActionToast';
+        toast.className = 'nex-action-toast';
+        toast.setAttribute('role', 'status');
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    clearTimeout(window.nexActionToastTimer);
+    window.nexActionToastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800);
+}
+
+function copyNexText(value, successMessage = 'متن کپی شد.') {
+    const text = String(value || '');
+    if (!text) {
+        showNexActionToast('متنی برای کپی‌کردن وجود ندارد.');
+        return Promise.resolve(false);
+    }
+    const fallback = () => {
+        const field = document.createElement('textarea');
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        document.body.appendChild(field);
+        field.select();
+        let copied = false;
+        try { copied = document.execCommand('copy'); } catch (_) { copied = false; }
+        field.remove();
+        showNexActionToast(copied ? successMessage : 'کپی انجام نشد.');
+        return copied;
+    };
+    if (navigator.clipboard?.writeText) {
+        return navigator.clipboard.writeText(text).then(() => {
+            showNexActionToast(successMessage);
+            return true;
+        }).catch(fallback);
+    }
+    return Promise.resolve(fallback());
+}
+
+function getNexSelectedMessageText(messageElement) {
+    if (!messageElement) return '';
+    const content = messageElement.querySelector('.message-text, .message-caption, .message-content');
+    if (content) return content.innerText || content.textContent || '';
+    return messageElement._nexForwardText || messageElement.innerText || messageElement.textContent || '';
+}
+
+async function shareNexMessage(messageElement) {
+    const text = getNexSelectedMessageText(messageElement).trim();
+    const title = document.getElementById('chatRoomTitle')?.textContent.trim() || 'پیام در NEX';
+    if (!text) {
+        showNexActionToast('محتوایی برای اشتراک‌گذاری وجود ندارد.');
+        return;
+    }
+    if (navigator.share) {
+        try {
+            await navigator.share({ title, text });
+            return;
+        } catch (error) {
+            if (error?.name === 'AbortError') return;
+        }
+    }
+    await copyNexText(text, 'متن پیام برای اشتراک‌گذاری کپی شد.');
+}
+
+async function shareNexMedia(messageElement) {
+    const media = messageElement?.querySelector('video, img, audio');
+    const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.poster || '';
+    if (!mediaUrl) {
+        showNexActionToast('رسانه‌ای برای اشتراک‌گذاری پیدا نشد.');
+        return;
+    }
+    if (navigator.share && navigator.canShare && window.File) {
+        try {
+            const response = await fetch(mediaUrl);
+            if (!response.ok) throw new Error('media fetch failed');
+            const blob = await response.blob();
+            const mime = blob.type || (media.tagName === 'VIDEO' ? 'video/mp4' : media.tagName === 'AUDIO' ? 'audio/mpeg' : 'image/jpeg');
+            const extension = mime.includes('video') ? 'mp4' : mime.includes('audio') ? 'mp3' : 'jpg';
+            const file = new File([blob], 'nex-media.' + extension, { type: mime });
+            if (navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'رسانه در NEX' });
+                return;
+            }
+        } catch (error) {
+            if (error?.name === 'AbortError') return;
+        }
+    }
+    if (navigator.share) {
+        try { await navigator.share({ title: 'رسانه در NEX', url: mediaUrl }); return; }
+        catch (error) { if (error?.name === 'AbortError') return; }
+    }
+    await copyNexText(mediaUrl, 'پیوند رسانه کپی شد.');
+}
+
+function saveNexMedia(messageElement) {
+    const media = messageElement?.querySelector('video, img, audio');
+    const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.poster || '';
+    if (!mediaUrl) {
+        showNexActionToast('رسانه‌ای برای ذخیره‌کردن پیدا نشد.');
+        return;
+    }
+    const link = document.createElement('a');
+    link.href = mediaUrl;
+    link.download = media?.tagName === 'VIDEO' ? 'nex-video' : media?.tagName === 'AUDIO' ? 'nex-audio' : 'nex-image';
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
+
 function handleMsgAction(action) {
-    const menu =
-        document.getElementById('messageContextMenu');
+    const menu = document.getElementById('messageContextMenu');
+    const selected = currentSelectedMessage;
+    if (!selected) {
+        menu?.classList.remove('show');
+        return;
+    }
 
-    if (action === 'delete' && currentSelectedMessage) {
-        animateMessagePowderDelete(currentSelectedMessage);
-
-    } else if (action === 'edit' && currentSelectedMessage) {
-        startNexMessageEdit(currentSelectedMessage);
-
-    } else if (action === 'reply' && currentSelectedMessage) {
-        startNexReply(currentSelectedMessage);
-
+    if (action === 'delete') {
+        animateMessagePowderDelete(selected);
+    } else if (action === 'edit') {
+        startNexMessageEdit(selected);
+    } else if (action === 'reply') {
+        startNexReply(selected);
     } else if (action === 'group-info') {
         if (window.getNexCurrentChatType?.() === 'group') window.showGroupInfoForCurrentChat?.();
-
-    } else if (action === 'copy' && currentSelectedMessage) {
-        const messageText = currentSelectedMessage.querySelector('.message-text');
-        const textToCopy = messageText
-            ? messageText.textContent
-            : currentSelectedMessage.textContent;
-
-        if (navigator.clipboard && textToCopy) {
-            navigator.clipboard.writeText(textToCopy);
-        }
-
-    } else if (action === 'forward' && currentSelectedMessage) {
-        openMessageForwardPicker(currentSelectedMessage);
-
-    } else if ((action === 'save-media' || action === 'share-media') && currentSelectedMessage) {
-        const media = currentSelectedMessage.querySelector('video, img, audio');
-        const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.poster || '';
-        if (!mediaUrl) {
-            alert('نشانی رسانه برای این پیام در دسترس نیست.');
-        } else if (action === 'share-media' && navigator.share) {
-            navigator.share({ title: 'رسانه در NEX', url: mediaUrl }).catch(() => {});
-        } else {
-            const link = document.createElement('a');
-            link.href = mediaUrl;
-            link.download = media?.tagName === 'VIDEO' ? 'nex-video' : media?.tagName === 'AUDIO' ? 'nex-audio' : 'nex-image';
-            link.rel = 'noopener';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-        }
-
-    } else if (action === 'copy-id' && currentSelectedMessage) {
-        const messageId = String(currentSelectedMessage.dataset.messageId || '').trim();
-
-        if (!messageId) {
-            alert('شناسه این پیام در دسترس نیست.');
-        } else {
-            const fallbackCopy = () => {
-                const field = document.createElement('textarea');
-                field.value = messageId;
-                field.setAttribute('readonly', '');
-                field.style.position = 'fixed';
-                field.style.opacity = '0';
-                document.body.appendChild(field);
-                field.select();
-                let copied = false;
-                try {
-                    copied = document.execCommand('copy');
-                } catch (error) {
-                    copied = false;
-                }
-                field.remove();
-                if (copied) alert('شناسه پیام کپی شد.');
-                else alert('کپی شناسه پیام انجام نشد.');
-            };
-
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(messageId)
-                    .then(() => alert('شناسه پیام کپی شد.'))
-                    .catch(fallbackCopy);
-            } else {
-                fallbackCopy();
-            }
-        }
-
-    } else if (action === 'comments' && currentSelectedMessage) {\n        const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();\n        const messageId = currentSelectedMessage.dataset.messageId;\n        if (window.getNexCurrentChatType?.() === 'channel' && messageId) window.openNexChannelDiscussion?.(channelName, messageId);\n\n    } else if (action === 'poll' && currentSelectedMessage) {
+    } else if (action === 'copy') {
+        copyNexText(getNexSelectedMessageText(selected));
+    } else if (action === 'share-message') {
+        shareNexMessage(selected);
+    } else if (action === 'forward') {
+        openMessageForwardPicker(selected);
+    } else if (action === 'save-media') {
+        saveNexMedia(selected);
+    } else if (action === 'share-media') {
+        shareNexMedia(selected);
+    } else if (action === 'copy-id') {
+        const messageId = String(selected.dataset.messageId || '').trim();
+        copyNexText(messageId, 'شناسه پیام کپی شد.');
+    } else if (action === 'comments') {
         const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
-        const messageId = currentSelectedMessage.dataset.messageId;
-        if (window.getNexCurrentChatType?.() !== 'channel') {
-            alert('نظرسنجی فقط در کانال‌ها فعال است.');
+        const messageId = selected.dataset.messageId;
+        if (window.getNexCurrentChatType?.() === 'channel' && messageId) {
+            window.openNexChannelDiscussion?.(channelName, messageId);
+        }
+    } else if (action === 'poll') {
+        const chatType = window.getNexCurrentChatType?.();
+        const chatName = document.getElementById('chatRoomTitle')?.textContent.trim();
+        const messageId = selected.dataset.messageId;
+        if (chatType !== 'channel' && chatType !== 'group') {
+            showNexActionToast('نظرسنجی فقط در گروه و کانال قابل ساخت است.');
         } else if (messageId) {
-            openNexPollComposer(channelName, messageId, currentSelectedMessage._nexForwardText || '');
+            openNexPollComposer(chatName, messageId, selected._nexForwardText || '');
         }
-
-    } else if (action === 'pin' && currentSelectedMessage) {
-        const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
-        if (window.getNexCurrentChatType?.() !== 'channel') {
-            alert('سنجاق‌کردن در این نسخه فقط برای کانال‌ها فعال است.');
+    } else if (action === 'pin') {
+        const chatType = window.getNexCurrentChatType?.();
+        if (chatType === 'channel') {
+            const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
+            const messageId = selected.dataset.messageId;
+            const text = selected._nexForwardText || selected.textContent || '';
+            const sender = selected._nexForwardSender || 'کاربر';
+            if (window.NEXChannelManager?.pinMessage(channelName, { id: messageId, text, sender, timestamp: Date.now() })) {
+                window.NEXChannelManager.renderPinnedBanner(channelName, [{ id: messageId, text, sender }]);
+            } else showNexActionToast('سنجاق‌کردن پیام انجام نشد.');
         } else {
-            const messageId = currentSelectedMessage.dataset.messageId;
-            const text = currentSelectedMessage._nexForwardText || currentSelectedMessage.textContent || '';
-            const sender = currentSelectedMessage._nexForwardSender || 'کاربر';
-            if (window.NEXChannelManager?.pinMessage(channelName, {id:messageId,text,sender,timestamp:Date.now()})) {
-                window.NEXChannelManager.renderPinnedBanner(channelName, [{id:messageId,text,sender}]);
-            } else alert('سنجاق‌کردن پیام انجام نشد.');
+            showNexActionToast('سنجاق پیام گروه هنوز به مدیریت پیام‌های گروه متصل نشده است.');
         }
-
-    } else if (action !== 'edit' && action !== 'reply') {
-        alert(`اکشن ${action} انتخاب شد.`);
+    } else {
+        showNexActionToast('این گزینه هنوز فعال نشده است.');
     }
 
-    if (menu) {
-        menu.classList.remove('show');
-    }
+    menu?.classList.remove('show');
 }
 
 
