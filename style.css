@@ -1445,3 +1445,27 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .nex-group-pinned-banner > span:nth-child(2) { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .nex-group-pinned-banner small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
 .nex-group-unpin { padding: 5px; color: var(--text-secondary); }
+
+
+/* Clickable links inside chat messages */
+.message-text .message-link {
+    color: #087cf0;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    font-weight: 600;
+    -webkit-tap-highlight-color: rgba(8,124,240,.16);
+}
+.msg-sent .message-text .message-link {
+    color: #c8e8ff;
+}
+.message-text .message-link:active {
+    opacity: .72;
+}
+.message-text .message-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+    border-radius: 3px;
+}
