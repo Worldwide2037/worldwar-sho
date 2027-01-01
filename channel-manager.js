@@ -128,6 +128,22 @@
         button.append(copy,arrow);
         if(comments.length){const count=document.createElement('span');count.className='nex-channel-comments-count';count.textContent=comments.length.toLocaleString('fa-IR');copy.appendChild(count);}
         button.addEventListener('click',()=>window.openNexChannelDiscussion?.(channelName,messageId)); wrap.appendChild(button);
+        if(comments.length){
+            const preview=document.createElement('div');
+            preview.className='nex-channel-comment-preview';
+            comments.slice(-3).forEach(comment=>{
+                const bubble=document.createElement('div');
+                const own=comment.sender==='شما'||comment.sender==='me';
+                bubble.className='nex-channel-comment-bubble '+(own?'is-own':'is-other');
+                const name=document.createElement('strong');
+                name.textContent=own?'شما':(comment.sender||'کاربر');
+                const body=document.createElement('span');
+                body.textContent=String(comment.text||'');
+                bubble.append(name,body);
+                preview.appendChild(bubble);
+            });
+            wrap.appendChild(preview);
+        }
         if(recordHasPoll(channelName,messageId)){const record=readPostData()[postKey(channelName,messageId)];const poll=document.createElement('div');poll.className='nex-channel-poll';const title=document.createElement('strong');title.textContent=record.poll.question;poll.appendChild(title);record.poll.options.forEach((option,index)=>{const choice=document.createElement('button');choice.type='button';choice.disabled=!!record.poll.voted;choice.textContent=option.text+' · '+option.votes;choice.addEventListener('click',()=>votePoll(channelName,messageId,index));poll.appendChild(choice);});const total=record.poll.options.reduce((sum,item)=>sum+Number(item.votes||0),0);const count=document.createElement('small');count.textContent='مجموع رأی‌ها: '+total;poll.appendChild(count);wrap.appendChild(poll);}
         messageElement.insertAdjacentElement('afterend',wrap);
     }
