@@ -22,6 +22,11 @@ function showContextMenu(x, y, element) {
     const media = element.querySelector('video, img, audio');
     const hasMedia = !!(media && (media.currentSrc || media.src || media.getAttribute('src') || media.poster));
     setVisible('nexCopyMessageIdItem', false);
+    const isGroup = chatType === 'group';
+    const isAccountChat = !isChannel && !isGroup;
+    menu.classList.toggle('is-group-menu', isGroup);
+    menu.classList.toggle('is-account-menu', isAccountChat);
+    setVisible('nexGroupInfoAction', isGroup);
     setVisible('nexChannelPollAction', isChannel);
     const channelName = document.getElementById('chatRoomTitle')?.textContent.trim() || '';
     setVisible('nexChannelCommentsAction', isChannel && !!window.NEXChannelManager?.getDiscussionGroup(channelName));
@@ -39,13 +44,13 @@ function showContextMenu(x, y, element) {
     menu.style.left = '0px';
     menu.style.top = '0px';
     const rect = element.getBoundingClientRect();
-    const menuWidth = Math.min(isChannel ? 230 : 210, window.innerWidth - 16);
+    const menuWidth = Math.min(isChannel ? 230 : isGroup ? 220 : 210, window.innerWidth - 16);
     const menuHeight = menu.offsetHeight || 320;
-    let left = isChannel
+    let left = (isChannel || isGroup)
         ? (rect.left + rect.width / 2 - menuWidth / 2)
         : x;
     left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
-    let top = isChannel ? rect.top - menuHeight - 12 : y;
+    let top = (isChannel || isGroup) ? rect.top - menuHeight - 12 : y;
     if (top < 8) top = Math.min(rect.bottom + 12, window.innerHeight - menuHeight - 8);
     top = Math.max(8, Math.min(top, window.innerHeight - menuHeight - 8));
     menu.style.width = menuWidth + 'px';
@@ -229,19 +234,24 @@ function attachMessageEvents(messageElement) {
 
     let touchStartX = 0;
     let touchStartY = 0;
+    let touchStartTime = 0;
     let swipeActive = false;
     let touchActive = false;
+    let menuOpenedByGesture = false;
 
-    // Pointer events یک مسیر یکپارچه و قابل‌اعتماد برای لمس در اندروید و ماوس هستند.
+    // لمس کوتاه منوی پیام را باز می‌کند؛ نگه‌داشتن نیز پشتیبانی می‌شود.
     messageElement.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'mouse' || event.target.closest('button, a, input, textarea, select')) return;
+        if (event.pointerType === 'mouse' || event.target.closest('button, a, input, textarea, select, video, audio')) return;
         touchStartX = event.clientX;
         touchStartY = event.clientY;
+        touchStartTime = Date.now();
         swipeActive = false;
         touchActive = true;
+        menuOpenedByGesture = false;
         clearTimeout(longPressTimer);
         longPressTimer = setTimeout(() => {
             if (!touchActive || swipeActive) return;
+            menuOpenedByGesture = true;
             showContextMenu(touchStartX, touchStartY, messageElement);
         }, 550);
     });
@@ -265,6 +275,9 @@ function attachMessageEvents(messageElement) {
         const dx = event ? event.clientX - touchStartX : 0;
         const dy = event ? event.clientY - touchStartY : 0;
         const shouldReply = swipeActive && dx <= -55 && Math.abs(dx) > Math.abs(dy);
+        const shouldOpenMenu = touchActive && !swipeActive && !menuOpenedByGesture
+            && Date.now() - touchStartTime <= 450
+            && Math.abs(dx) <= 14 && Math.abs(dy) <= 14;
         messageElement.style.transition = '';
         messageElement.style.transform = '';
         messageElement.classList.remove('nex-swiping-to-reply');
@@ -273,6 +286,7 @@ function attachMessageEvents(messageElement) {
         swipeActive = false;
         touchActive = false;
         if (shouldReply) startNexReply(messageElement);
+        else if (shouldOpenMenu) showContextMenu(event?.clientX ?? 0, event?.clientY ?? 0, messageElement);
     };
     messageElement.addEventListener('pointerup', finishMessagePointer);
     messageElement.addEventListener('pointercancel', finishMessagePointer);
@@ -441,6 +455,9 @@ function handleMsgAction(action) {
 
     } else if (action === 'reply' && currentSelectedMessage) {
         startNexReply(currentSelectedMessage);
+
+    } else if (action === 'group-info') {
+        if (window.getNexCurrentChatType?.() === 'group') window.showGroupInfoForCurrentChat?.();
 
     } else if (action === 'copy' && currentSelectedMessage) {
         const messageText = currentSelectedMessage.querySelector('.message-text');
