@@ -2,6 +2,136 @@
 
 let currentSelectedMessage = null;
 let longPressTimer;
+let nexSelectionMode = false;
+const nexSelectedMessages = new Set();
+
+function getNexCurrentChatId() {
+    const name = document.getElementById('chatRoomTitle')?.textContent?.trim() || '';
+    return name === 'پیام‌های ذخیره شده' ? 'saved' : name;
+}
+
+function updateNexSelectionUI() {
+    const messages = [...document.querySelectorAll('#chatBox .message')];
+    messages.forEach(message => {
+        const selected = nexSelectedMessages.has(message);
+        message.classList.toggle('nex-message-selected', selected);
+        let mark = message.querySelector('.nex-selection-mark');
+        if (nexSelectionMode && !mark) {
+            mark = document.createElement('span');
+            mark.className = 'nex-selection-mark';
+            mark.innerHTML = '<i class="fas fa-check"></i>';
+            message.appendChild(mark);
+        } else if (!nexSelectionMode) {
+            mark?.remove();
+        }
+    });
+    let toolbar = document.getElementById('nexMultiSelectToolbar');
+    if (!nexSelectionMode) {
+        toolbar?.remove();
+        return;
+    }
+    if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.id = 'nexMultiSelectToolbar';
+        toolbar.className = 'nex-multi-select-toolbar';
+        toolbar.innerHTML = '<button type="button" data-action="cancel" aria-label="لغو انتخاب"><i class="fas fa-times"></i></button><strong class="nex-selection-count"></strong><span class="nex-selection-spacer"></span><button type="button" data-action="forward" aria-label="بازارسال"><i class="fas fa-share"></i></button><button type="button" data-action="copy" aria-label="کپی"><i class="fas fa-copy"></i></button><button type="button" data-action="delete" aria-label="حذف"><i class="fas fa-trash"></i></button>';
+        toolbar.addEventListener('click', event => {
+            const button = event.target.closest('button[data-action]');
+            if (!button) return;
+            const action = button.dataset.action;
+            const selected = [...nexSelectedMessages];
+            if (action === 'cancel') exitNexSelectionMode();
+            else if (action === 'forward') openMessageForwardPicker(selected);
+            else if (action === 'copy') copyNexText(selected.map(getNexSelectedMessageText).filter(Boolean).join('\n\n'));
+            else if (action === 'delete') deleteSelectedNexMessages();
+        });
+        document.body.appendChild(toolbar);
+    }
+    toolbar.querySelector('.nex-selection-count').textContent = nexSelectedMessages.size.toLocaleString('fa-IR') + ' پیام انتخاب شد';
+    toolbar.querySelector('[data-action="delete"]').disabled = ![...nexSelectedMessages].some(item => item.classList.contains('msg-sent'));
+}
+
+function startNexSelectionMode(firstMessage) {
+    nexSelectionMode = true;
+    nexSelectedMessages.clear();
+    if (firstMessage) nexSelectedMessages.add(firstMessage);
+    document.getElementById('messageContextMenu')?.classList.remove('show');
+    document.getElementById('nexReactionBar')?.remove();
+    updateNexSelectionUI();
+}
+
+function exitNexSelectionMode() {
+    nexSelectionMode = false;
+    nexSelectedMessages.clear();
+    updateNexSelectionUI();
+}
+
+function toggleNexMessageSelection(messageElement) {
+    if (!messageElement) return;
+    if (nexSelectedMessages.has(messageElement)) nexSelectedMessages.delete(messageElement);
+    else nexSelectedMessages.add(messageElement);
+    updateNexSelectionUI();
+}
+
+async function deleteSelectedNexMessages() {
+    const selected = [...nexSelectedMessages].filter(item => item.classList.contains('msg-sent'));
+    if (!selected.length) {
+        showNexActionToast('پیامی برای حذف انتخاب نشده است.');
+        return;
+    }
+    if (!confirm('پیام‌های انتخاب‌شده حذف شوند؟')) return;
+    const chatId = getNexCurrentChatId();
+    try {
+        for (const element of selected) {
+            const id = element.dataset.messageId;
+            if (id && window.DB?.deleteMessage) await window.DB.deleteMessage(chatId, id);
+            element.remove();
+        }
+        showNexActionToast(selected.length.toLocaleString('fa-IR') + ' پیام حذف شد.');
+        exitNexSelectionMode();
+    } catch (error) {
+        console.error('خطا در حذف گروهی پیام‌ها:', error);
+        showNexActionToast('حذف بعضی پیام‌ها انجام نشد.');
+    }
+}
+
+function readNexGroupPins() {
+    try { return JSON.parse(localStorage.getItem('nexGroupPins') || '{}'); }
+    catch (_) { return {}; }
+}
+
+function pinNexGroupMessage(groupName, message) {
+    if (!groupName || !message?.id) return false;
+    const pins = readNexGroupPins();
+    pins[groupName] = { id: String(message.id), text: String(message.text || '').slice(0, 500), timestamp: Number(message.timestamp) || Date.now() };
+    try { localStorage.setItem('nexGroupPins', JSON.stringify(pins)); return true; }
+    catch (_) { return false; }
+}
+
+function renderNexGroupPinnedBanner(groupName) {
+    document.getElementById('nexGroupPinnedBanner')?.remove();
+    const pinned = readNexGroupPins()[groupName];
+    if (!pinned) return;
+    const target = [...document.querySelectorAll('#chatBox .message')].find(item => String(item.dataset.messageId || '') === pinned.id);
+    if (!target) return;
+    const banner = document.createElement('button');
+    banner.type = 'button';
+    banner.id = 'nexGroupPinnedBanner';
+    banner.className = 'nex-group-pinned-banner';
+    banner.innerHTML = '<i class="fas fa-thumbtack"></i><span><strong>پیام سنجاق‌شده</strong><small></small></span><span class="nex-group-unpin" role="button" tabindex="0" aria-label="لغو سنجاق"><i class="fas fa-times"></i></span>';
+    banner.querySelector('small').textContent = pinned.text || 'مشاهده پیام سنجاق‌شده';
+    const unpin = () => {
+        const pins = readNexGroupPins();
+        delete pins[groupName];
+        localStorage.setItem('nexGroupPins', JSON.stringify(pins));
+        banner.remove();
+    };
+    banner.querySelector('.nex-group-unpin').addEventListener('click', event => { event.stopPropagation(); unpin(); });
+    banner.querySelector('.nex-group-unpin').addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); unpin(); } });
+    banner.addEventListener('click', () => target.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    document.getElementById('chatBox')?.prepend(banner);
+}
+
 
 
 function showContextMenu(x, y, element) {
@@ -31,13 +161,15 @@ function showContextMenu(x, y, element) {
     const channelName = document.getElementById('chatRoomTitle')?.textContent.trim() || '';
     setVisible('nexChannelCommentsAction', isChannel && !!window.NEXChannelManager?.getDiscussionGroup(channelName));
     setVisible('nexMessageReplyAction', !isChannel);
-    setVisible('nexMessagePinAction', isChannel);
+    setVisible('nexMessagePinAction', isChannel || isGroup);
+    setVisible('nexMessageSelectAction', true);
     setVisible('nexMessageCopyAction', true);
     setVisible('nexMessageForwardAction', true);
     setVisible('nexChannelSaveMediaAction', hasMedia);
     setVisible('nexChannelShareMediaAction', hasMedia);
     setVisible('nexMessageShareAction', true);
-    setVisible('nexMessageEditAction', isOwnMessage);
+    setVisible('nexMessageEditAction', isOwnMessage && !!element.querySelector('.message-text'));
+    setVisible('nexMessageDeleteAction', isOwnMessage);
     setVisible('nexMessageDeleteAction', isOwnMessage);
 
     menu.classList.add('show');
@@ -288,6 +420,7 @@ function attachMessageEvents(messageElement) {
         swipeActive = false;
         touchActive = false;
         if (shouldReply) startNexReply(messageElement);
+        else if (event?.type === 'pointerup' && nexSelectionMode && !swipeActive) toggleNexMessageSelection(messageElement);
         else if (shouldOpenMenu) showContextMenu(event?.clientX ?? 0, event?.clientY ?? 0, messageElement);
     };
     messageElement.addEventListener('pointerup', finishMessagePointer);
@@ -306,31 +439,27 @@ function closeMessageForwardPicker() {
     document.getElementById('messageForwardOverlay')?.remove();
 }
 
-function openMessageForwardPicker(messageElement) {
-    const text = messageElement?._nexForwardText;
-    if (typeof text !== 'string' || !text) {
-        alert('محتوای این پیام برای بازارسال در دسترس نیست.');
+function openMessageForwardPicker(messageOrMessages) {
+    const messages = (Array.isArray(messageOrMessages) ? messageOrMessages : [messageOrMessages]).filter(Boolean);
+    const payloads = messages.map(element => element?._nexForwardText).filter(value => typeof value === 'string' && value.length);
+    if (!payloads.length) {
+        showNexActionToast('محتوای پیام برای بازارسال در دسترس نیست.');
         return;
     }
     closeMessageForwardPicker();
-
     const overlay = document.createElement('div');
     overlay.id = 'messageForwardOverlay';
     overlay.className = 'message-forward-overlay';
-    overlay.addEventListener('click', event => {
-        if (event.target === overlay) closeMessageForwardPicker();
-    });
-
+    overlay.addEventListener('click', event => { if (event.target === overlay) closeMessageForwardPicker(); });
     const panel = document.createElement('section');
     panel.className = 'message-forward-panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-modal', 'true');
     panel.setAttribute('aria-label', 'انتخاب گفتگو برای بازارسال');
-
     const heading = document.createElement('div');
     heading.className = 'message-forward-heading';
     const title = document.createElement('strong');
-    title.textContent = 'بازارسال به';
+    title.textContent = payloads.length > 1 ? 'بازارسال ' + payloads.length.toLocaleString('fa-IR') + ' پیام به' : 'بازارسال به';
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'message-forward-close';
@@ -338,27 +467,23 @@ function openMessageForwardPicker(messageElement) {
     close.innerHTML = '<i class="fas fa-times"></i>';
     close.addEventListener('click', closeMessageForwardPicker);
     heading.append(title, close);
-
     const list = document.createElement('div');
     list.className = 'message-forward-list';
     const chats = [...(document.getElementById('mainChatList')?.querySelectorAll('.chat-item') || [])];
     const targets = chats.map(item => {
         const name = item.querySelector('.chat-info h4')?.textContent.trim() || '';
         const storedType = item.dataset.chatType || 'personal';
-        const groups = JSON.parse(localStorage.getItem('nexGroups') || '{}');
-        let type = storedType === 'group' ? 'group' : 'normal';
-        if (name === 'پیام‌های ذخیره شده') type = 'saved';
-        if (storedType === 'bot' || name === 'تیم NEX' || name.toUpperCase() === 'BOTFATHER') return null;
-        return { name, type, icon: type === 'group' ? 'fa-users' : type === 'saved' ? 'fa-bookmark' : 'fa-user' };
+        if (!name || storedType === 'bot' || name === 'تیم NEX' || name.toUpperCase() === 'BOTFATHER') return null;
+        const type = name === 'پیام‌های ذخیره شده' ? 'saved' : storedType === 'group' ? 'group' : storedType === 'channel' ? 'channel' : 'normal';
+        const icon = type === 'group' ? 'fa-users' : type === 'channel' ? 'fa-bullhorn' : type === 'saved' ? 'fa-bookmark' : 'fa-user';
+        return { name, type, icon };
     }).filter(Boolean);
-
     if (!targets.length) {
         const empty = document.createElement('p');
         empty.className = 'message-forward-empty';
         empty.textContent = 'گفتگوی دیگری برای بازارسال وجود ندارد.';
         list.appendChild(empty);
     }
-
     targets.forEach(target => {
         const row = document.createElement('button');
         row.type = 'button';
@@ -377,22 +502,23 @@ function openMessageForwardPicker(messageElement) {
             action.textContent = '...';
             const targetId = target.type === 'saved' ? 'saved' : target.name;
             try {
-                await saveChatMessage(targetId, text, 'me');
+                for (const payload of payloads) await saveChatMessage(targetId, payload, 'me');
                 closeMessageForwardPicker();
+                if (nexSelectionMode) exitNexSelectionMode();
                 openChat(target.name, target.type);
+                showNexActionToast(payloads.length.toLocaleString('fa-IR') + ' پیام بازارسال شد.');
             } catch (error) {
                 console.error('خطا در بازارسال پیام:', error);
                 row.disabled = false;
                 action.textContent = 'تلاش دوباره';
-                alert('بازارسال پیام انجام نشد.');
+                showNexActionToast('بازارسال پیام انجام نشد.');
             }
         });
         list.appendChild(row);
     });
-
     const note = document.createElement('p');
     note.className = 'message-forward-note';
-    note.textContent = 'بازارسال در این نسخه به‌صورت محلی روی همین دستگاه ذخیره می‌شود.';
+    note.textContent = 'در حالت محلی، پیام‌ها فقط روی همین دستگاه ذخیره می‌شوند.';
     panel.append(heading, list, note);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
@@ -402,8 +528,23 @@ document.addEventListener('keydown', event => {
     if (event.key === 'Escape') closeMessageForwardPicker();
 });
 
-function animateMessagePowderDelete(messageElement) {
+async function animateMessagePowderDelete(messageElement) {
     if (!messageElement || messageElement.classList.contains('powder-deleting')) return;
+    const messageId = messageElement.dataset.messageId;
+    const chatId = getNexCurrentChatId();
+    if (messageId && window.DB?.deleteMessage) {
+        try {
+            const deleted = await window.DB.deleteMessage(chatId, messageId);
+            if (!deleted) {
+                showNexActionToast('پیام برای حذف پیدا نشد.');
+                return;
+            }
+        } catch (error) {
+            console.error('خطا در حذف پیام:', error);
+            showNexActionToast('حذف پیام انجام نشد.');
+            return;
+        }
+    }
 
     const rect = messageElement.getBoundingClientRect();
     const sent = messageElement.classList.contains('msg-sent');
@@ -582,6 +723,8 @@ function handleMsgAction(action) {
         shareNexMessage(selected);
     } else if (action === 'forward') {
         openMessageForwardPicker(selected);
+    } else if (action === 'select') {
+        startNexSelectionMode(selected);
     } else if (action === 'save-media') {
         saveNexMedia(selected);
     } else if (action === 'share-media') {
@@ -606,17 +749,22 @@ function handleMsgAction(action) {
         }
     } else if (action === 'pin') {
         const chatType = window.getNexCurrentChatType?.();
+        const chatName = document.getElementById('chatRoomTitle')?.textContent.trim() || '';
+        const messageId = selected.dataset.messageId;
+        const text = selected._nexForwardText || getNexSelectedMessageText(selected) || '';
+        const sender = selected._nexForwardSender || 'کاربر';
+        const message = { id: messageId, text, sender, timestamp: Number(selected.dataset.messageTimestamp) || Date.now() };
         if (chatType === 'channel') {
-            const channelName = document.getElementById('chatRoomTitle')?.textContent.trim();
-            const messageId = selected.dataset.messageId;
-            const text = selected._nexForwardText || selected.textContent || '';
-            const sender = selected._nexForwardSender || 'کاربر';
-            if (window.NEXChannelManager?.pinMessage(channelName, { id: messageId, text, sender, timestamp: Date.now() })) {
-                window.NEXChannelManager.renderPinnedBanner(channelName, [{ id: messageId, text, sender }]);
+            if (window.NEXChannelManager?.pinMessage(chatName, message)) {
+                window.NEXChannelManager.renderPinnedBanner(chatName, [{ id: messageId, text, sender }]);
+                showNexActionToast('پیام سنجاق شد.');
             } else showNexActionToast('سنجاق‌کردن پیام انجام نشد.');
-        } else {
-            showNexActionToast('سنجاق پیام گروه هنوز به مدیریت پیام‌های گروه متصل نشده است.');
-        }
+        } else if (chatType === 'group') {
+            if (pinNexGroupMessage(chatName, message)) {
+                renderNexGroupPinnedBanner(chatName);
+                showNexActionToast('پیام در گروه سنجاق شد.');
+            } else showNexActionToast('سنجاق‌کردن پیام انجام نشد.');
+        } else showNexActionToast('سنجاق‌کردن فقط در گروه و کانال فعال است.');
     } else {
         showNexActionToast('این گزینه هنوز فعال نشده است.');
     }
