@@ -1359,3 +1359,60 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 .context-menu.is-group-menu .context-item{min-height:43px;padding:10px 15px;font-size:13px;gap:12px}
 .context-menu.is-group-menu .context-item:active{background:rgba(100,155,220,.17)}
 .context-menu .context-item[hidden]{display:none!important}
+
+
+/* منوی پیوست با الهام از پنل ضمیمه تلگرام */
+.attach-btn { flex: 0 0 auto; color: var(--text-secondary); }
+.attach-btn:active { transform: scale(.92); color: var(--accent-color); }
+.nex-attachment-menu {
+    position: fixed;
+    z-index: 4500;
+    left: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: min(310px, calc(100vw - 24px));
+    padding: 18px 14px 14px;
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    background: var(--glass-bg);
+    color: var(--text-color);
+    box-shadow: 0 14px 42px rgba(0,0,0,.32);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    opacity: 0;
+    transform: translateY(10px) scale(.98);
+    transition: opacity .18s ease, transform .18s ease;
+}
+.nex-attachment-menu.is-open { opacity: 1; transform: translateY(0) scale(1); }
+.nex-attachment-heading { font-size: 14px; font-weight: 700; margin: 0 34px 16px 0; }
+.nex-attachment-close {
+    position: absolute; top: 10px; right: 10px;
+    width: 30px; height: 30px; border: 0; border-radius: 50%;
+    color: var(--text-secondary); background: transparent; font-size: 16px;
+}
+.nex-attachment-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.nex-attachment-choice {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    border: 0; border-radius: 14px; padding: 12px 5px;
+    color: var(--text-color); background: transparent; font: inherit; font-size: 12px;
+}
+.nex-attachment-choice:active { background: rgba(128,150,180,.16); }
+.nex-attachment-choice-icon {
+    display: grid; place-items: center; width: 48px; height: 48px;
+    border-radius: 50%; color: var(--accent-color);
+    background: color-mix(in srgb, var(--accent-color) 14%, transparent);
+    font-size: 21px;
+}
+.message-image, .message-video {
+    display: block; max-width: min(260px, 68vw); max-height: 340px;
+    border-radius: 12px; object-fit: contain; margin: 2px 0;
+}
+.message-file-card {
+    display: flex; align-items: center; gap: 10px; min-width: 190px; max-width: 260px;
+    padding: 10px 12px; border-radius: 12px; text-decoration: none;
+    color: var(--text-color); background: rgba(128,150,180,.13);
+}
+.message-file-card > i:first-child { font-size: 24px; color: var(--accent-color); }
+.message-file-details { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 3px; }
+.message-file-details strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.message-file-details small { color: var(--text-secondary); font-size: 11px; }
+.message-file-download { color: var(--text-secondary); }
