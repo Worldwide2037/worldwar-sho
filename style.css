@@ -1258,6 +1258,16 @@ body { height: 100dvh; width: 100vw; overflow: hidden; background-color: var(--b
 }
 
 
+/* Compact comment bubbles directly beneath each channel post */
+.nex-channel-comment-preview{width:100%;display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:7px 9px 3px;border-right:2px solid rgba(130,185,235,.32);}
+.nex-channel-comment-bubble{width:fit-content;max-width:min(72%,340px);display:flex;flex-direction:column;gap:2px;padding:5px 9px;border-radius:12px;font-size:10px;line-height:1.5;overflow-wrap:anywhere;background:rgba(128,150,180,.09);}
+.nex-channel-comment-bubble strong{font-size:9px;color:var(--accent-color);font-weight:650;}
+.nex-channel-comment-bubble.is-own{align-self:flex-start;border-bottom-right-radius:4px;background:rgba(45,125,220,.13);}
+.nex-channel-comment-bubble.is-other{align-self:flex-end;border-bottom-left-radius:4px;}
+.nex-channel-comment-bubble span{white-space:pre-wrap;}
+.nex-discussion-comment{max-width:72%;padding:7px 9px;gap:7px;}
+.nex-discussion-comment-content p{font-size:12px;line-height:1.55;}
+.nex-discussion-avatar{width:28px;height:28px;flex-basis:28px;font-size:11px;}
 /* Full-screen discussion chat page */
 .nex-discussion-fullpage{
     position:fixed;
