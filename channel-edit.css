@@ -52,3 +52,9 @@
 .nex-channel-post-reaction.is-selected{border-color:#258fff;background:rgba(37,143,255,.2)}
 
 #nexCopyMessageIdItem[hidden]{display:none!important}
+
+/* Linked discussion group selector */
+.nex-channel-discussion-select{width:100%;min-height:46px;margin-top:8px;padding:11px 13px;border:1px solid var(--border-color,rgba(255,255,255,.14));border-radius:12px;color:var(--text-color);background:var(--main-bg,#0c1422);font:inherit;font-size:13px;outline:none}
+.nex-channel-discussion-select:focus{border-color:rgba(65,160,255,.72);box-shadow:0 0 0 3px rgba(45,140,255,.1)}
+.nex-channel-discussion-hint{display:block;margin-top:8px;color:var(--text-secondary);font-size:10px;line-height:1.8}
+.nex-channel-discussion-settings .nex-channel-edit-field{margin-bottom:8px}
