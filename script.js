@@ -1444,14 +1444,30 @@ async function selectBotFatherMenuOption(label) {
         toggle.setAttribute('aria-label', 'نمایش کیبورد ربات');
     }
 
-    const replies = {
-        'ساخت ربات': 'برای ساخت ربات جدید، گزینه «ساخت ربات» را انتخاب کرده‌اید. در نسخه فعلی NEX، ساخت و ثبت واقعی ربات هنوز فعال نیست.',
-        'ربات‌های من': 'فهرست ربات‌های شما در این بخش نمایش داده می‌شود. هنوز رباتی در حساب شما ثبت نشده است.',
-        'تنظیمات': 'تنظیمات BOTFATHER: مدیریت ربات‌ها و تنظیمات آن‌ها در نسخه فعلی به‌صورت نمایشی است و هنوز به سرویس واقعی متصل نشده است.',
-        'راهنما': 'راهنمای BOTFATHER: از «ساخت ربات» برای شروع، از «ربات‌های من» برای دیدن ربات‌ها و از «تنظیمات» برای تنظیم گزینه‌ها استفاده کنید. قابلیت‌های مدیریتی واقعی هنوز در حال توسعه‌اند.'
-    };
-    const reply = replies[label];
-    if (!reply) return;
+    if (label === 'ساخت ربات') {
+        window.openNexBotCreate?.();
+        return;
+    }
+    if (label === 'ربات‌های من' || label === 'تنظیمات') {
+        window.openNexBotStudio?.('home');
+        return;
+    }
+    if (label === 'راهنما') {
+        const help = 'در فضای مدیریت ربات‌ها می‌توانید پیش‌نویس بسازید، نام و توضیحات را ویرایش کنید، دستورات تعریف کنید و تنظیمات پایه را تغییر دهید. برای انتشار و اجرای واقعی، اتصال امن به سرور NEX لازم است.';
+        const timestamp = Date.now();
+        try {
+            const messageId = await saveChatMessage('botfather', label, 'me', 'read');
+            renderMessage(label, 'me', chatBox, timestamp, 'read', messageId);
+            await saveChatMessage('botfather', help, 'BOTFATHER');
+            renderMessage(help, 'BOTFATHER', chatBox, Date.now());
+            updateChatPreview('BOTFATHER', 'BOTFATHER', help, timestamp, 'botfather');
+            chatBox.scrollTop = chatBox.scrollHeight;
+        } catch (error) {
+            console.error('خطا در ذخیره پاسخ BOTFATHER:', error);
+            alert('پیام ثبت نشد. لطفاً دوباره تلاش کنید.');
+        }
+    }
+    return;
 
     const timestamp = Date.now();
 
