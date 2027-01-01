@@ -191,7 +191,8 @@
             }
             comments.forEach(comment => {
                 const item = document.createElement('article');
-                item.className = 'nex-discussion-comment';
+                const isOwnComment = comment.sender === 'شما' || comment.sender === 'me';
+                item.className = 'nex-discussion-comment ' + (isOwnComment ? 'is-own' : 'is-other');
                 const avatar = document.createElement('div');
                 avatar.className = 'nex-discussion-avatar';
                 avatar.textContent = String(comment.sender || 'ش').slice(0, 1);
