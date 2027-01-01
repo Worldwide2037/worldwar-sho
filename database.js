@@ -136,6 +136,29 @@ async function updateMessageText(messageId, text) {
     });
 }
 
+// حذف یک پیام از یک گفتگوی مشخص
+async function deleteMessage(chatId, messageId) {
+    const database = await initDatabase();
+    if (!chatId || messageId === undefined || messageId === null || messageId === '') {
+        throw new Error('شناسه پیام معتبر نیست.');
+    }
+    return new Promise((resolve, reject) => {
+        const transaction = database.transaction(['messages'], 'readwrite');
+        const store = transaction.objectStore('messages');
+        const request = store.get(Number(messageId));
+        let removed = false;
+        request.onsuccess = () => {
+            const record = request.result;
+            if (!record || String(record.chatId) !== String(chatId)) return;
+            store.delete(Number(messageId));
+            removed = true;
+        };
+        transaction.oncomplete = () => resolve(removed);
+        transaction.onerror = () => reject(transaction.error || new Error('حذف پیام انجام نشد.'));
+        transaction.onabort = () => reject(transaction.error || new Error('حذف پیام لغو شد.'));
+    });
+}
+
 // دریافت پیام‌های یک گفتگو
 async function getMessages(chatId) {
     const database = await initDatabase();
@@ -223,6 +246,7 @@ const DB = Object.freeze({
     getMessages,
     updateMessageStatus,
     updateMessageText,
+    deleteMessage,
     renameChatMessages,
     clearMessages
 });
