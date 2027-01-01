@@ -275,7 +275,7 @@ function attachMessageEvents(messageElement) {
         const dx = event ? event.clientX - touchStartX : 0;
         const dy = event ? event.clientY - touchStartY : 0;
         const shouldReply = swipeActive && dx <= -55 && Math.abs(dx) > Math.abs(dy);
-        const shouldOpenMenu = touchActive && !swipeActive && !menuOpenedByGesture
+        const shouldOpenMenu = event?.type === 'pointerup' && touchActive && !swipeActive && !menuOpenedByGesture
             && Date.now() - touchStartTime <= 450
             && Math.abs(dx) <= 14 && Math.abs(dy) <= 14;
         messageElement.style.transition = '';
