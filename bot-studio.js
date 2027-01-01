@@ -164,6 +164,7 @@
     };
 
     window.editNexBotDetails = () => {
+        window.nexBotEditingId = activeBotId;
         const bot = readBots().find(item => item.id === activeBotId);
         if (!bot) return;
         document.getElementById('nexBotEditName').value = bot.name;
