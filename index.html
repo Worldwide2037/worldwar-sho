@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="style.css?v=20270101-6">
     <link rel="stylesheet" href="profile.css?v=20261231-1">
     <link rel="stylesheet" href="services.css?v=20261231-1">
-    <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">
+    <link rel="stylesheet" href="botfather-profile.css?v=20261231-6">\n    <link rel="stylesheet" href="bot-studio.css?v=20270101-1">
     <link rel="stylesheet" href="channel-create.css?v=20261231-2">
     <link rel="stylesheet" href="group-create.css?v=20261231-1">
     <link rel="stylesheet" href="channel-edit.css?v=20261231-4">
@@ -226,6 +226,62 @@
                 <p class="about-nex-description">NEX فضایی برای گفتگو، ارتباط و دسترسی به خدمات هوشمند است. این نسخه در حال توسعه است و قابلیت‌های بیشتری به‌تدریج به آن اضافه می‌شود.</p>
                 <p class="about-nex-description">در طراحی رابط کاربری و قابلیت‌های NEX، از تجربه پیام‌رسان‌های مطرح از جمله Telegram الهام گرفته شده است. NEX محصولی مستقل است و وابستگی رسمی به Telegram ندارد.</p>
                 <div class="about-nex-version"><span>نسخه برنامه</span><strong>1.0.0</strong></div>
+            </main>
+        </section>
+
+        <!-- فضای ساخت و مدیریت ربات‌های NEX -->
+        <section class="nex-bot-studio" id="nexBotStudio" aria-hidden="true">
+            <header class="nex-bot-studio-header">
+                <h2>مدیریت ربات‌ها</h2>
+                <button type="button" onclick="closeNexBotStudio()" aria-label="بستن"><i class="fas fa-times"></i></button>
+            </header>
+            <main class="nex-bot-studio-body">
+                <div data-bot-view="home">
+                    <div class="nex-bot-hero">
+                        <div class="nex-bot-hero-top"><span class="nex-bot-hero-icon"><i class="fas fa-robot"></i></span><div><h3>فضای ساخت ربات NEX</h3><p>ربات‌ها را بسازید، مشخصاتشان را ویرایش کنید و دستورات اختصاصی تعریف کنید.</p></div></div>
+                        <button class="nex-bot-primary" type="button" onclick="openNexBotCreate()"><i class="fas fa-plus"></i> ساخت ربات جدید</button>
+                    </div>
+                    <div class="nex-bot-section-heading"><h3>ربات‌های من</h3><span class="nex-bot-count" id="nexBotCount">0</span></div>
+                    <div class="nex-bot-list" id="nexBotList"></div>
+                    <p class="nex-bot-warning">این نسخه، پیش‌نویس‌ها را روی همین دستگاه نگه می‌دارد. برای فعال‌سازی عمومی ربات، اتصال امن به سرور NEX و ثبت سمت سرور لازم است.</p>
+                </div>
+                <div data-bot-view="create" hidden>
+                    <h3 class="nex-bot-subheading">ساخت ربات جدید</h3>
+                    <form class="nex-bot-form" id="nexBotCreateForm" onsubmit="createNexBot(event)">
+                        <div class="nex-bot-field"><label for="nexBotName">نام نمایشی ربات</label><input id="nexBotName" maxlength="48" required placeholder="مثلاً دستیار من"></div>
+                        <div class="nex-bot-field"><label for="nexBotUsername">شناسه ربات</label><input id="nexBotUsername" maxlength="32" dir="ltr" required placeholder="my_helper_bot"><small class="nex-bot-hint">فقط حروف انگلیسی، عدد و زیرخط؛ شناسه باید به bot ختم شود.</small></div>
+                        <div class="nex-bot-field"><label for="nexBotAbout">توضیحات</label><textarea id="nexBotAbout" maxlength="500" placeholder="ربات شما چه کاری انجام می‌دهد؟"></textarea></div>
+                        <div class="nex-bot-form-actions"><button class="nex-bot-primary" type="submit">ایجاد پیش‌نویس</button><button class="nex-bot-secondary" type="button" onclick="openNexBotStudio('home')">بازگشت</button></div>
+                    </form>
+                    <p class="nex-bot-warning">ساخت اینجا فقط پیش‌نویس محلی ایجاد می‌کند؛ شناسه به‌صورت عمومی رزرو نمی‌شود و توکن دسترسی صادر نمی‌شود.</p>
+                </div>
+                <div data-bot-view="detail" hidden>
+                    <div class="nex-bot-detail-card">
+                        <div class="nex-bot-detail-identity"><span class="nex-bot-list-avatar"><i class="fas fa-robot"></i></span><div><strong data-bot-detail-name></strong><small data-bot-detail-username></small></div></div>
+                        <p class="nex-bot-detail-about" data-bot-detail-about></p>
+                        <div class="nex-bot-detail-actions"><button type="button" onclick="copyNexBotUsername()"><i class="fas fa-copy"></i> کپی شناسه</button><button type="button" onclick="editNexBotDetails()"><i class="fas fa-pen"></i> ویرایش اطلاعات</button><button type="button" class="danger" onclick="deleteNexBot()"><i class="fas fa-trash"></i> حذف پیش‌نویس</button></div>
+                        <div class="nex-bot-status-line"><span>وضعیت پیش‌نویس</span><strong data-bot-detail-status></strong></div>
+                    </div>
+                    <h3 class="nex-bot-subheading">دستورات ربات</h3>
+                    <div class="nex-bot-command-add"><input id="nexBotCommandName" dir="ltr" placeholder="start"><input id="nexBotCommandDescription" placeholder="توضیح دستور"><button type="button" onclick="addNexBotCommand()">افزودن</button></div>
+                    <div class="nex-bot-command-list" id="nexBotCommands"></div>
+                    <h3 class="nex-bot-subheading">تنظیمات پایه</h3>
+                    <div class="nex-bot-detail-card">
+                        <label class="nex-bot-setting"><span>فعال بودن پیش‌نویس</span><input id="nexBotEnabledToggle" type="checkbox"></label>
+                        <div class="nex-bot-field"><label for="nexBotWelcome">متن خوش‌آمدگویی</label><textarea id="nexBotWelcome" maxlength="1000"></textarea></div>
+                        <button class="nex-bot-primary" type="button" onclick="saveNexBotSettings()">ذخیره تنظیمات</button>
+                    </div>
+                    <p class="nex-bot-warning">اجرای دستورات، پاسخ‌گویی خودکار و وب‌هوک پس از اتصال موتور اجرایی ربات‌ها به سرور فعال می‌شود.</p>
+                    <button class="nex-bot-secondary" type="button" style="margin-top:16px" onclick="openNexBotStudio('home')">بازگشت به ربات‌ها</button>
+                </div>
+                <div data-bot-view="edit" hidden>
+                    <h3 class="nex-bot-subheading">ویرایش مشخصات ربات</h3>
+                    <form class="nex-bot-form" onsubmit="saveNexBotDetails(event)">
+                        <div class="nex-bot-field"><label for="nexBotEditName">نام نمایشی</label><input id="nexBotEditName" maxlength="48" required></div>
+                        <div class="nex-bot-field"><label for="nexBotEditAbout">توضیحات</label><textarea id="nexBotEditAbout" maxlength="500"></textarea></div>
+                        <div class="nex-bot-form-actions"><button class="nex-bot-primary" type="submit">ذخیره</button><button class="nex-bot-secondary" type="button" onclick="openNexBotDetails(window.nexBotEditingId)">بازگشت</button></div>
+                    </form>
+                </div>
             </main>
         </section>
 
@@ -484,7 +540,7 @@
     <script src="emoji.js?v=20261231-17"></script>
     <script src="profile.js?v=20261231-1"></script>
     <script src="services.js?v=20261231-1"></script>
-    <script src="botfather-profile.js?v=20261231-3"></script>
+    <script src="botfather-profile.js?v=20261231-3"></script>\n    <script src="bot-studio.js?v=20270101-1"></script>
     <script src="nex-team-profile.js?v=20261231-1"></script>
     <script src="group-manager.js?v=20261231-1"></script>
     <script src="channel-manager.js?v=20270101-5"></script>
