@@ -77,7 +77,8 @@
         }
         const bots = readBots();
         if (bots.some(bot => bot.username.toLowerCase() === username)) return alert('این شناسه قبلاً در ربات‌های این دستگاه ثبت شده است.');
-        const bot = { id: makeId(), name, username, about, enabled: true, commands: [], createdAt: Date.now(), welcome: 'سلام! به ربات من خوش آمدید.' };
+        const description = document.getElementById('nexBotDescription').value.trim();
+        const bot = { id: makeId(), name, username, about, description, enabled: true, allowGroups: true, privacyMode: true, inlineMode: false, menuLabel: 'منو', commands: [{command:'start',description:'شروع کار با ربات'},{command:'help',description:'راهنما و فهرست امکانات'},{command:'settings',description:'تنظیمات ربات'}], createdAt: Date.now(), welcome: 'سلام! به ربات من خوش آمدید.' };
         bots.unshift(bot);
         writeBots(bots);
         activeBotId = bot.id;
@@ -91,10 +92,15 @@
         const root = getRoot();
         root.querySelector('[data-bot-detail-name]').textContent = bot.name;
         root.querySelector('[data-bot-detail-username]').textContent = '@' + bot.username;
-        root.querySelector('[data-bot-detail-about]').textContent = bot.about || 'توضیحی ثبت نشده است.';
+        root.querySelector('[data-bot-detail-about]').textContent = bot.about || 'درباره‌ای ثبت نشده است.';
+        root.querySelector('[data-bot-detail-description]').textContent = bot.description || 'توضیحات کامل ثبت نشده است.';
         root.querySelector('[data-bot-detail-status]').textContent = bot.enabled ? 'فعال' : 'غیرفعال';
         root.querySelector('[data-bot-detail-status]').classList.toggle('is-off', !bot.enabled);
         root.querySelector('#nexBotEnabledToggle').checked = !!bot.enabled;
+        root.querySelector('#nexBotGroupsToggle').checked = bot.allowGroups !== false;
+        root.querySelector('#nexBotPrivacyToggle').checked = bot.privacyMode !== false;
+        root.querySelector('#nexBotInlineToggle').checked = !!bot.inlineMode;
+        root.querySelector('#nexBotMenuLabel').value = bot.menuLabel || 'منو';
         root.querySelector('#nexBotWelcome').value = bot.welcome || '';
         renderCommands(bot);
         showStudio('detail');
@@ -157,6 +163,10 @@
         const bot = bots.find(item => item.id === activeBotId);
         if (!bot) return;
         bot.enabled = document.getElementById('nexBotEnabledToggle').checked;
+        bot.allowGroups = document.getElementById('nexBotGroupsToggle').checked;
+        bot.privacyMode = document.getElementById('nexBotPrivacyToggle').checked;
+        bot.inlineMode = document.getElementById('nexBotInlineToggle').checked;
+        bot.menuLabel = document.getElementById('nexBotMenuLabel').value.trim().slice(0,20) || 'منو';
         bot.welcome = document.getElementById('nexBotWelcome').value.trim();
         writeBots(bots);
         openNexBotDetails(bot.id);
@@ -169,6 +179,7 @@
         if (!bot) return;
         document.getElementById('nexBotEditName').value = bot.name;
         document.getElementById('nexBotEditAbout').value = bot.about || '';
+        document.getElementById('nexBotEditDescription').value = bot.description || '';
         showStudio('edit');
     };
     window.saveNexBotDetails = event => {
@@ -177,10 +188,19 @@
         const bot = bots.find(item => item.id === activeBotId);
         if (!bot) return;
         bot.name = document.getElementById('nexBotEditName').value.trim();
-        bot.about = document.getElementById('nexBotEditAbout').value.trim();
+        bot.about = document.getElementById('nexBotEditAbout').value.trim().slice(0,120);
+        bot.description = document.getElementById('nexBotEditDescription').value.trim().slice(0,512);
         if (bot.name.length < 2) return alert('نام ربات کوتاه است.');
         writeBots(bots);
         openNexBotDetails(bot.id);
+    };
+    window.shareNexBotProfile = () => {
+        const bot = readBots().find(item => item.id === activeBotId);
+        if (!bot) return;
+        const text = [bot.name + ' (@' + bot.username + ')', bot.about || ''].filter(Boolean).join('\n');
+        if (navigator.share) navigator.share({ title: bot.name, text }).catch(() => {});
+        else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => alert('متن معرفی ربات کپی شد.')).catch(() => alert(text));
+        else alert(text);
     };
     window.deleteNexBot = () => {
         if (!activeBotId || !confirm('این پیش‌نویس ربات از این دستگاه حذف شود؟')) return;
