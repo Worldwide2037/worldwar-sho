@@ -386,7 +386,7 @@ function attachMessageEvents(messageElement) {
         menuOpenedByGesture = false;
         clearTimeout(longPressTimer);
         longPressTimer = setTimeout(() => {
-            if (!touchActive || swipeActive) return;
+            if (nexSelectionMode || !touchActive || swipeActive) return;
             menuOpenedByGesture = true;
             showContextMenu(touchStartX, touchStartY, messageElement);
         }, 550);
@@ -411,7 +411,7 @@ function attachMessageEvents(messageElement) {
         const dx = event ? event.clientX - touchStartX : 0;
         const dy = event ? event.clientY - touchStartY : 0;
         const shouldReply = swipeActive && dx <= -55 && Math.abs(dx) > Math.abs(dy);
-        const shouldOpenMenu = event?.type === 'pointerup' && touchActive && !swipeActive && !menuOpenedByGesture
+        const shouldOpenMenu = event?.type === 'pointerup' && !nexSelectionMode && touchActive && !swipeActive && !menuOpenedByGesture
             && Date.now() - touchStartTime <= 450
             && Math.abs(dx) <= 14 && Math.abs(dy) <= 14;
         messageElement.style.transition = '';
