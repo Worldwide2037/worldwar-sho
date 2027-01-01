@@ -320,5 +320,5 @@
     }
 
     window.openNexChannelDiscussion = openNexChannelDiscussion;
-    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner, createPoll, renderPostExtras, getPostComments, addComment, openNexChannelDiscussion, closeNexChannelDiscussion };
+    window.NEXChannelManager = { recordViews, renderPostMeta, restoreChats, pinMessage, unpinMessage, renderPinnedBanner, createPoll, renderPostExtras, getPostComments, addComment, getDiscussionGroup, openNexChannelDiscussion, closeNexChannelDiscussion };
 })();
