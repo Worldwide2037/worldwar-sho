@@ -1,0 +1,14 @@
+/* Telegram-inspired pencil actions on group and channel rows */
+#mainChatList .chat-item{position:relative;padding-inline-end:54px;}
+#mainChatList .nex-list-edit-button{
+ position:absolute;inset-inline-end:9px;top:50%;transform:translateY(-50%);
+ width:36px;height:36px;display:grid;place-items:center;z-index:3;
+ border:0;border-radius:50%;background:rgba(128,150,180,.12);
+ color:var(--text-secondary);font-size:14px;cursor:pointer;
+ transition:background .16s ease,color .16s ease,transform .16s ease;
+}
+#mainChatList .nex-list-edit-button:active{background:rgba(0,120,255,.18);color:var(--accent-color);transform:translateY(-50%) scale(.94);}
+#mainChatList .nex-list-edit-button:focus-visible{outline:2px solid var(--accent-color);outline-offset:2px;}
+#mainChatList .chat-item[data-chat-type="group"] .nex-list-edit-button,
+#mainChatList .chat-item[data-chat-type="channel"] .nex-list-edit-button{display:grid;}
+@media(hover:hover){#mainChatList .nex-list-edit-button:hover{background:rgba(0,120,255,.14);color:var(--accent-color);}}
