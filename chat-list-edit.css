@@ -1,5 +1,5 @@
 /* Telegram-inspired pencil actions on group and channel rows */
-#mainChatList .chat-item{position:relative;padding-inline-end:54px;}
+#mainChatList .chat-item[data-chat-type="group"],#mainChatList .chat-item[data-chat-type="channel"]{position:relative;padding-inline-end:54px;}
 #mainChatList .nex-list-edit-button{
  position:absolute;inset-inline-end:9px;top:50%;transform:translateY(-50%);
  width:36px;height:36px;display:grid;place-items:center;z-index:3;
