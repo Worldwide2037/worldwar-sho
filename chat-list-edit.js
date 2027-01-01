@@ -19,7 +19,6 @@
  function start(){
   const target=list();if(!target)return;
   scan();
-  new MutationObserver(records=>{for(const record of records){record.addedNodes.forEach(node=>{if(node.nodeType!==1)return;if(node.matches?.('.chat-item'))addButton(node);node.querySelectorAll?.('.chat-item').forEach(addButton);});if(record.type==='childList')record.target.closest?.('.chat-item')&&addButton(record.target.closest('.chat-item'));}});
   const observer=new MutationObserver(()=>scan());observer.observe(target,{childList:true,subtree:true});
   target.addEventListener('click',event=>{const button=event.target.closest('.nex-list-edit-button');if(button)event.stopPropagation();});
   window.addEventListener('storage',scan);
