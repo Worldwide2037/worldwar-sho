@@ -149,7 +149,7 @@ function showContextMenu(x, y, element) {
         const item = document.getElementById(id);
         if (item) item.hidden = !visible;
     };
-    const media = element.querySelector('video, img, audio');
+    const media = element.querySelector('video, img, audio, .message-file-card');
     const hasMedia = !!(media && (media.currentSrc || media.src || media.getAttribute('src') || media.poster));
     setVisible('nexCopyMessageIdItem', false);
     const isGroup = chatType === 'group';
@@ -163,11 +163,13 @@ function showContextMenu(x, y, element) {
     setVisible('nexMessageReplyAction', !isChannel);
     setVisible('nexMessagePinAction', isChannel || isGroup);
     setVisible('nexMessageSelectAction', true);
-    setVisible('nexMessageCopyAction', true);
+    const rawContent = String(element._nexForwardText || '');
+    const hasText = !!element.querySelector('.message-text, .message-caption') || (!!rawContent && !/^data:(image|video|audio)\//i.test(rawContent) && !rawContent.startsWith('nexfile:'));
+    setVisible('nexMessageCopyAction', hasText);
     setVisible('nexMessageForwardAction', true);
     setVisible('nexChannelSaveMediaAction', hasMedia);
     setVisible('nexChannelShareMediaAction', hasMedia);
-    setVisible('nexMessageShareAction', true);
+    setVisible('nexMessageShareAction', hasText);
     setVisible('nexMessageEditAction', isOwnMessage && !!element.querySelector('.message-text'));
     setVisible('nexMessageDeleteAction', isOwnMessage);
     setVisible('nexMessageDeleteAction', isOwnMessage);
@@ -375,7 +377,7 @@ function attachMessageEvents(messageElement) {
 
     // لمس کوتاه منوی پیام را باز می‌کند؛ نگه‌داشتن نیز پشتیبانی می‌شود.
     messageElement.addEventListener('pointerdown', event => {
-        if (event.pointerType === 'mouse' || event.target.closest('button, a, input, textarea, select, video, audio')) return;
+        if ((event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('button, a, input, textarea, select, video, audio')) return;
         touchStartX = event.clientX;
         touchStartY = event.clientY;
         touchStartTime = Date.now();
@@ -657,7 +659,7 @@ async function shareNexMessage(messageElement) {
 
 async function shareNexMedia(messageElement) {
     const media = messageElement?.querySelector('video, img, audio');
-    const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.poster || '';
+    const mediaUrl = media?.currentSrc || media?.src || media?.getAttribute('src') || media?.href || media?.poster || '';
     if (!mediaUrl) {
         showNexActionToast('رسانه‌ای برای اشتراک‌گذاری پیدا نشد.');
         return;
@@ -667,9 +669,9 @@ async function shareNexMedia(messageElement) {
             const response = await fetch(mediaUrl);
             if (!response.ok) throw new Error('media fetch failed');
             const blob = await response.blob();
-            const mime = blob.type || (media.tagName === 'VIDEO' ? 'video/mp4' : media.tagName === 'AUDIO' ? 'audio/mpeg' : 'image/jpeg');
-            const extension = mime.includes('video') ? 'mp4' : mime.includes('audio') ? 'mp3' : 'jpg';
-            const file = new File([blob], 'nex-media.' + extension, { type: mime });
+            const mime = blob.type || (media.tagName === 'VIDEO' ? 'video/mp4' : media.tagName === 'AUDIO' ? 'audio/mpeg' : media.tagName === 'A' ? 'application/octet-stream' : 'image/jpeg');
+            const extension = mime.includes('video') ? 'mp4' : mime.includes('audio') ? 'mp3' : mime.includes('pdf') ? 'pdf' : 'bin';
+            const file = new File([blob], media?.download || ('nex-media.' + extension), { type: mime });
             if (navigator.canShare({ files: [file] })) {
                 await navigator.share({ files: [file], title: 'رسانه در NEX' });
                 return;
@@ -694,7 +696,7 @@ function saveNexMedia(messageElement) {
     }
     const link = document.createElement('a');
     link.href = mediaUrl;
-    link.download = media?.tagName === 'VIDEO' ? 'nex-video' : media?.tagName === 'AUDIO' ? 'nex-audio' : 'nex-image';
+    link.download = media?.download || (media?.tagName === 'VIDEO' ? 'nex-video' : media?.tagName === 'AUDIO' ? 'nex-audio' : media?.tagName === 'A' ? 'nex-file' : 'nex-image');
     link.rel = 'noopener';
     document.body.appendChild(link);
     link.click();
