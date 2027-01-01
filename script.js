@@ -360,7 +360,9 @@ function updateChatPreview(
 
         const previewText = typeof text === 'string' && text.startsWith('data:audio/')
             ? 'پیام صوتی'
-            : String(text || '');
+            : (typeof text === 'string' && text.startsWith('data:image/') ? 'عکس' :
+              (typeof text === 'string' && text.startsWith('data:video/') ? 'ویدیو' :
+              (typeof text === 'string' && text.startsWith('nexfile:') ? 'فایل' : String(text || ''))));
         preview.textContent = `${senderName}: ${previewText}`;
     }
 
@@ -936,6 +938,114 @@ function closeChat() {
 }
 
 
+
+// --- پیوست عکس، ویدیو و فایل با پنل شبیه تلگرام ---
+function closeNexAttachmentMenu() {
+    document.getElementById('nexAttachmentMenu')?.remove();
+}
+
+function openNexAttachmentMenu() {
+    closeNexAttachmentMenu();
+    const menu = document.createElement('section');
+    menu.id = 'nexAttachmentMenu';
+    menu.className = 'nex-attachment-menu';
+    menu.setAttribute('role', 'dialog');
+    menu.setAttribute('aria-label', 'ارسال پیوست');
+    const heading = document.createElement('div');
+    heading.className = 'nex-attachment-heading';
+    heading.textContent = 'ارسال فایل و رسانه';
+    const actions = document.createElement('div');
+    actions.className = 'nex-attachment-actions';
+    const choices = [
+        { label: 'دوربین', icon: 'fa-camera', accept: 'image/*', capture: 'environment', multiple: false },
+        { label: 'گالری', icon: 'fa-images', accept: 'image/*,video/*', multiple: true },
+        { label: 'فایل', icon: 'fa-file', accept: '*/*', multiple: true }
+    ];
+    choices.forEach(choice => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'nex-attachment-choice';
+        const icon = document.createElement('span');
+        icon.className = 'nex-attachment-choice-icon';
+        icon.innerHTML = '<i class="fas ' + choice.icon + '"></i>';
+        const label = document.createElement('span');
+        label.textContent = choice.label;
+        button.append(icon, label);
+        button.addEventListener('click', () => {
+            closeNexAttachmentMenu();
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = choice.accept;
+            input.multiple = choice.multiple;
+            if (choice.capture) input.setAttribute('capture', choice.capture);
+            input.addEventListener('change', () => sendNexAttachmentFiles([...input.files || []]));
+            input.click();
+        });
+        actions.appendChild(button);
+    });
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'nex-attachment-close';
+    close.setAttribute('aria-label', 'بستن');
+    close.innerHTML = '<i class="fas fa-times"></i>';
+    close.addEventListener('click', closeNexAttachmentMenu);
+    menu.append(heading, close, actions);
+    document.body.appendChild(menu);
+    requestAnimationFrame(() => menu.classList.add('is-open'));
+}
+
+async function sendNexAttachmentFiles(files) {
+    const currentChat = chatTitle?.textContent?.trim() || '';
+    if (!files.length || !currentChat || currentChat === 'تیم NEX') return;
+    const maxFileSize = 20 * 1024 * 1024;
+    const chatId = currentChat === 'پیام‌های ذخیره شده' ? 'saved' : currentChat;
+    for (const file of files) {
+        if (file.size > maxFileSize) {
+            alert('حجم هر فایل در این نسخه حداکثر ۲۰ مگابایت است: ' + file.name);
+            continue;
+        }
+        try {
+            const data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = () => reject(reader.error || new Error('خواندن فایل ناموفق بود.'));
+                reader.readAsDataURL(file);
+            });
+            const isInlineMedia = /^(image|video|audio)\//i.test(file.type);
+            const messageContent = isInlineMedia
+                ? data
+                : 'nexfile:' + JSON.stringify({ name: file.name, type: file.type || 'application/octet-stream', size: file.size, data });
+            const timestamp = Date.now();
+            const replyTarget = nexReplyTarget ? { ...nexReplyTarget } : null;
+            const messageId = await saveChatMessage(chatId, messageContent, 'me', 'sent', replyTarget);
+            renderMessage(messageContent, 'me', chatBox, timestamp, 'sent', messageId, null, replyTarget);
+            cancelNexReply();
+            const preview = file.type.startsWith('image/') ? 'عکس' : file.type.startsWith('video/') ? 'ویدیو' : file.type.startsWith('audio/') ? 'فایل صوتی' : 'فایل';
+            updateChatPreview(currentChat, 'me', preview, timestamp, currentChatType);
+        } catch (error) {
+            console.error('خطا در ارسال فایل:', error);
+            alert('ارسال فایل «' + file.name + '» انجام نشد.');
+        }
+    }
+    if (chatBox) chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+const nexAttachButton = document.getElementById('nexAttachButton');
+if (nexAttachButton) {
+    nexAttachButton.addEventListener('click', event => {
+        event.preventDefault();
+        event.stopPropagation();
+        openNexAttachmentMenu();
+    });
+}
+document.addEventListener('click', event => {
+    const menu = document.getElementById('nexAttachmentMenu');
+    if (menu && !menu.contains(event.target) && !event.target.closest('#nexAttachButton')) closeNexAttachmentMenu();
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeNexAttachmentMenu();
+});
+
 // --- 7. ارسال پیام ---
 
 if (messageInput && sendBtn && micBtn) {
@@ -1149,7 +1259,54 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     const msg = document.createElement('div');
     msg.classList.add('message', sender === 'me' ? 'msg-sent' : 'msg-received');
     let messageText;
-    if (typeof text === 'string' && text.startsWith('data:audio/')) {
+    let filePayload = null;
+    if (typeof text === 'string' && text.startsWith('nexfile:')) {
+        try { filePayload = JSON.parse(text.slice(8)); } catch (_) { filePayload = null; }
+    }
+    if (filePayload?.data && filePayload?.name) {
+        const fileType = String(filePayload.type || '');
+        if (fileType.startsWith('image/')) {
+            messageText = document.createElement('img');
+            messageText.className = 'message-image';
+            messageText.src = filePayload.data;
+            messageText.alt = filePayload.name;
+            messageText.loading = 'lazy';
+        } else if (fileType.startsWith('video/')) {
+            messageText = document.createElement('video');
+            messageText.className = 'message-video';
+            messageText.src = filePayload.data;
+            messageText.controls = true;
+            messageText.preload = 'metadata';
+        } else if (fileType.startsWith('audio/')) {
+            messageText = document.createElement('audio');
+            messageText.className = 'message-audio';
+            messageText.src = filePayload.data;
+            messageText.controls = true;
+            messageText.preload = 'metadata';
+        } else {
+            messageText = document.createElement('a');
+            messageText.className = 'message-file-card';
+            messageText.href = filePayload.data;
+            messageText.download = filePayload.name;
+            messageText.innerHTML = '<i class="fas fa-file-arrow-down"></i><span class="message-file-details"><strong></strong><small></small></span><i class="fas fa-download message-file-download"></i>';
+            messageText.querySelector('strong').textContent = filePayload.name;
+            const sizeLabel = filePayload.size ? (Math.max(1, filePayload.size / 1024) >= 1024 ? (filePayload.size / 1048576).toFixed(1) + ' MB' : Math.ceil(filePayload.size / 1024) + ' KB') : 'فایل';
+            messageText.querySelector('small').textContent = sizeLabel;
+            messageText.setAttribute('aria-label', 'دریافت فایل ' + filePayload.name);
+        }
+    } else if (typeof text === 'string' && text.startsWith('data:image/')) {
+        messageText = document.createElement('img');
+        messageText.className = 'message-image';
+        messageText.src = text;
+        messageText.alt = 'تصویر ارسال‌شده';
+        messageText.loading = 'lazy';
+    } else if (typeof text === 'string' && text.startsWith('data:video/')) {
+        messageText = document.createElement('video');
+        messageText.className = 'message-video';
+        messageText.src = text;
+        messageText.controls = true;
+        messageText.preload = 'metadata';
+    } else if (typeof text === 'string' && text.startsWith('data:audio/')) {
         messageText = document.createElement('audio');
         messageText.className = 'message-audio';
         messageText.controls = true;
