@@ -1255,6 +1255,48 @@ function renderNexSystemMessage(text, container = chatBox, timestamp = Date.now(
 }
 window.renderNexSystemMessage = renderNexSystemMessage;
 
+function appendNexLinkifiedText(container, value) {
+    const text = String(value ?? '');
+    // Recognize explicit URLs, www links and common bare domains without interpreting HTML.
+    const pattern = /(?:https?:\/\/|www\.)[^\s<>"']+|\b(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+(?:com|net|org|io|ai|app|dev|ir|co|me|info|xyz|edu|gov|tv|gg|ly)(?:\/[^\s<>"']*)?/gi;
+    let cursor = 0;
+    for (const match of text.matchAll(pattern)) {
+        const raw = match[0];
+        const start = match.index;
+        if (start > cursor) container.appendChild(document.createTextNode(text.slice(cursor, start)));
+        let visible = raw;
+        let trailing = '';
+        while (/[.,!?;:،؛؟)\]}»]$/.test(visible)) {
+            trailing = visible.slice(-1) + trailing;
+            visible = visible.slice(0, -1);
+        }
+        if (!visible) {
+            container.appendChild(document.createTextNode(raw));
+            cursor = start + raw.length;
+            continue;
+        }
+        const href = /^https?:\/\//i.test(visible) ? visible : 'https://' + visible;
+        try {
+            const parsed = new URL(href);
+            if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new Error('Unsupported URL protocol');
+            const link = document.createElement('a');
+            link.className = 'message-link';
+            link.href = parsed.href;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = visible;
+            link.setAttribute('aria-label', 'باز کردن لینک ' + visible);
+            link.addEventListener('click', event => event.stopPropagation());
+            container.appendChild(link);
+            if (trailing) container.appendChild(document.createTextNode(trailing));
+        } catch (_) {
+            container.appendChild(document.createTextNode(raw));
+        }
+        cursor = start + raw.length;
+    }
+    if (cursor < text.length) container.appendChild(document.createTextNode(text.slice(cursor)));
+}
+
 function renderMessage(text, sender, container, timestamp = Date.now(), status = 'sent', messageId = null, editedAt = null, replyTo = null) {
     appendNexDateSeparator(container, timestamp);
     const msg = document.createElement('div');
@@ -1317,7 +1359,7 @@ function renderMessage(text, sender, container, timestamp = Date.now(), status =
     } else {
         messageText = document.createElement('span');
         messageText.className = 'message-text';
-        messageText.textContent = text;
+        appendNexLinkifiedText(messageText, text);
     }
     const meta = document.createElement('span');
     meta.className = 'message-meta';
